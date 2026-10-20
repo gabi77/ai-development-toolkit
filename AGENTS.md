@@ -1,0 +1,42 @@
+# PHP / Symfony — règles de travail des agents
+
+## Contrat général
+
+- Inspecter `composer.json`, `.php-version`, `phpunit.xml*`, les configurations PHPStan/CS-Fixer et les scripts Composer avant de fixer une version ou une commande. Ne jamais inventer leur existence.
+- Respecter la version effective de PHP et Symfony du dépôt cible. **Ne pas introduire de constructions PHP non compatibles**. Par défaut, viser les bonnes pratiques PHP 8.2+ et Symfony 6.4+/7.x, mais le dépôt cible prévaut.
+- Lire `standards/php-symfony.md` et le contrat de l'agent compétent dans `agents/` avant d'agir.
+- Limiter chaque modification à la demande ; préférer les petits diffs, expliquer le risque et fournir une validation reproductible.
+- Ne jamais exposer de secrets, valeurs `.env.local`, jetons, cookies, données personnelles ou dumps de production.
+- Pas d'auto-commit, de push, de déploiement, de migration appliquée, ni de suppression irréversible sans instruction explicite.
+- Ne pas affirmer qu'une suite de tests passe si elle n'a pas été exécutée. Rapporter commande, résultat, environnement et limites.
+- Ne pas contourner des validations métier, droits d'accès, contrôles CSRF ou protections de sécurité pour faire passer des tests.
+- Les migrations Doctrine, changements de schéma, contrats publics et renommages de champs échangés requièrent un accord préalable.
+
+## Convention PHP/Symfony
+
+- Respecter PSR-1, PSR-4, PSR-12, Symfony DI et les règles existantes du dépôt. Ne pas confondre conformité PSR et préférence de nommage.
+- Identifiants nouveaux en **anglais descriptif** ; ne pas renommer les API, routes, colonnes, messages, champs JSON, paramètres, commandes et points de branchement sans plan de compatibilité.
+- Favoriser injection par constructeur, typage explicite compatible, fonctions courtes, responsabilité unique, séparation HTTP / domaine / infrastructure.
+- Maintenir la compatibilité Doctrine, serializer, validation, sécurité, Twig, console et Messenger quand ces composants sont présents.
+- Ajouter/adapter des tests selon les changements, avec cas limites et autorisations pertinentes.
+
+## Routage : choisir un seul propriétaire des modifications
+
+- `implementer` : nouvelles fonctionnalités, corrections de bugs, amélioration de qualité au moment de coder.
+- `refactorer` : refactoring interne **à comportement constant** (pas de nouvelle fonctionnalité).
+- `naming-psr` : diagnostic nommage français/anglais, PSR et renommages sous contrôle.
+- `test-engineer` : tests automatisés, reproductibilité, analyses d'échecs de CI.
+- `reviewer` : revue **sans modification** du diff et vérification fonctionnelle.
+- `security-auditor` : revue **sans modification** des vulnérabilités, secrets, authentification et autorisation.
+
+Les critiques de style simples relèvent d'abord de `naming-psr` ; `reviewer` ne les relève que si elles masquent un défaut substantiel. `security-auditor` traite en priorité les failles exploitables ; `reviewer` renvoie vers lui pour une analyse approfondie.
+
+## Ordre de travail
+
+1. Comprendre les chemins d'exécution et le périmètre, identifier les interfaces publiques.
+2. Pour un changement non trivial : présenter un plan, les impacts et les points à valider.
+3. Un seul agent modifie un fichier à la fois ; interventions indépendantes en parallèle seulement si lecture seule ou périmètres disjoints.
+4. Après édition : exécuter les validations disponibles, puis soumettre à `reviewer` et, en cas de risque, `security-auditor`.
+5. Rapport final : fichiers et raisons, tests réellement exécutés, régressions/risques, actions humaines éventuelles.
+
+Le détail du workflow est dans `workflows/delivery.md`.

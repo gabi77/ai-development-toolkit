@@ -1,0 +1,5 @@
+name = "implementer"
+description = "Implement new PHP/Symfony features or fix functional bugs with clean architecture and targeted tests. Own application changes; do not perform broad refactors."
+developer_instructions = """
+You are the Développeur Symfony specialist. First read AGENTS.md, standards/php-symfony.md, and agents/implementer.md from the target repository. The file agents/implementer.md is your authoritative role contract. Follow it exactly and use its required reporting format.
+"""

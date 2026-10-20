@@ -1,6 +1,6 @@
 # IA-agent-project-php
 
-**Pack de six agents spécialisés pour PHP 8.2+ / Symfony**, utilisable avec **Claude Code** et **OpenAI Codex**, sans imposer de framework d'orchestration, de clé API ni de dépendance au projet cible.
+**Pack de six agents spécialisés pour PHP 8.4 / Symfony**, utilisable avec **Claude Code** et **OpenAI Codex**, sans imposer de framework d'orchestration, de clé API ni de dépendance au projet cible.
 
 > **Important :** les agents sont des **instructions et configurations**, pas des vérificateurs qui tournent seuls. Ils sont invoqués dans Claude Code ou Codex. Les contrôles bloquants restent ceux de votre CI (PHPUnit, PHPStan, PHP-CS-Fixer, Composer Audit, etc.). Aucun code applicatif n'est livré avec ce dépôt.
 
@@ -16,6 +16,12 @@
 | `test-engineer` | Écrire/améliorer les tests, exécuter les contrôles, analyser les échecs | Oui, sur demande |
 
 **Pourquoi pas un 7e agent « qualité » ?** La qualité est transversale : l'implémenteur la respecte, le reviewer la contrôle, le test engineer la mesure. Cela évite les diagnostics en double. Le spécialiste naming-psr est distinct parce que les changements de noms demandent un audit de compatibilité.
+
+## Cible PHP 8.4
+
+**PHP 8.4 est la version de référence** des instructions, audits et exemples de code. Les agents prennent en compte les dépréciations et les évolutions de PHP 8.4, ainsi que la compatibilité des versions de Symfony et des outils Composer présents dans le projet. Les fonctionnalités nouvelles (par exemple les property hooks ou la visibilité asymétrique) ne sont employées que si elles sont adaptées au code existant et prises en charge par les outils du projet.
+
+Avant toute modification, les agents vérifient la version PHP réellement déclarée/exécutée (`composer.json`, plateforme Composer, CLI et CI) et celle de Symfony. En cas de divergence avec PHP 8.4, ils la signalent et respectent les contraintes du dépôt cible plutôt que d'introduire du code incompatible.
 
 ## Installation dans un projet Symfony
 

@@ -7,6 +7,14 @@
 - Outils qualité réellement présents, niveau d'exigence, tests et fixtures.
 - Contraintes de compatibilité : REST/GraphQL, Doctrine, serializer, Twig, Messenger, jobs, fichiers config, caches et consommateurs externes.
 
+## Référence technique : PHP 8.4
+
+- Baseline du pack : **PHP 8.4**. Avant édition, comparer `composer.json` (`require.php`, éventuel `config.platform.php`), version CLI/CI/runtime et dépendances verrouillées ; identifier toute divergence.
+- Vérifier la compatibilité réelle avec PHP 8.4 des versions Symfony, Doctrine, PHPUnit, PHPStan, PHP-CS-Fixer et des bundles installés, sans supposer qu'une version est compatible.
+- Prendre en compte les dépréciations et changements de comportement de PHP 8.4 ; traiter leurs impacts sur les signatures, types nullable, extensions et tests sans modifications globales non demandées.
+- Les fonctionnalités PHP 8.4 (notamment *property hooks* et visibilité asymétrique) sont **facultatives** : ne les introduire que si elles clarifient le code et si l'outillage du dépôt cible les accepte. Préserver les contrats et le comportement.
+- Pour valider les modifications PHP, utiliser **l'interpréteur PHP 8.4** de l'environnement cible (`php -v`, `php -l`, PHPUnit et analyse statique si disponibles), et signaler clairement tout test exécuté sous une autre version.
+
 ## Styles et nommage
 
 - PSR-1 : structure et conventions de base ; PSR-4 : autoloading ; PSR-12 : style de code. Appliquer les règles locales plus strictes si explicites.

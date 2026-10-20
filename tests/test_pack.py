@@ -16,6 +16,17 @@ class PackTests(unittest.TestCase):
         self.assertEqual(6, len(list((ROOT / '.claude/agents').glob('*.md'))))
         self.assertEqual(6, len(list((ROOT / '.codex/agents').glob('*.toml'))))
 
+    def test_php_84_reference_is_consistent(self):
+        readme = (ROOT / 'README.md').read_text('utf-8')
+        common = (ROOT / 'AGENTS.md').read_text('utf-8')
+        standards = (ROOT / 'standards/php-symfony.md').read_text('utf-8')
+        ci = (ROOT / '.github/workflows/validate.yml').read_text('utf-8')
+        self.assertIn('PHP 8.4', readme)
+        self.assertIn('Version cible de référence : PHP 8.4', common)
+        self.assertIn('PHP 8.4', standards)
+        self.assertIn("php-version: '8.4'", ci)
+        self.assertIn('PHP_VERSION_ID < 80400', ci)
+
     def test_read_only_reviewers_are_explicit(self):
         for role in ('reviewer', 'security-auditor'):
             claude = (ROOT / '.claude/agents' / f'{role}.md').read_text('utf-8')

@@ -3,7 +3,7 @@
 ## Contrat général
 
 - Inspecter `composer.json`, `.php-version`, `phpunit.xml*`, les configurations PHPStan/CS-Fixer et les scripts Composer avant de fixer une version ou une commande. Ne jamais inventer leur existence.
-- Respecter la version effective de PHP et Symfony du dépôt cible. **Ne pas introduire de constructions PHP non compatibles**. Par défaut, viser les bonnes pratiques PHP 8.2+ et Symfony 6.4+/7.x, mais le dépôt cible prévaut.
+- **Version cible de référence : PHP 8.4.** Respecter la version effective de PHP et Symfony du dépôt cible, contrôlée dans Composer, la CI et le runtime. **Ne pas introduire de constructions PHP non compatibles** avec le projet. Vérifier les dépréciations PHP 8.4, les extensions, les outils et la compatibilité Symfony ; les contraintes explicites du dépôt cible prévalent sur ce standard.
 - Lire `standards/php-symfony.md` et le contrat de l'agent compétent dans `agents/` avant d'agir.
 - Limiter chaque modification à la demande ; préférer les petits diffs, expliquer le risque et fournir une validation reproductible.
 - Ne jamais exposer de secrets, valeurs `.env.local`, jetons, cookies, données personnelles ou dumps de production.

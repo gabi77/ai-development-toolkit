@@ -47,7 +47,7 @@ Sept profils : PHP Core, Symfony, Magento, Laravel, API REST, AWS, SEO/GEO. Les 
 
 Découverte → planification et architecture si nécessaire → implémentation → tests effectivement exécutés → revue indépendante → documentation/mémoire → décision humaine.
 
-La double revue Claude/Codex est manuelle et facultative. Le contrôle `python3 hooks/check.py` vérifie la syntaxe des fichiers PHP indexés dans Git. Aucun hook n'est installé automatiquement. Les tests applicatifs restent à configurer dans la CI du projet cible.
+La double revue Claude/Codex est facultative ; le runtime permet une exécution explicite sur un diff figé. Le contrôle `python3 hooks/check.py` vérifie la syntaxe des fichiers PHP indexés dans Git. Aucun hook n'est installé automatiquement ; le runtime propose une activation contrôlée. Les tests applicatifs restent à configurer dans la CI du projet cible.
 
 ## Intégrations facultatives
 
@@ -61,6 +61,24 @@ La double revue Claude/Codex est manuelle et facultative. Le contrôle `python3 
 - Les notes de mémoire divergentes restent intactes, même avec --force.
 - Les installations V1 sans manifeste exigent une réconciliation manuelle : prévisualiser, fusionner les fichiers existants, puis installer. --force --apply écrase les conflits hors mémoire ; ne l'utiliser qu'après revue et sauvegarde Git.
 - L'écriture d'un fichier est atomique mais l'installation multi-fichier n'est pas transactionnelle.
+
+## Runtime opérationnel (phases 2–4)
+
+Après installation, depuis le projet cible :
+
+```bash
+python3 .ai-toolkit/runtime/cli.py memory-index
+python3 .ai-toolkit/runtime/cli.py memory-search "cache"
+python3 .ai-toolkit/runtime/cli.py resume --budget 12000
+python3 .ai-toolkit/runtime/cli.py workflow-start "Nouvelle fonctionnalité"
+python3 .ai-toolkit/runtime/cli.py workflow-status
+python3 .ai-toolkit/runtime/cli.py map
+python3 .ai-toolkit/runtime/cli.py quality --save
+python3 .ai-toolkit/runtime/cli.py review --base main --head HEAD
+python3 .ai-toolkit/runtime/cli.py dashboard
+```
+
+La commande review est une prévisualisation par défaut ; --execute transmet le diff aux deux fournisseurs et nécessite un accord explicite. Le workflow conserve les étapes et approbations, mais ne déclenche pas les modifications de code automatiquement. Consulter [le guide du runtime](docs/runtime.md) pour les commandes, les limites et la confidentialité.
 
 ## Validation du pack
 

@@ -1,6 +1,6 @@
 # IA-agent-project-php — PHP AI Development Toolkit
 
-[![version: 3.0.0 (PR)](docs/badges/version.svg)](VERSION) [![PHP: 8.4 ref.](docs/badges/php.svg)](profiles/php-core.md) [![Python: 3.11+](docs/badges/python.svg)](scripts/install.py) [![licence: MIT](docs/badges/license.svg)](LICENSE)
+[![version: 3.0.0](docs/badges/version.svg)](VERSION) [![PHP: 8.4 ref.](docs/badges/php.svg)](profiles/php-core.md) [![Python: 3.11+](docs/badges/python.svg)](scripts/install.py) [![licence: MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code: configuration](docs/badges/claude.svg)](docs/industrialisation.md) [![OpenAI Codex: configuration](docs/badges/codex.svg)](docs/industrialisation.md)
 
@@ -8,7 +8,7 @@
 
 [![Validation GitHub Actions](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml/badge.svg?branch=feature%2Fai-development-toolkit-v3)](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml) · [Releases GitHub](https://github.com/gabi77/IA-agent-project-php/releases) · [Changelog](CHANGELOG.md)
 
-> **V3.0.0 — branche de développement.** PHP 8.4 est la référence, les contraintes du projet cible prévalent. Les badges locaux décrivent le contenu du dépôt ; le badge CI est fourni par GitHub et peut être inaccessible hors session authentifiée dans ce dépôt privé. Les configurations Claude/Codex existent, mais leur authentification et les connexions MCP réelles restent à tester.
+> **Version du code : 3.0.0.** PHP 8.4 est la référence, les contraintes du projet cible prévalent. Les badges locaux décrivent le contenu du dépôt ; le badge CI est fourni par GitHub et peut être inaccessible hors session authentifiée dans ce dépôt privé. Les configurations Claude/Codex existent, mais leur authentification et les connexions MCP réelles restent à tester.
 
 ## Objectif
 
@@ -33,11 +33,13 @@ Un socle réutilisable de développement PHP assisté par IA, indépendant d'un 
 
 ## Installation
 
-Prérequis : Python 3.11+ avec SQLite FTS5, Git, projet existant. PHP, Composer, outils qualité et clients IA sont installés séparément selon les besoins. Récupérer la branche V3 tant que la PR n'est pas fusionnée.
+Prérequis : Python 3.11+ avec SQLite FTS5, Git, projet existant. PHP, Composer, outils qualité et clients IA sont installés séparément selon les besoins. Utiliser la version publiée dans [Releases](https://github.com/gabi77/IA-agent-project-php/releases). Pour tester une version en développement avant fusion, sélectionner explicitement sa branche.
 
 ```bash
-git clone -b feature/ai-development-toolkit-v3 https://github.com/gabi77/IA-agent-project-php.git
+git clone https://github.com/gabi77/IA-agent-project-php.git
 cd IA-agent-project-php
+# Pour essayer la V3 avant sa fusion :
+# git switch feature/ai-development-toolkit-v3
 python3 scripts/install.py /chemin/vers/projet --profile auto
 python3 scripts/install.py /chemin/vers/projet --profile auto --apply
 ```
@@ -286,7 +288,7 @@ La CI du toolkit valide les fichiers, l'installation, la logique locale, les fix
 | 2.0.0 | Agents, skills et profils | Fusionnée |
 | 2.1.0 | Mémoire, runtime, workflows | Inclus dans V2.2 |
 | 2.2.0 | Orchestration conseil, tokens, rapports, dashboard | Fusionnée dans main |
-| 3.0.0 | Worktrees, patches, quality gates et catalogue | Pull request V3 |
+| 3.0.0 | Worktrees, patches, quality gates et catalogue | [PR #3](https://github.com/gabi77/IA-agent-project-php/pull/3) · [Releases](https://github.com/gabi77/IA-agent-project-php/releases) |
 
 La version du fichier `VERSION` décrit le code de la branche. Seuls les tags et les releases publiés apparaissent dans [Releases GitHub](https://github.com/gabi77/IA-agent-project-php/releases).
 

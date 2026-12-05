@@ -1,8 +1,10 @@
-# Standard PHP / Symfony commun
+# Standard PHP commun / complément Symfony
+
+Les règles PHP sont générales ; les exemples Symfony, Doctrine, Twig et Messenger ne s'appliquent que si les composants correspondants existent dans le projet. Lire les profils actifs dans `.ai-toolkit/profile.md`.
 
 ## Profil du dépôt à identifier avant toute action
 
-- Version PHP (Composer platform, CI, runtime), version Symfony (`composer.lock`), bibliothèques et bundles installés.
+- Version PHP (Composer platform, CI, runtime), version du framework effectivement installé (`composer.lock`), bibliothèques et bundles installés.
 - Architecture réelle (DDD, hexagonale, services, MVC, modules ou structure conventionnelle Symfony), points d'entrée HTTP/CLI/messages.
 - Outils qualité réellement présents, niveau d'exigence, tests et fixtures.
 - Contraintes de compatibilité : REST/GraphQL, Doctrine, serializer, Twig, Messenger, jobs, fichiers config, caches et consommateurs externes.
@@ -10,10 +12,10 @@
 ## Référence technique : PHP 8.4
 
 - Baseline du pack : **PHP 8.4**. Avant édition, comparer `composer.json` (`require.php`, éventuel `config.platform.php`), version CLI/CI/runtime et dépendances verrouillées ; identifier toute divergence.
-- Vérifier la compatibilité réelle avec PHP 8.4 des versions Symfony, Doctrine, PHPUnit, PHPStan, PHP-CS-Fixer et des bundles installés, sans supposer qu'une version est compatible.
+- Vérifier la compatibilité réelle avec la version PHP ciblée des versions Symfony, Doctrine, PHPUnit, PHPStan, PHP-CS-Fixer et des bundles installés, sans supposer qu'une version est compatible.
 - Prendre en compte les dépréciations et changements de comportement de PHP 8.4 ; traiter leurs impacts sur les signatures, types nullable, extensions et tests sans modifications globales non demandées.
 - Les fonctionnalités PHP 8.4 (notamment *property hooks* et visibilité asymétrique) sont **facultatives** : ne les introduire que si elles clarifient le code et si l'outillage du dépôt cible les accepte. Préserver les contrats et le comportement.
-- Pour valider les modifications PHP, utiliser **l'interpréteur PHP 8.4** de l'environnement cible (`php -v`, `php -l`, PHPUnit et analyse statique si disponibles), et signaler clairement tout test exécuté sous une autre version.
+- Pour valider les modifications PHP, utiliser **l'interpréteur PHP déclaré par le projet cible** (PHP 8.4 si compatible) (`php -v`, `php -l`, PHPUnit et analyse statique si disponibles), et signaler clairement tout test exécuté sous une autre version.
 
 ## Styles et nommage
 

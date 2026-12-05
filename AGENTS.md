@@ -1,4 +1,6 @@
-# PHP / Symfony — règles de travail des agents
+# PHP — règles de travail des agents
+
+Les mentions de Symfony, Doctrine, Twig et Messenger ne s'appliquent que si le projet les utilise. Les profils actifs complètent ces règles ; la version PHP du projet prévaut sur la référence du pack.
 
 ## Contrat général
 

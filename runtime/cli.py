@@ -7,6 +7,7 @@ import subprocess
 import sys
 import common, memory, pipeline, inventory, quality, review, configure
 import providers, automation, session_capture, reports, dashboard
+import workspace, quality_runner, patch_agent, catalog, mcp_probe
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
@@ -35,6 +36,18 @@ def main(argv=None):
     s.add_parser("session-list")
     q=s.add_parser("session-decide"); q.add_argument("id"); g=q.add_mutually_exclusive_group(required=True); g.add_argument("--approve",action="store_true"); g.add_argument("--reject",action="store_true")
     q=s.add_parser("quality-import"); q.add_argument("kind",choices=("phpunit","phpstan","composer")); q.add_argument("source"); q.add_argument("--apply",action="store_true")
+    q=s.add_parser("workspace-create"); q.add_argument("name"); q.add_argument("--base",default="HEAD"); q.add_argument("--apply",action="store_true")
+    s.add_parser("workspace-list")
+    q=s.add_parser("workspace-patch"); q.add_argument("name"); q.add_argument("patch"); q.add_argument("--apply",action="store_true"); q.add_argument("--confirm-sha")
+    q=s.add_parser("workspace-quality"); q.add_argument("name"); q.add_argument("--checks",default="lint,phpunit,phpstan,php-cs-fixer"); q.add_argument("--execute",action="store_true"); q.add_argument("--allow-network",action="store_true")
+    q=s.add_parser("workspace-commit"); q.add_argument("name"); q.add_argument("--message",required=True); q.add_argument("--approve",action="store_true")
+    q=s.add_parser("workspace-rollback"); q.add_argument("name"); q.add_argument("--approve",action="store_true")
+    q=s.add_parser("workspace-remove"); q.add_argument("name"); q.add_argument("--approve",action="store_true")
+    q=s.add_parser("quality-run"); q.add_argument("--checks",default="lint,phpunit,phpstan,php-cs-fixer"); q.add_argument("--execute",action="store_true"); q.add_argument("--allow-network",action="store_true")
+    q=s.add_parser("patch-propose"); q.add_argument("brief"); q.add_argument("--provider",choices=("claude","codex"),default="claude"); q.add_argument("--execute",action="store_true"); q.add_argument("--confirm-sha")
+    s.add_parser("plugin-list")
+    q=s.add_parser("plugin-lock"); q.add_argument("name"); q.add_argument("version"); q.add_argument("--apply",action="store_true")
+    q=s.add_parser("mcp-probe"); q.add_argument("--execute",action="store_true")
     a=p.parse_args(argv)
     try:
         root=a.project.resolve(strict=True)
@@ -67,6 +80,20 @@ def main(argv=None):
         elif c=="session-list": out=session_capture.listing(root)
         elif c=="session-decide": out=session_capture.decide(root,a.id,a.approve)
         elif c=="quality-import": out=reports.import_report(root,a.kind,a.source,a.apply)
+        elif c=="workspace-create": out=workspace.create(root,a.name,a.base,a.apply)
+        elif c=="workspace-list": out=workspace.listing(root)
+        elif c=="workspace-patch": out=workspace.apply_patch(root,a.name,a.patch,a.apply,a.confirm_sha)
+        elif c=="workspace-quality": out=workspace.gate(root,a.name,a.checks.split(","),a.execute,a.allow_network)
+        elif c=="workspace-commit": out=workspace.commit(root,a.name,a.message,a.approve)
+        elif c=="workspace-rollback": out=workspace.rollback(root,a.name,a.approve)
+        elif c=="workspace-remove": out=workspace.remove(root,a.name,a.approve)
+        elif c=="quality-run":
+            out=quality_runner.run(root,a.checks.split(","),a.execute,a.allow_network)
+            if a.execute: common.save(root,".ai-toolkit/state/executed-quality.json",out)
+        elif c=="patch-propose": out=patch_agent.propose(root,a.brief,a.provider,a.execute,a.confirm_sha)
+        elif c=="plugin-list": out=catalog.listing(root)
+        elif c=="plugin-lock": out=catalog.lock(root,a.name,a.version,a.apply)
+        elif c=="mcp-probe": out=mcp_probe.probe(a.execute)
         elif c=="dashboard":
             out={"workflow":pipeline.describe(pipeline.status(root)),"memory_notes":[name for name,_ in memory.notes(root)],"quality":common.load(root,".ai-toolkit/state/quality.json",None),"review":common.load(root,".ai-toolkit/state/review.json",None)}
         common.emit(out)
@@ -77,6 +104,10 @@ def main(argv=None):
         if c=="automate" and out.get("status")=="stopped":
             return 1
         if c=="health" and a.execute and not all(out["tools"][p].get("live_probe") for p in ("claude","codex")):
+            return 1
+        if c in ("quality-run","workspace-quality") and a.execute and not out["passed"]:
+            return 1
+        if c=="mcp-probe" and a.execute and out["status"]!="initialized":
             return 1
         return 0
     except (ValueError,OSError,sqlite3.Error,subprocess.SubprocessError,TypeError) as exc:

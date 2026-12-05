@@ -54,3 +54,7 @@ If installed, use python3 .ai-toolkit/runtime/cli.py resume to obtain bounded lo
 ## V2.2 session knowledge
 
 At task completion, propose a short sanitized summary of verified decisions and lessons via session-submit only when authorized; never read raw transcripts. The human reviews pending summaries with session-list and explicitly approves or rejects. Do not invoke automate --execute, health --execute or external review without permission to transmit the exact reviewed content. Imported quality reports are not proof of execution.
+
+## V3 controlled changes
+
+Prefer the isolated workspace lifecycle for AI-generated patches. Require explicit permission before external model calls, patch application, project quality execution and commit. Worktrees are not a security sandbox; use trusted disposable test environments, never production credentials. Do not push, merge, delete branches or change contracts without separate authorization.

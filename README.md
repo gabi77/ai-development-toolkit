@@ -1,6 +1,6 @@
 # IA-agent-project-php — V2
 
-**PHP AI Development Toolkit 2.2.0** — un socle réutilisable pour Claude Code et OpenAI Codex. Référence PHP 8.4, sans imposer cette version aux projets existants ni dépendance à Symfony.
+**PHP AI Development Toolkit 3.0.0** — un socle réutilisable pour Claude Code et OpenAI Codex. Référence PHP 8.4, sans imposer cette version aux projets existants ni dépendance à Symfony.
 
 ## Démarrage rapide
 
@@ -83,6 +83,10 @@ La commande review est une prévisualisation par défaut ; --execute transmet le
 ## Industrialisation V2.2
 
 Le runtime propose une chaîne autonome de sept rôles en mode conseil, sur un brief expurgé explicitement approuvé, sans modification automatique du code. Les métriques de tokens proviennent des réponses JSON des fournisseurs lorsque disponibles. Les résumés de session passent par une file de validation avant d'alimenter la mémoire. Importer les rapports JUnit, PHPStan et Composer Audit et générer un tableau de bord HTML hors ligne. Voir [guide V2.2](docs/industrialisation.md).
+
+## V3 — développement isolé et contrôles qualité
+
+Le runtime V3 crée des worktrees Git indépendants, applique uniquement des patches prévisualisés et approuvés par empreinte SHA-256, exécute les contrôles qualité choisis dans un environnement de test de confiance et permet un commit local après validation. Aucun push ni merge automatique. Voir [guide V3](docs/v3.md) pour le cycle complet, les limites, le catalogue, le workflow CI réutilisable et le diagnostic MCP.
 
 ## Validation du pack
 

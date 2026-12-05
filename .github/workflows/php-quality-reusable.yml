@@ -1,0 +1,47 @@
+name: PHP quality (reusable)
+on:
+  workflow_call:
+    inputs:
+      php-version:
+        type: string
+        required: true
+      phpunit:
+        type: boolean
+        default: true
+      phpstan:
+        type: boolean
+        default: true
+      php-cs-fixer:
+        type: boolean
+        default: true
+      composer-audit:
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ inputs.php-version }}
+          coverage: none
+      - name: Install locked dependencies (trusted project only)
+        run: composer install --no-interaction --prefer-dist --no-plugins --no-scripts
+      - name: PHPUnit
+        if: inputs.phpunit
+        run: vendor/bin/phpunit
+      - name: PHPStan
+        if: inputs.phpstan
+        run: vendor/bin/phpstan analyse --no-progress
+      - name: PHP-CS-Fixer
+        if: inputs.php-cs-fixer
+        run: vendor/bin/php-cs-fixer fix --dry-run --diff --using-cache=no
+      - name: Composer audit
+        if: inputs.composer-audit
+        run: composer --no-plugins --no-scripts audit --no-interaction

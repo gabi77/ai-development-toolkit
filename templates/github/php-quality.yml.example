@@ -1,0 +1,15 @@
+name: PHP quality
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  quality:
+    # Replace REF with reviewed immutable commit SHA; repository must permit reuse.
+    uses: gabi77/IA-agent-project-php/.github/workflows/php-quality-reusable.yml@REF
+    with:
+      php-version: '8.4'
+      phpunit: true
+      phpstan: true
+      php-cs-fixer: true
+      composer-audit: false

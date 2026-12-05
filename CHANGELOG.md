@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.0 (proposed)
+- Isolated Git worktree lifecycle, reviewed patch application, quality gates, local commit and bounded rollback.
+- Optional AI patch proposals, quality tool execution, reusable PHP CI workflow.
+- Metadata catalogue and exact version locks, explicit synthetic Context7 MCP initialization probe.
+- Dashboard workspace status, quality execution and collapsible panels; regression tests.
+
 ## 2.2.0 (proposed)
 - Autonomous bounded advisory chain, explicit brief hash confirmation, no automatic code changes.
 - Structured Claude/Codex results and provider-reported token metrics, synthetic live probes.

@@ -1,0 +1,71 @@
+"""Explicit opt-in setup; preserve existing configuration."""
+import json
+import re
+import shutil
+import subprocess
+from common import safe, atomic, git
+
+def mcp(root, client, integration, version=None, apply=False):
+    if integration=="context7":
+        config={"type":"http","url":"https://mcp.context7.com/mcp"}
+        toml='url = "https://mcp.context7.com/mcp"'
+    elif integration=="playwright":
+        if not version or not re.fullmatch(r"\d+\.\d+\.\d+",version):
+            raise ValueError("Specify a reviewed exact --version X.Y.Z")
+        args=["-y",f"@playwright/mcp@{version}","--isolated","--headless"]
+        config={"command":"npx","args":args}
+        toml='command = "npx"\nargs = '+json.dumps(args)
+    else:
+        raise ValueError("Unknown integration")
+    if client=="claude":
+        path=safe(root,".mcp.json")
+        data=json.loads(path.read_text()) if path.is_file() else {}
+        servers=data.setdefault("mcpServers",{})
+        if integration in servers and servers[integration]!=config:
+            raise ValueError("Existing MCP configuration differs; reconcile manually")
+        servers[integration]=config
+        output=json.dumps(data,indent=2)+"\n"
+    elif client=="codex":
+        # Do not rewrite TOML: export an exact snippet for manual merge.
+        return {"client":client,"integration":integration,"applied":False,"snippet":f"[mcp_servers.{integration}]\n{toml}","note":"Merge into .codex/config.toml manually; --apply not supported"}
+    else:
+        raise ValueError("Unknown client")
+    if apply:
+        atomic(path,output)
+    return {"client":client,"integration":integration,"applied":apply,"configuration":config}
+
+def hook(root,apply=False):
+    # Only conventional, local .git/hooks; never change core.hooksPath or overwrite.
+    if not (root/".git").is_dir():
+        raise ValueError("Conventional Git repository required; worktrees require manual setup")
+    result=subprocess.run(["git","-C",str(root),"config","--get","core.hooksPath"],capture_output=True,timeout=10)
+    if result.returncode==0:
+        raise ValueError("Custom core.hooksPath; merge manually")
+    if result.returncode!=1:
+        raise ValueError("Unable to read Git hook configuration")
+    path=safe(root,".git/hooks/pre-commit")
+    script='#!/bin/sh\nexec python3 hooks/check.py\n'
+    if path.exists() and path.read_text()!=script:
+        raise ValueError("Existing pre-commit hook; merge manually")
+    if not safe(root,"hooks/check.py").is_file():
+        raise ValueError("Install toolkit first")
+    if apply:
+        atomic(path,script)
+        path.chmod(0o755)
+    return {"path":str(path.relative_to(root)),"applied":apply}
+
+def session_hook(root, apply=False):
+    """Add an opt-in Claude SessionStart hook without replacing existing hooks."""
+    path=safe(root,".claude/settings.local.json")
+    data=json.loads(path.read_text()) if path.is_file() else {}
+    if not isinstance(data,dict):
+        raise ValueError("Invalid Claude settings")
+    if not safe(root,".ai-toolkit/runtime/session_start.py").is_file():
+        raise ValueError("Install toolkit first")
+    hooks=data.setdefault("hooks",{}).setdefault("SessionStart",[])
+    entry={"hooks":[{"type":"command","command":'python3 "$CLAUDE_PROJECT_DIR/.ai-toolkit/runtime/session_start.py"'}]}
+    if entry not in hooks:
+        hooks.append(entry)
+    if apply:
+        atomic(path,json.dumps(data,indent=2)+"\n")
+    return {"applied":apply,"path":".claude/settings.local.json","hook":entry,"warning":"Loads approved project notes into Claude context at session start; review notes and local settings before activation."}

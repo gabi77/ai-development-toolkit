@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Portable local PHP AI toolkit commands."""
+import argparse
+from pathlib import Path
+import sqlite3
+import subprocess
+import sys
+import common, memory, pipeline, inventory, quality, review, configure
+import providers, automation, session_capture, reports, dashboard
+
+def main(argv=None):
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--project",type=Path,default=Path.cwd())
+    s=p.add_subparsers(dest="command",required=True)
+    s.add_parser("memory-index")
+    q=s.add_parser("memory-search"); q.add_argument("query")
+    q=s.add_parser("resume"); q.add_argument("--query",default=""); q.add_argument("--budget",type=int,default=12000)
+    q=s.add_parser("memory-add"); q.add_argument("note",choices=memory.NAMES); q.add_argument("text"); q.add_argument("--apply",action="store_true")
+    q=s.add_parser("workflow-start"); q.add_argument("task")
+    s.add_parser("workflow-status")
+    q=s.add_parser("workflow-advance"); q.add_argument("stage",choices=pipeline.STAGES); q.add_argument("--evidence",required=True); q.add_argument("--approve",action="store_true")
+    q=s.add_parser("map"); q.add_argument("--limit",type=int,default=1500)
+    q=s.add_parser("quality"); q.add_argument("--limit",type=int,default=100); q.add_argument("--save",action="store_true")
+    q=s.add_parser("review"); q.add_argument("--base",default="main"); q.add_argument("--head",default="HEAD"); q.add_argument("--execute",action="store_true",help="Send diff to both configured providers; review sensitive content first"); q.add_argument("--timeout",type=int,default=180); q.add_argument("--save",action="store_true")
+    q=s.add_parser("mcp"); q.add_argument("client",choices=("claude","codex")); q.add_argument("integration",choices=("context7","playwright")); q.add_argument("--version"); q.add_argument("--apply",action="store_true")
+    q=s.add_parser("hook"); q.add_argument("--apply",action="store_true")
+    q=s.add_parser("session-hook"); q.add_argument("--apply",action="store_true")
+    s.add_parser("dashboard")
+    s.add_parser("dashboard-html")
+    s.add_parser("usage")
+    q=s.add_parser("health"); q.add_argument("--execute",action="store_true")
+    q=s.add_parser("automate"); q.add_argument("brief"); q.add_argument("--provider",choices=("claude","codex"),default="claude"); q.add_argument("--execute",action="store_true"); q.add_argument("--confirm-sha"); q.add_argument("--timeout",type=int,default=90)
+    s.add_parser("automation-status")
+    q=s.add_parser("session-submit"); q.add_argument("note",choices=memory.NAMES); q.add_argument("text")
+    s.add_parser("session-list")
+    q=s.add_parser("session-decide"); q.add_argument("id"); g=q.add_mutually_exclusive_group(required=True); g.add_argument("--approve",action="store_true"); g.add_argument("--reject",action="store_true")
+    q=s.add_parser("quality-import"); q.add_argument("kind",choices=("phpunit","phpstan","composer")); q.add_argument("source"); q.add_argument("--apply",action="store_true")
+    a=p.parse_args(argv)
+    try:
+        root=a.project.resolve(strict=True)
+        if not root.is_dir():
+            raise ValueError("Project must be a directory")
+        c=a.command
+        if c=="memory-index": out={"indexed":memory.index(root)}
+        elif c=="memory-search": out=memory.search(root,a.query)
+        elif c=="resume": out=memory.resume(root,a.query,a.budget)
+        elif c=="memory-add": out=memory.append(root,a.note,a.text) if a.apply else {"preview":True,"note":a.note}
+        elif c=="workflow-start": out=pipeline.start(root,a.task)
+        elif c=="workflow-status": out=pipeline.describe(pipeline.status(root))
+        elif c=="workflow-advance": out=pipeline.advance(root,a.stage,a.evidence,a.approve)
+        elif c=="map": out=inventory.map_project(root,a.limit)
+        elif c=="quality":
+            out=quality.report(root,a.limit)
+            if a.save: common.save(root,".ai-toolkit/state/quality.json",out)
+        elif c=="review":
+            out=review.run(root,a.base,a.head,a.execute,a.timeout)
+            if a.save: common.save(root,".ai-toolkit/state/review.json",out)
+        elif c=="mcp": out=configure.mcp(root,a.client,a.integration,a.version,a.apply)
+        elif c=="hook": out=configure.hook(root,a.apply)
+        elif c=="session-hook": out=configure.session_hook(root,a.apply)
+        elif c=="dashboard-html": out=dashboard.render(root)
+        elif c=="usage": out=providers.totals(root)
+        elif c=="health": out=providers.health(root,a.execute)
+        elif c=="automate": out=automation.run(root,a.brief,a.provider,a.execute,a.timeout,a.confirm_sha)
+        elif c=="automation-status": out=automation.status(root)
+        elif c=="session-submit": out=session_capture.submit(root,a.note,a.text)
+        elif c=="session-list": out=session_capture.listing(root)
+        elif c=="session-decide": out=session_capture.decide(root,a.id,a.approve)
+        elif c=="quality-import": out=reports.import_report(root,a.kind,a.source,a.apply)
+        elif c=="dashboard":
+            out={"workflow":pipeline.describe(pipeline.status(root)),"memory_notes":[name for name,_ in memory.notes(root)],"quality":common.load(root,".ai-toolkit/state/quality.json",None),"review":common.load(root,".ai-toolkit/state/review.json",None)}
+        common.emit(out)
+        if c=="quality" and (not out["available"] or out["failed"] or out["skipped"] or out["truncated"]):
+            return 1
+        if c=="review" and a.execute and any(x["status"]!="ok" for x in out["providers"].values()):
+            return 1
+        if c=="automate" and out.get("status")=="stopped":
+            return 1
+        if c=="health" and a.execute and not all(out["tools"][p].get("live_probe") for p in ("claude","codex")):
+            return 1
+        return 0
+    except (ValueError,OSError,sqlite3.Error,subprocess.SubprocessError,TypeError) as exc:
+        print(f"ERROR: {exc}",file=sys.stderr)
+        return 2
+
+if __name__=="__main__":
+    raise SystemExit(main())

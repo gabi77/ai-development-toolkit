@@ -1,0 +1,20 @@
+"""Offline static HTML dashboard. No server, scripts, external resources."""
+import html
+import json
+from common import atomic,safe,load
+import providers,reports,automation,pipeline,session_capture
+
+def data(root):
+    return {"workflow":pipeline.describe(pipeline.status(root)),"automation":automation.status(root).get("status"),"usage":providers.totals(root),"quality":load(root,".ai-toolkit/state/quality.json",None),"imported_quality":load(root,reports.PATH,{}),"pending_summaries":sum(r["status"]=="pending" for r in session_capture.listing(root).values())}
+
+def render(root):
+    d=data(root)
+    esc=lambda x:html.escape(str(x),quote=True)
+    sections=[]
+    for title,value in d.items():
+        # Never render executable report content or raw candidate summaries.
+        sections.append("<section><h2>"+esc(title.replace("_"," ").title())+"</h2><pre>"+esc(json.dumps(value,ensure_ascii=False,indent=2))+"</pre></section>")
+    page='''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>PHP AI Toolkit</title><style>body{font:16px system-ui;background:#111827;color:#e5e7eb;margin:0;padding:24px}main{max-width:1200px;margin:auto}h1{font-size:30px}h2{font-size:18px;color:#93c5fd}article{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}section{background:#1f2937;border:1px solid #374151;padding:16px;border-radius:12px;min-width:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}</style><main><h1>PHP AI Development Toolkit</h1><p>Local snapshot • provider-reported usage • imported reports are not proof of execution</p><article>'''+ "".join(sections)+"</article></main></html>"
+    path=safe(root,".ai-toolkit/state/dashboard.html")
+    atomic(path,page)
+    return {"path":str(path),"format":"offline-html"}

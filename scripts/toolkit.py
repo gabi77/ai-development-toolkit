@@ -88,6 +88,9 @@ def payload(profiles, integrations, engines):
                 out[f.relative_to(ROOT).as_posix()] = f.read_bytes()
     for name in ("AGENTS.md", "agents", "standards", "workflows", "skills", "templates", "hooks", "memory"):
         include(name)
+    for file in sorted((ROOT / "runtime").glob("*.py")):
+        out[".ai-toolkit/runtime/" + file.name] = file.read_bytes()
+    out[".ai-toolkit/state/.gitignore"] = b"*\n!.gitignore\n"
     if "claude" in engines:
         for name in ("CLAUDE.md", ".claude/agents", ".claude/skills"):
             include(name)

@@ -61,11 +61,11 @@ class RuntimeTests(unittest.TestCase):
         self.assertFalse(preview["executed"])
         self.assertGreater(preview["bytes"],0)
         prepared=review.prepare(self.root,first,"HEAD")
-        with patch("review.prepare",return_value=prepared), patch("review.shutil.which",return_value="/fake/client"), patch("review.subprocess.run",return_value=subprocess.CompletedProcess([],0,"report","")) as runner:
+        with patch("review.prepare",return_value=prepared), patch("review.invoke",return_value={"status":"ok","report":"report"}) as runner:
             result=review.run(self.root,first,"HEAD",True)
             self.assertEqual(result["providers"]["claude"]["status"],"ok")
             self.assertEqual(result["providers"]["codex"]["status"],"ok")
-            self.assertEqual(runner.call_args_list[0].kwargs["input"],runner.call_args_list[1].kwargs["input"])
+            self.assertEqual(runner.call_args_list[0].args[2],runner.call_args_list[1].args[2])
 
     def test_hook_refuses_existing(self):
         self.repo()

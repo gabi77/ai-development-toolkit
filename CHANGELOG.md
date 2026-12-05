@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.0 (proposed)
+- Autonomous bounded advisory chain, explicit brief hash confirmation, no automatic code changes.
+- Structured Claude/Codex results and provider-reported token metrics, synthetic live probes.
+- Session summary approval queue, offline HTML dashboard, import JUnit/PHPStan/Composer Audit reports.
+- Regression tests using fixtures and mocked providers. Live CLI/MCP validation still required.
+
 ## 2.1.0 (proposed)
 - SQLite FTS5 sur notes projet, recherche et reprise de contexte bornée.
 - Workflow persistant avec étapes et approbations, inventaire PHP/Composer et rapport qualité.

@@ -1,3 +1,43 @@
+# IA-agent-project-php — V2
+
+**PHP AI Development Toolkit 2.0.0** — PHP 8.4 reference, compatible with Claude Code and OpenAI Codex. Project-specific runtime constraints prevail. No application code, orchestration framework or required external service.
+
+## Quick start
+
+Python 3.11+; target must already exist. Clone this pack, then:
+```bash
+python3 scripts/install.py /path/to/project --profile auto
+python3 scripts/install.py /path/to/project --profile auto --apply
+python3 scripts/doctor.py /path/to/project
+python3 scripts/update.py /path/to/project
+python3 scripts/update.py /path/to/project --apply
+```
+
+Preview is the default. Profiles: php-core, symfony, magento, laravel, api-rest, aws, seo-geo. Auto detects Composer framework dependencies, not every possible stack. Select extra profiles with --profile magento,api-rest,aws. Use --engines claude or codex to restrict native files. --integrations context7,playwright copies examples only; review and activate manually. No automatic external installation. Existing divergent files stop installation unless --force --apply is explicitly used; memory is always preserved. The manifest tracks file hashes; update replaces only unchanged managed files, reports conflicts, retains obsolete files for manual review and does not delete. V1 installations lack a manifest: preview, reconcile manually, then apply V2. Multi-file installation is not transactional; review output and use Git backups.
+
+## Agents and skills
+
+Ten agents: implementer, refactorer, naming-psr, reviewer, security-auditor, test-engineer, architect, planner, performance-auditor, documentation-engineer. First six remain compatible with V1. Reviewer, security-auditor and performance-auditor are read-only by instruction; actual permissions depend on the runtime. Documentation engineer edits docs only on request.
+
+18 skills live in skills/ and are mirrored in .claude/skills and .agents/skills. Install both clients by default. Run the desired client from the target project; ask it to use the appropriate agent or skill. Read .ai-toolkit/profile.md to identify selected profiles. For simple changes do not load all skills or invoke all agents.
+
+## Workflow
+
+Discovery → plan/architecture when necessary → implementation → actual tests → independent review → documentation/memory → human decision. See workflows/delivery.md. Memory templates retain project-local context; never include secrets or personal data. Cross-provider review and MCP are optional and require authorization. hooks/check.py is a manual staged PHP syntax gate; no hook is installed automatically.
+
+## Validation
+
+```bash
+python3 scripts/validate.py
+python3 -m unittest discover -s tests -v
+```
+
+The CI validates this toolkit, not target application behavior. Use existing PHPUnit/Pest, PHPStan, coding style, Composer Audit and framework checks in the target project when available. External plugin licenses, versions and runtime compatibility must be verified before activation. See docs/plugin-mapping.md, integrations/README.md, CHANGELOG.md, and LICENSE.
+
+## V1 documentation (historical context)
+
+The original six-agent guidance remains below; the V2 install commands and scope above supersede the V1 installation instructions.
+
 # IA-agent-project-php
 
 **Pack de six agents spécialisés pour PHP 8.4 / Symfony**, utilisable avec **Claude Code** et **OpenAI Codex**, sans imposer de framework d'orchestration, de clé API ni de dépendance au projet cible.

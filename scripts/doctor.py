@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Read-only diagnosis of a target installation."""
+import argparse
+from pathlib import Path
+import shutil
+from toolkit import manifest, detect, safe_path, digest, VERSION
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("target", type=Path)
+    args = parser.parse_args()
+    try:
+        root = args.target.resolve(strict=True)
+        if not root.is_dir():
+            raise ValueError("Target must be a directory")
+        print("Toolkit available:", VERSION)
+        print("Detected profiles:", ", ".join(detect(root)))
+        for command in ("php", "composer", "claude", "codex", "node", "npx"):
+            print(command + ":", shutil.which(command) or "not found (optional depending on usage)")
+        data = manifest(root)
+        if not data:
+            print("No V2 manifest")
+            return 1
+        print("Installed version:", data.get("version"))
+        problems = 0
+        for name, expected in sorted(data["files"].items()):
+            path = safe_path(root, name)
+            if not path.is_file():
+                print("MISSING", name)
+                problems += 1
+            elif digest(path.read_bytes()) != expected:
+                print("LOCAL CHANGE", name)
+                problems += 1
+        print("Managed file differences:", problems)
+        return int(bool(problems))
+    except (OSError, ValueError, TypeError) as exc:
+        print("ERROR:", exc)
+        return 2
+
+if __name__ == "__main__":
+    raise SystemExit(main())

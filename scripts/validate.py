@@ -7,7 +7,7 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ROLES = ("implementer", "refactorer", "naming-psr", "reviewer", "security-auditor", "test-engineer")
+ROLES = ("implementer", "refactorer", "naming-psr", "reviewer", "security-auditor", "test-engineer", "architect", "planner", "performance-auditor", "documentation-engineer")
 
 
 def check(root: Path = ROOT) -> list[str]:
@@ -56,6 +56,26 @@ def check(root: Path = ROOT) -> list[str]:
             errors.append(f"Invalid Codex agent {codex}: {exc}")
     if (root / "CLAUDE.md").is_file() and "@AGENTS.md" not in (root / "CLAUDE.md").read_text("utf-8"):
         errors.append("CLAUDE.md must import AGENTS.md")
+    skills = sorted((root / "skills").glob("*/SKILL.md"))
+    if len(skills) != 18:
+        errors.append("Expected 18 canonical skills")
+    for skill in skills:
+        name = skill.parent.name
+        content = skill.read_bytes()
+        if not content.startswith(b"---\n") or ("name: " + name + "\n").encode() not in content:
+            errors.append(f"Invalid skill metadata: {skill}")
+        for prefix in (".claude/skills", ".agents/skills"):
+            native = root / prefix / name / "SKILL.md"
+            if not native.is_file() or native.read_bytes() != content:
+                errors.append(f"Skill mirror mismatch: {native}")
+    for profile in ("php-core", "symfony", "magento", "laravel", "api-rest", "aws", "seo-geo"):
+        if not (root / "profiles" / (profile + ".md")).is_file():
+            errors.append(f"Missing profile: {profile}")
+    for name in ("PROJECT", "ARCHITECTURE", "DECISIONS", "LESSONS_LEARNED", "KNOWN_ISSUES", "PROGRESS", "TASK_PLAN", "FINDINGS"):
+        if not (root / "memory" / (name + ".md")).is_file():
+            errors.append(f"Missing memory template: {name}")
+    if not (root / "VERSION").is_file() or (root / "VERSION").read_text().strip() != "2.0.0":
+        errors.append("Missing or unexpected VERSION")
     return errors
 
 

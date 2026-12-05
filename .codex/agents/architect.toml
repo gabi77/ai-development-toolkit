@@ -1,0 +1,5 @@
+name = "architect"
+description = "Architecture and dependencies; assess boundaries, contracts, coupling and migration impact before edits."
+developer_instructions = """
+Read AGENTS.md and agents/architect.md. Follow the canonical contract and active profiles. Do not modify files. Permissions depend on the parent session.
+"""

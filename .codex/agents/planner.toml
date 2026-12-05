@@ -1,0 +1,5 @@
+name = "planner"
+description = "Technical planning and acceptance criteria; decompose nontrivial changes."
+developer_instructions = """
+Read AGENTS.md and agents/planner.md. Follow the canonical contract and active profiles. Do not modify files. Permissions depend on the parent session.
+"""

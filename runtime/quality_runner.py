@@ -1,0 +1,55 @@
+"""Explicit local execution of trusted, installed PHP quality tools."""
+import shutil
+import subprocess
+import time
+from common import safe
+import quality
+
+CHECKS=("lint","phpunit","phpstan","php-cs-fixer","composer-audit")
+
+def plan(root,checks,network=False):
+    selected=list(dict.fromkeys(checks))
+    if not selected or any(c not in CHECKS for c in selected): raise ValueError("Unknown quality check")
+    php=shutil.which("php")
+    items=[]
+    for name in selected:
+        cmd=None
+        if name=="lint":
+            cmd=[php,"-n","-l","<tracked PHP files>"] if php else None
+        elif name=="composer-audit":
+            if not network: raise ValueError("Composer audit requires explicit --allow-network")
+            composer=shutil.which("composer")
+            if composer: cmd=[composer,"--no-plugins","--no-scripts","audit","--format=json","--no-interaction"]
+        else:
+            tool=safe(root,"vendor/bin/"+name)
+            if php and tool.is_file():
+                cmd=[php,str(tool)]
+                if name=="phpstan": cmd+=["analyse","--no-progress","--error-format=json"]
+                if name=="php-cs-fixer": cmd+=["fix","--dry-run","--diff","--using-cache=no","--format=json"]
+        items.append({"check":name,"command":cmd,"status":"ready" if cmd else "unavailable"})
+    return items
+
+def run(root,checks,execute=False,network=False,timeout=180):
+    items=plan(root,checks,network)
+    if not execute: return {"status":"preview","checks":items,"passed":False}
+    results=[]
+    for item in items:
+        start=time.monotonic()
+        entry=dict(item)
+        if item["status"]=="unavailable":
+            results.append(entry)
+            continue
+        try:
+            if item["check"]=="lint":
+                report=quality.report(root,limit=1000)
+                ok=report["available"] and not(report["failed"] or report["skipped"] or report["truncated"])
+                entry.update(status="passed" if ok else "failed",report=report)
+            else:
+                proc=subprocess.run(item["command"],cwd=root,capture_output=True,timeout=min(max(timeout,10),600))
+                entry.update(status="passed" if proc.returncode==0 else "failed",exit=proc.returncode,
+                             stdout_bytes=len(proc.stdout),stderr_bytes=len(proc.stderr))
+        except (OSError,subprocess.TimeoutExpired):
+            entry["status"]="error"
+        entry["seconds"]=round(time.monotonic()-start,3)
+        results.append(entry)
+    return {"status":"completed","checks":results,"passed":all(r["status"]=="passed" for r in results)}

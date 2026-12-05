@@ -1,102 +1,307 @@
-# IA-agent-project-php — V2
+# IA-agent-project-php — PHP AI Development Toolkit
 
-**PHP AI Development Toolkit 3.0.0** — un socle réutilisable pour Claude Code et OpenAI Codex. Référence PHP 8.4, sans imposer cette version aux projets existants ni dépendance à Symfony.
+[![version: 3.0.0 (PR)](docs/badges/version.svg)](VERSION) [![PHP: 8.4 ref.](docs/badges/php.svg)](profiles/php-core.md) [![Python: 3.11+](docs/badges/python.svg)](scripts/install.py) [![licence: MIT](docs/badges/license.svg)](LICENSE)
 
-## Démarrage rapide
+[![Claude Code: configuration](docs/badges/claude.svg)](docs/industrialisation.md) [![OpenAI Codex: configuration](docs/badges/codex.svg)](docs/industrialisation.md)
 
-Prérequis : Python 3.11+, dépôt cible existant, Claude Code et/ou Codex installés séparément.
+[![agents: 10](docs/badges/agents.svg)](agents/) [![skills: 18](docs/badges/skills.svg)](skills/) [![profils: 7](docs/badges/profiles.svg)](profiles/) [![CLI: 35 commandes](docs/badges/cli.svg)](runtime/cli.py)
+
+[![Validation GitHub Actions](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml/badge.svg?branch=feature%2Fai-development-toolkit-v3)](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml) · [Releases GitHub](https://github.com/gabi77/IA-agent-project-php/releases) · [Changelog](CHANGELOG.md)
+
+> **V3.0.0 — branche de développement.** PHP 8.4 est la référence, les contraintes du projet cible prévalent. Les badges locaux décrivent le contenu du dépôt ; le badge CI est fourni par GitHub et peut être inaccessible hors session authentifiée dans ce dépôt privé. Les configurations Claude/Codex existent, mais leur authentification et les connexions MCP réelles restent à tester.
+
+## Objectif
+
+Un socle réutilisable de développement PHP assisté par IA, indépendant d'un framework et des fournisseurs. Il associe des agents spécialisés, des skills, des profils métier, une mémoire locale, un runtime Python et un cycle Git contrôlé. Aucun code applicatif, ni service externe obligatoire.
+
+## Sommaire
+
+[Vue d’ensemble](#vue-densemble) · [Installation](#installation) · [Agents](#agents) · [Skills](#skills) · [Profils](#profils) · [Mémoire](#mémoire) · [Cycle V3](#cycle-v3) · [Commandes](#commandes) · [Intégrations](#intégrations) · [Validation](#validation) · [Versions](#versions)
+
+## Vue d’ensemble
+
+| Brique | Ce qu'elle apporte | Résultat |
+| --- | --- | --- |
+| 10 agents | Responsabilités distinctes : développement, architecture, revue, tests | Interventions spécialisées |
+| 18 skills | Procédures réutilisables, chargées selon la tâche | Règles ciblées, contexte limité |
+| 7 profils | Adaptation au framework et au domaine | Respect du projet cible |
+| 8 notes + SQLite FTS5 | Mémoire approuvée et recherche plein texte | Reprise des décisions et des travaux |
+| 35 commandes runtime | CLI locale, workflow et diagnostic | Automatisation contrôlée |
+| Git worktrees | Patches approuvés, quality gates, commits locaux | Branche principale préservée |
+| Rapports et dashboard | Qualité, usage déclaré, historique | Vue centralisée |
+| MCP facultatifs | Context7 et Playwright | Documentation et tests navigateur |
+
+## Installation
+
+Prérequis : Python 3.11+ avec SQLite FTS5, Git, projet existant. PHP, Composer, outils qualité et clients IA sont installés séparément selon les besoins. Récupérer la branche V3 tant que la PR n'est pas fusionnée.
 
 ```bash
-git clone https://github.com/gabi77/IA-agent-project-php.git
+git clone -b feature/ai-development-toolkit-v3 https://github.com/gabi77/IA-agent-project-php.git
 cd IA-agent-project-php
-# Prévisualisation, puis installation
 python3 scripts/install.py /chemin/vers/projet --profile auto
 python3 scripts/install.py /chemin/vers/projet --profile auto --apply
-# Diagnostic et mise à jour
+```
+
+| Besoin | Option installateur |
+| --- | --- |
+| Détection Composer | `--profile auto` |
+| Magento + AWS + API | `--profile magento,aws,api-rest` |
+| Symfony uniquement | `--profile symfony` |
+| Claude uniquement | `--engines claude` |
+| Codex uniquement | `--engines codex` |
+| Exemples MCP | `--integrations context7,playwright` |
+| Appliquer | `--apply` |
+| Écraser des conflits après sauvegarde et revue | `--force --apply` |
+
+### Mise à jour et diagnostic
+
+```bash
 python3 scripts/doctor.py /chemin/vers/projet
 python3 scripts/update.py /chemin/vers/projet
 python3 scripts/update.py /chemin/vers/projet --apply
 ```
 
-La détection automatique s'appuie sur les dépendances Composer. Les profils API, AWS et SEO/GEO sont sélectionnés explicitement. Exemple : `--profile magento,api-rest,aws`. Pour n'installer qu'un client, utiliser `--engines claude` ou `--engines codex`.
+L'installateur prévisualise par défaut, suit les fichiers gérés par SHA-256, préserve les notes modifiées et bloque les conflits hors mémoire. Une mise à jour conserve les fichiers devenus obsolètes pour examen. Les installations V1 sans manifeste exigent une fusion manuelle. L'installation multi-fichier n'est pas transactionnelle.
 
-## Les dix agents
+## Agents
 
-| Agent | Mission |
-|---|---|
-| implementer | Implémentation, correction |
-| refactorer | Simplification à comportement constant |
-| naming-psr | Nommage, PSR et compatibilité |
-| reviewer | Revue fonctionnelle indépendante |
-| security-auditor | Audit de sécurité applicative |
-| test-engineer | Tests et analyse CI |
-| architect | Architecture et impacts |
-| planner | Plan et critères d'acceptation |
-| performance-auditor | Performances PHP, SQL, cache, API |
-| documentation-engineer | Documentation et décisions |
+| Agent | Mission | Permissions prévues | Exemple d'utilisation |
+| --- | --- | --- | --- |
+| [implementer](agents/implementer.md) | Développer une fonctionnalité, corriger une anomalie | Code sur demande | Nouvelle règle métier, correction de bug |
+| [refactorer](agents/refactorer.md) | Simplifier sans modifier le comportement observable | Code sur demande | Réduction de complexité, suppression de duplication |
+| [naming-psr](agents/naming-psr.md) | Auditer PSR et conventions de nommage | Code sur demande | Renommage interne, conformité PSR |
+| [reviewer](agents/reviewer.md) | Revue fonctionnelle indépendante d'un diff | Lecture seule | Régressions, contrats, cas limites |
+| [security-auditor](agents/security-auditor.md) | Audit de sécurité PHP et applicatif | Lecture seule | Contrôles d'accès, données, dépendances |
+| [test-engineer](agents/test-engineer.md) | Écrire et exécuter des tests | Tests sur demande | Non-régression, échecs CI |
+| [architect](agents/architect.md) | Cartographier l'architecture et évaluer les impacts | Lecture seule | ADR, dépendances, interfaces |
+| [planner](agents/planner.md) | Décomposer les tâches et définir les critères d'acceptation | Lecture seule du code | Spécification, risques, plan de travail |
+| [performance-auditor](agents/performance-auditor.md) | Analyser PHP, SQL, cache et API | Lecture seule | N+1, latence, consommation mémoire |
+| [documentation-engineer](agents/documentation-engineer.md) | Documenter les décisions, interfaces et versions | Documentation sur demande | README, changelog, ADR |
 
-Les agents de revue, planification et architecture ne modifient pas le code. Les droits effectifs dépendent de la session cliente. Les six agents V1 sont conservés.
+Les permissions réelles dépendent du client et de son environnement ; les contrats d'agents ne constituent pas une sandbox.
 
-## Skills et profils
+## Skills
 
-18 skills canoniques dans `skills/`, copiés pour Claude dans `.claude/skills/` et Codex dans `.agents/skills/`. Les skills sont des instructions, pas des exécutables autonomes. Choisir seulement les compétences utiles à la tâche.
+| Skill | Fonction | Agent typique |
+| --- | --- | --- |
+| [project-discovery](skills/project-discovery/SKILL.md) | Découvrir l'environnement et les commandes disponibles | architect |
+| [architecture-mapping](skills/architecture-mapping/SKILL.md) | Cartographier composants, flux et dépendances | architect |
+| [task-planning](skills/task-planning/SKILL.md) | Définir étapes, critères de réussite et retour arrière | planner |
+| [technical-specification](skills/technical-specification/SKILL.md) | Formaliser exigences et contraintes | planner |
+| [jira-ticket](skills/jira-ticket/SKILL.md) | Préparer un ticket reproductible et exploitable | planner |
+| [clean-code](skills/clean-code/SKILL.md) | Appliquer KISS, YAGNI, DRY et SOLID | refactorer |
+| [php-upgrade](skills/php-upgrade/SKILL.md) | Analyser la compatibilité des versions PHP | implementer |
+| [dependency-audit](skills/dependency-audit/SKILL.md) | Auditer les dépendances Composer | security-auditor |
+| [sql-optimization](skills/sql-optimization/SKILL.md) | Analyser les requêtes et les accès aux données | performance-auditor |
+| [api-design](skills/api-design/SKILL.md) | Définir et préserver les contrats REST | architect |
+| [security-review](skills/security-review/SKILL.md) | Contrôler les risques applicatifs | security-auditor |
+| [unit-testing](skills/unit-testing/SKILL.md) | Écrire des tests PHP ciblés | test-engineer |
+| [browser-testing](skills/browser-testing/SKILL.md) | Préparer des tests navigateur, Playwright si disponible | test-engineer |
+| [context-management](skills/context-management/SKILL.md) | Limiter le contexte aux informations pertinentes | Tous |
+| [project-memory](skills/project-memory/SKILL.md) | Rechercher et capitaliser les connaissances validées | Tous |
+| [cross-review](skills/cross-review/SKILL.md) | Comparer des revues indépendantes Claude/Codex | reviewer |
+| [release-management](skills/release-management/SKILL.md) | Préparer versions, changelog et vérifications | documentation-engineer |
+| [seo-geo-audit](skills/seo-geo-audit/SKILL.md) | Contrôler l'indexabilité et les données structurées | reviewer |
 
-Sept profils : PHP Core, Symfony, Magento, Laravel, API REST, AWS, SEO/GEO. Les profils actifs sont listés dans `.ai-toolkit/profile.md`. Les notes de mémoire sont propres à chaque projet, sans secrets ni données personnelles.
+Source commune : `skills/` ; miroirs natifs : `.claude/skills/` et `.agents/skills/`. Un skill est une procédure, pas un programme autonome.
 
-## Processus
+## Profils
 
-Découverte → planification et architecture si nécessaire → implémentation → tests effectivement exécutés → revue indépendante → documentation/mémoire → décision humaine.
+| Profil | Spécificités | Activation |
+| --- | --- | --- |
+| [php-core](profiles/php-core.md) | PHP natif, Composer, PSR, typage | Toujours installé |
+| [symfony](profiles/symfony.md) | DI, Doctrine, Twig, Messenger, sécurité | Auto via Composer ou explicite |
+| [magento](profiles/magento.md) | Modules, service contracts, plugins, observers, cache, indexeurs | Auto via Composer ou explicite |
+| [laravel](profiles/laravel.md) | Eloquent, queues, middleware, Artisan | Auto via Composer ou explicite |
+| [api-rest](profiles/api-rest.md) | OpenAPI, autorisations, idempotence, contrats | Explicite |
+| [aws](profiles/aws.md) | IAM, observabilité, IaC, cache et déploiement | Explicite |
+| [seo-geo](profiles/seo-geo.md) | Robots, sitemap, canonical, JSON-LD, rendu | Explicite |
 
-La double revue Claude/Codex est facultative ; le runtime permet une exécution explicite sur un diff figé. Le contrôle `python3 hooks/check.py` vérifie la syntaxe des fichiers PHP indexés dans Git. Aucun hook n'est installé automatiquement ; le runtime propose une activation contrôlée. Les tests applicatifs restent à configurer dans la CI du projet cible.
+Les profils actifs sont listés dans `.ai-toolkit/profile.md`. Respecter les versions PHP, Symfony, Magento ou Laravel réellement déclarées par le projet.
 
-## Intégrations facultatives
+## Mémoire
 
-`--integrations context7,playwright` copie uniquement des exemples de configuration MCP. Vérifier les versions, les données transmises et les permissions, puis fusionner manuellement les exemples avec la configuration du client. Aucun paquet tiers n'est téléchargé ni exécuté par l'installateur. Voir [intégrations](integrations/README.md) et [correspondance des plugins](docs/plugin-mapping.md).
+| Note | Contenu |
+| --- | --- |
+| [PROJECT.md](memory/PROJECT.md) | Contexte, versions et commandes |
+| [ARCHITECTURE.md](memory/ARCHITECTURE.md) | Composants et contrats |
+| [DECISIONS.md](memory/DECISIONS.md) | Décisions proposées et acceptées |
+| [LESSONS_LEARNED.md](memory/LESSONS_LEARNED.md) | Causes et solutions vérifiées |
+| [KNOWN_ISSUES.md](memory/KNOWN_ISSUES.md) | Anomalies et état |
+| [PROGRESS.md](memory/PROGRESS.md) | Avancement et validations |
+| [TASK_PLAN.md](memory/TASK_PLAN.md) | Plan et critères |
+| [FINDINGS.md](memory/FINDINGS.md) | Preuves et incertitudes |
 
-## Mise à jour et migration V1
+Les notes sont indexées localement. Les résumés proposés exigent une approbation ; le hook SessionStart Claude est facultatif. Codex utilise la reprise manuelle. Aucun transcript brut n'est collecté.
 
-- Par défaut, installation et mise à jour sont des prévisualisations.
-- Le manifeste `.ai-toolkit/manifest.json` suit les empreintes des fichiers gérés.
-- Une mise à jour remplace les fichiers gérés inchangés, signale les modifications locales et conserve les fichiers devenus obsolètes pour examen manuel.
-- Les notes de mémoire divergentes restent intactes, même avec --force.
-- Les installations V1 sans manifeste exigent une réconciliation manuelle : prévisualiser, fusionner les fichiers existants, puis installer. --force --apply écrase les conflits hors mémoire ; ne l'utiliser qu'après revue et sauvegarde Git.
-- L'écriture d'un fichier est atomique mais l'installation multi-fichier n'est pas transactionnelle.
+## Cycle V3
 
-## Runtime opérationnel (phases 2–4)
-
-Après installation, depuis le projet cible :
-
-```bash
-python3 .ai-toolkit/runtime/cli.py memory-index
-python3 .ai-toolkit/runtime/cli.py memory-search "cache"
-python3 .ai-toolkit/runtime/cli.py resume --budget 12000
-python3 .ai-toolkit/runtime/cli.py workflow-start "Nouvelle fonctionnalité"
-python3 .ai-toolkit/runtime/cli.py workflow-status
-python3 .ai-toolkit/runtime/cli.py map
-python3 .ai-toolkit/runtime/cli.py quality --save
-python3 .ai-toolkit/runtime/cli.py review --base main --head HEAD
-python3 .ai-toolkit/runtime/cli.py dashboard
+```mermaid
+flowchart TD
+    A["Demande / brief technique"] --> B["Planner + Architect"]
+    B --> C["Proposition de patch IA (facultative)"]
+    C --> D["Revue humaine + SHA-256"]
+    D --> E["Worktree Git isolé"]
+    E --> F["Quality gate : contrôles sélectionnés"]
+    F --> G{"Contrôles réussis ?"}
+    G -->|Oui| H["Approbation + commit local"]
+    G -->|Non| I["Correction ou rollback contrôlé"]
+    I --> E
+    H --> J["Revue PR / intégration manuelle"]
+    J --> K["Documentation et mémoire approuvée"]
 ```
 
-La commande review est une prévisualisation par défaut ; --execute transmet le diff aux deux fournisseurs et nécessite un accord explicite. Le workflow conserve les étapes et approbations, mais ne déclenche pas les modifications de code automatiquement. Consulter [le guide du runtime](docs/runtime.md) pour les commandes, les limites et la confidentialité.
+Le modèle peut proposer un patch ; il ne l'applique pas sans validation. Un worktree n'est pas une sandbox. Utiliser uniquement un environnement de test fiable, avec dépendances de test disponibles, sans accès ni données de production. Les contrôles sélectionnés bloquent le commit lorsqu'ils échouent ou sont incomplets. Aucun push ni merge automatique.
 
-## Industrialisation V2.2
+### Exemple pratique (V3)
 
-Le runtime propose une chaîne autonome de sept rôles en mode conseil, sur un brief expurgé explicitement approuvé, sans modification automatique du code. Les métriques de tokens proviennent des réponses JSON des fournisseurs lorsque disponibles. Les résumés de session passent par une file de validation avant d'alimenter la mémoire. Importer les rapports JUnit, PHPStan et Composer Audit et générer un tableau de bord HTML hors ligne. Voir [guide V2.2](docs/industrialisation.md).
+```bash
+# Depuis le projet cible équipé du toolkit
+python3 .ai-toolkit/runtime/cli.py workspace-create feature-x --apply
+python3 .ai-toolkit/runtime/cli.py workspace-patch feature-x patch.diff
+# Relire le patch et utiliser l'empreinte affichée.
+python3 .ai-toolkit/runtime/cli.py workspace-patch feature-x patch.diff --apply --confirm-sha SHA
+# Provisionner les outils de test dans le worktree, puis contrôler.
+python3 .ai-toolkit/runtime/cli.py workspace-quality feature-x --checks lint,phpunit,phpstan,php-cs-fixer --execute
+python3 .ai-toolkit/runtime/cli.py workspace-commit feature-x --message "feat: change" --approve
+```
 
-## V3 — développement isolé et contrôles qualité
+Consulter le [guide V3](docs/v3.md) avant exécution. Le rollback concerne seulement un patch non commité.
 
-Le runtime V3 crée des worktrees Git indépendants, applique uniquement des patches prévisualisés et approuvés par empreinte SHA-256, exécute les contrôles qualité choisis dans un environnement de test de confiance et permet un commit local après validation. Aucun push ni merge automatique. Voir [guide V3](docs/v3.md) pour le cycle complet, les limites, le catalogue, le workflow CI réutilisable et le diagnostic MCP.
+## Commandes
 
-## Validation du pack
+Toutes les commandes ci-dessous sont préfixées par `python3 .ai-toolkit/runtime/cli.py`, depuis le projet cible. Utiliser `--help` pour les options. Les exemples de confirmation (`ID`, `SHA`, `X.Y.Z`) sont à remplacer par des valeurs vérifiées.
+
+### Mémoire et contexte
+
+| Commande | Utilité | Effet |
+| --- | --- | --- |
+| `memory-index` | Indexer les huit notes Markdown dans SQLite FTS5 | Écrit l'index local |
+| `memory-search "cache Redis"` | Rechercher dans les notes | Reconstruit l'index |
+| `resume --query "cache" --budget 12000` | Récupérer un contexte borné | Local ; index si recherche |
+| `memory-add DECISIONS "Décision" --apply` | Ajouter une note | Écriture explicite |
+| `session-submit DECISIONS "Résumé"` | Soumettre un résumé à validation | Écrit un candidat |
+| `session-list` | Afficher les candidats | Lecture |
+| `session-decide ID --approve` | Accepter un résumé ; --reject pour refuser | Écriture explicite |
+
+### Workflow et IA
+
+| Commande | Utilité | Effet |
+| --- | --- | --- |
+| `workflow-start "Fonctionnalité"` | Démarrer un workflow | Écrit l'état |
+| `workflow-status` | Consulter l'étape active | Lecture |
+| `workflow-advance discovery --evidence "Inventaire"` | Valider une étape ; --approve pour les jalons protégés | Écrit l'état |
+| `automate brief.md --provider claude` | Préparer la chaîne de sept rôles ; --execute et --confirm-sha pour lancer | Réseau si exécution |
+| `automation-status` | Consulter les résultats de la chaîne | Lecture |
+| `review --base main --head HEAD` | Préparer une revue croisée ; --execute pour lancer | Réseau si exécution |
+| `patch-propose brief.md --provider codex` | Préparer la génération d'un patch ; --execute et --confirm-sha pour lancer | Réseau si exécution |
+
+### Git et worktrees
+
+| Commande | Utilité | Effet |
+| --- | --- | --- |
+| `workspace-create feature-x` | Préparer la branche isolée ; --apply pour créer | Git local sur accord |
+| `workspace-list` | Lister les worktrees gérés | Lecture |
+| `workspace-patch feature-x patch.diff` | Contrôler le patch ; --apply et --confirm-sha pour appliquer | Git local sur accord |
+| `workspace-quality feature-x --checks lint` | Préparer les contrôles ; --execute pour lancer | Exécute sur accord |
+| `workspace-commit feature-x --message "feat: change" --approve` | Créer un commit après contrôle réussi | Git local sur accord |
+| `workspace-rollback feature-x --approve` | Annuler le patch non commité vérifié | Git local sur accord |
+| `workspace-remove feature-x --approve` | Retirer le worktree propre, conserver la branche | Git local sur accord |
+
+### Qualité et diagnostic
+
+| Commande | Utilité | Effet |
+| --- | --- | --- |
+| `map` | Cartographier PHP et Composer | Lecture heuristique |
+| `quality --save` | Contrôler la syntaxe des PHP suivis et sauvegarder le rapport | Exécution de lint |
+| `quality-run --checks lint,phpunit,phpstan,php-cs-fixer` | Préparer les contrôles ; --execute pour lancer | Exécute sur accord |
+| `quality-import phpunit build/junit.xml --apply` | Importer JUnit, PHPStan ou Composer Audit | Écriture explicite |
+| `health` | Inspecter les outils ; --execute pour sondes IA | Réseau si exécution |
+| `usage` | Afficher les tokens déclarés par les CLI | Lecture |
+| `dashboard` | Afficher l'état du projet en JSON | Lecture |
+| `dashboard-html` | Générer le rapport HTML hors ligne | Écrit un fichier local |
+
+### Intégrations
+
+| Commande | Utilité | Effet |
+| --- | --- | --- |
+| `mcp claude context7` | Préparer une configuration ; --apply pour Claude | Configuration sur accord |
+| `mcp-probe` | Préparer la sonde Context7 ; --execute pour envoyer | Réseau si exécution |
+| `hook` | Préparer un hook pre-commit ; --apply pour activer | Configuration sur accord |
+| `session-hook` | Préparer la reprise Claude ; --apply pour activer | Configuration sur accord |
+| `plugin-list` | Lister le catalogue et les versions enregistrées | Lecture |
+| `plugin-lock playwright X.Y.Z` | Préparer un verrou de version ; --apply pour enregistrer | Métadonnées sur accord |
+
+## Intégrations
+
+| Intégration | Usage | État |
+| --- | --- | --- |
+| [Context7](https://github.com/upstash/context7) | Documentation versionnée, exemple MCP HTTP | Configuration facultative ; sonde disponible, non testée en réel |
+| [Playwright MCP](https://github.com/microsoft/playwright-mcp) | Tests navigateur | Version exacte à approuver ; configuration facultative |
+| Claude Code | Agents, skills, propositions, session hook | Configuration présente ; authentification à tester |
+| OpenAI Codex | Agents, skills, propositions, revue | Configuration présente ; authentification à tester |
+| PHPUnit / PHPStan / PHP-CS-Fixer | Contrôles locaux et CI | Exécution si outils installés ; rapports PHPUnit et PHPStan importables |
+| Composer Audit | Dépendances vulnérables et abandonnées | Exécution avec autorisation réseau ; import JSON |
+
+[Correspondance des plugins d'origine](docs/plugin-mapping.md) · [Configuration MCP](integrations/README.md) · [Catalogue runtime](runtime/catalog.py). Aucun plugin tiers n'est automatiquement téléchargé ni exécuté par l'installateur.
+
+## Structure
+
+```text
+agents/                 # Contrats des agents
+skills/                 # Compétences canoniques
+profiles/               # Règles des technologies
+memory/                 # Modèles de notes
+.claude/                # Agents et skills Claude
+.codex/                 # Agents et configuration Codex
+.agents/skills/         # Skills natifs Codex
+runtime/                # CLI et moteurs Python
+scripts/                # Installateur, mise à jour, diagnostic
+workflows/              # Processus de livraison
+standards/              # Référentiels PHP
+integrations/           # Exemples MCP
+hooks/                  # Contrôle PHP local
+templates/              # ADR, tickets, CI
+tests/                  # Tests automatisés
+docs/                   # Guides et badges
+.github/workflows/      # CI et workflow qualité réutilisable
+VERSION                 # Version du code
+CHANGELOG.md            # Historique
+```
+
+## Validation
 
 ```bash
 python3 scripts/validate.py
 python3 -m unittest discover -s tests -v
 ```
 
-GitHub Actions valide le pack, pas le comportement d'une application cible. Exécuter les contrôles réellement disponibles (PHPUnit/Pest, PHPStan, style, Composer Audit, lint du framework) selon le projet.
+La CI du toolkit valide les fichiers, l'installation, la logique locale, les fixtures Git et les simulations de fournisseurs. Elle ne démontre pas une session authentifiée Claude/Codex, une connexion MCP ou une exécution qualité complète sur une application réelle. Le [workflow PHP réutilisable](.github/workflows/php-quality-reusable.yml) et son [exemple](templates/github/php-quality.yml.example) sont à adapter au projet.
 
-Voir [CHANGELOG](CHANGELOG.md), [workflow](workflows/delivery.md), [documentation V1 historique](docs/v1-reference.md) et [licence MIT](LICENSE).
+## Versions
 
-Sources de configuration : https://code.claude.com/docs/en/skills ; https://developers.openai.com/codex/skills ; https://github.com/upstash/context7 ; https://github.com/microsoft/playwright-mcp
+| Version | Fonctionnalité principale | Statut |
+| --- | --- | --- |
+| V1 | Six agents PHP/Symfony | Historique |
+| 2.0.0 | Agents, skills et profils | Fusionnée |
+| 2.1.0 | Mémoire, runtime, workflows | Inclus dans V2.2 |
+| 2.2.0 | Orchestration conseil, tokens, rapports, dashboard | Fusionnée dans main |
+| 3.0.0 | Worktrees, patches, quality gates et catalogue | Pull request V3 |
+
+La version du fichier `VERSION` décrit le code de la branche. Seuls les tags et les releases publiés apparaissent dans [Releases GitHub](https://github.com/gabi77/IA-agent-project-php/releases).
+
+## Documentation
+
+| Guide | Contenu |
+| --- | --- |
+| [Runtime](docs/runtime.md) | Mémoire, workflows et commandes locales |
+| [Industrialisation V2.2](docs/industrialisation.md) | Orchestration, tokens, rapports |
+| [V3](docs/v3.md) | Worktrees, quality gates et intégrations |
+| [Plugins](docs/plugin-mapping.md) | Origine et adaptation des extensions |
+| [Delivery](workflows/delivery.md) | Règles de livraison |
+| [Changelog](CHANGELOG.md) | Évolutions par version |
+| [Documentation V1](docs/v1-reference.md) | Référence historique |
+
+## Licence
+
+[MIT](LICENSE). Documentation officielle : [Claude Code](https://code.claude.com/docs/en/skills), [Codex](https://developers.openai.com/codex/skills), [PHP-FIG](https://www.php-fig.org/psr/).

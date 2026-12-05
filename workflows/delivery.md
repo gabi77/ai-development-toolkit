@@ -39,3 +39,7 @@ P0 : exposition critique ou blocage général ; P1 : bug sécurité/fonctionnel 
 ## 7. Critères de livraison
 
 Documenter l'objectif, les changements exacts, les vérifications réellement exécutées et leurs résultats, l'exposition résiduelle, les points non vérifiés, ainsi que les actions requérant validation humaine. Un résultat non testé ne doit pas être présenté comme une régression exclue.
+
+## 8. V2 orchestration
+
+For complex work: project-discovery → planner → architect → human approval when required → existing implementer/refactorer/naming-psr → test-engineer → reviewer and relevant security/performance auditors → documentation-engineer → human release decision. Small changes may use the shorter original flow. Read active profiles from .ai-toolkit/profile.md and memory selectively. Reuse the skills by name; never invoke all agents by default. Independent reviews use the same frozen diff; cross-provider review is opt-in. Preserve actual test evidence and update memory only with permission.

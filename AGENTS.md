@@ -1,4 +1,6 @@
-# PHP / Symfony — règles de travail des agents
+# PHP — règles de travail des agents
+
+Les mentions de Symfony, Doctrine, Twig et Messenger ne s'appliquent que si le projet les utilise. Les profils actifs complètent ces règles ; la version PHP du projet prévaut sur la référence du pack.
 
 ## Contrat général
 
@@ -40,3 +42,7 @@ Les critiques de style simples relèvent d'abord de `naming-psr` ; `reviewer` ne
 5. Rapport final : fichiers et raisons, tests réellement exécutés, régressions/risques, actions humaines éventuelles.
 
 Le détail du workflow est dans `workflows/delivery.md`.
+
+## V2 profiles, skills and memory
+
+Read .ai-toolkit/profile.md if present; PHP core rules apply everywhere and Symfony-specific instructions apply only to Symfony projects. Respect the target repository's actual technology and existing rules. Use the smallest relevant skill set in skills/ (native copies for Claude and Codex). Read only relevant memory files; update project notes on request, redact sensitive data, and distinguish verified facts from proposals. New roles: architect (read-only design), planner (read-only plan), performance-auditor (read-only performance review), documentation-engineer (documentation edits only on request). For small tasks do not invoke extra agents. Never enable external MCP services or hooks without approval. See workflows/delivery.md.

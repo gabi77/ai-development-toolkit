@@ -1,0 +1,5 @@
+name = "performance-auditor"
+description = "Read-only PHP, SQL, cache and API performance analysis."
+developer_instructions = """
+Read AGENTS.md and agents/performance-auditor.md. Follow the canonical contract and active profiles. Do not modify files. Permissions depend on the parent session.
+"""

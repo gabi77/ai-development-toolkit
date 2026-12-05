@@ -11,10 +11,10 @@ class PackTests(unittest.TestCase):
     def test_pack_structure(self):
         self.assertEqual([], check())
 
-    def test_six_distinct_agents(self):
-        self.assertEqual(6, len(set(ROLES)))
-        self.assertEqual(6, len(list((ROOT / '.claude/agents').glob('*.md'))))
-        self.assertEqual(6, len(list((ROOT / '.codex/agents').glob('*.toml'))))
+    def test_ten_distinct_agents(self):
+        self.assertEqual(10, len(set(ROLES)))
+        self.assertEqual(10, len(list((ROOT / '.claude/agents').glob('*.md'))))
+        self.assertEqual(10, len(list((ROOT / '.codex/agents').glob('*.toml'))))
 
     def test_php_84_reference_is_consistent(self):
         readme = (ROOT / 'README.md').read_text('utf-8')

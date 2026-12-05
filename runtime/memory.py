@@ -54,7 +54,8 @@ def resume(root, query="", budget=12000):
         if remaining <= 0:
             break
         if len(chunk) > remaining:
-            chunk = chunk[:max(0,remaining-20)] + "\n[truncated]\n"
+            suffix = "\n[truncated]\n"
+            chunk = (chunk[:max(0,remaining-len(suffix))] + suffix)[:remaining]
         parts.append(chunk)
         used += len(chunk)
     text = "".join(parts)

@@ -1,6 +1,6 @@
 # IA-agent-project-php — V2
 
-**PHP AI Development Toolkit 2.0.0** — un socle réutilisable pour Claude Code et OpenAI Codex. Référence PHP 8.4, sans imposer cette version aux projets existants ni dépendance à Symfony.
+**PHP AI Development Toolkit 2.1.0** — un socle réutilisable pour Claude Code et OpenAI Codex. Référence PHP 8.4, sans imposer cette version aux projets existants ni dépendance à Symfony.
 
 ## Démarrage rapide
 

@@ -76,6 +76,18 @@ class RuntimeTests(unittest.TestCase):
         with self.assertRaises(ValueError): configure.hook(self.root,True)
         self.assertEqual(path.read_text(),"custom")
 
+    def test_session_hook_preserves_settings(self):
+        (self.root/".claude").mkdir()
+        settings=self.root/".claude/settings.local.json"
+        settings.write_text(json.dumps({"permissions":{"defaultMode":"plan"},"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"echo existing"}]}]}}))
+        (self.root/".ai-toolkit/runtime").mkdir(parents=True)
+        (self.root/".ai-toolkit/runtime/session_start.py").write_text("pass")
+        configure.session_hook(self.root,True)
+        configure.session_hook(self.root,True)
+        data=json.loads(settings.read_text())
+        self.assertEqual(data["permissions"]["defaultMode"],"plan")
+        self.assertEqual(len(data["hooks"]["SessionStart"]),2)
+
     def test_install_runtime(self):
         result=subprocess.run([sys.executable,str(ROOT/"scripts/install.py"),str(self.root),"--apply"],capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stdout+result.stderr)

@@ -23,6 +23,7 @@ def main(argv=None):
     q=s.add_parser("review"); q.add_argument("--base",default="main"); q.add_argument("--head",default="HEAD"); q.add_argument("--execute",action="store_true",help="Send diff to both configured providers; review sensitive content first"); q.add_argument("--timeout",type=int,default=180); q.add_argument("--save",action="store_true")
     q=s.add_parser("mcp"); q.add_argument("client",choices=("claude","codex")); q.add_argument("integration",choices=("context7","playwright")); q.add_argument("--version"); q.add_argument("--apply",action="store_true")
     q=s.add_parser("hook"); q.add_argument("--apply",action="store_true")
+    q=s.add_parser("session-hook"); q.add_argument("--apply",action="store_true")
     s.add_parser("dashboard")
     a=p.parse_args(argv)
     try:
@@ -46,6 +47,7 @@ def main(argv=None):
             if a.save: common.save(root,".ai-toolkit/state/review.json",out)
         elif c=="mcp": out=configure.mcp(root,a.client,a.integration,a.version,a.apply)
         elif c=="hook": out=configure.hook(root,a.apply)
+        elif c=="session-hook": out=configure.session_hook(root,a.apply)
         elif c=="dashboard":
             out={"workflow":pipeline.describe(pipeline.status(root)),"memory_notes":[name for name,_ in memory.notes(root)],"quality":common.load(root,".ai-toolkit/state/quality.json",None),"review":common.load(root,".ai-toolkit/state/review.json",None)}
         common.emit(out)

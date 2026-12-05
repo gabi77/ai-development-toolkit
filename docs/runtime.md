@@ -20,10 +20,11 @@ Après installation, depuis la racine du projet, utiliser `python3 .ai-toolkit/r
 | toolkit mcp claude context7 --apply | Configuration explicite de Context7 |
 | toolkit mcp codex playwright --version X.Y.Z | Extrait TOML à fusionner |
 | toolkit dashboard | Tableau de bord JSON local |
+| toolkit session-hook --apply | Activation explicite du chargement des notes à l'ouverture de Claude |
 
 ## Garanties et limites
 
-- La mémoire indexe les notes volontairement maintenues, pas les conversations ni les journaux d'exécution. La reprise est lancée par commande ou consigne AGENTS.md ; aucun hook de session n'est activé automatiquement.
+- La mémoire indexe les notes volontairement maintenues, pas les conversations ni les journaux d'exécution. La reprise est lancée par commande ou consigne AGENTS.md ; aucun hook de session n'est activé automatiquement. La commande session-hook active facultativement un hook Claude SessionStart dans settings.local.json, qui fournit au modèle des notes bornées ; pour Codex, la reprise reste manuelle. Vérifier la confidentialité des notes avant activation.
 - Le workflow conserve les transitions et exige une approbation explicite aux étapes architecture et approval. Il ne lance pas automatiquement les agents d'édition ni les migrations ; l'utilisateur sollicite le rôle indiqué. La preuve reste déclarative et ne constitue pas un contrôle CI.
 - La double revue envoie le même diff Git borné à deux CLI, depuis des répertoires temporaires, sans outils Claude et avec sandbox Codex en lecture seule. La détection des chemins sensibles est heuristique : inspecter le diff intégral et les paramètres des clients avant --execute. Les fournisseurs peuvent facturer et traiter le contenu. Aucun identifiant n'est stocké par le toolkit. Les sorties restent des avis à vérifier. Les configurations globales des clients et leurs versions peuvent affecter l'isolation effective ; utiliser un environnement dédié et sans accès aux secrets.
 - Le rapport qualité ne remplace ni PHPUnit ni PHPStan. Il n'exécute pas le code PHP ni les scripts Composer. L'inventaire est lexical, pas un parseur PHP.

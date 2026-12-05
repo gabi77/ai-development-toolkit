@@ -53,3 +53,19 @@ def hook(root,apply=False):
         atomic(path,script)
         path.chmod(0o755)
     return {"path":str(path.relative_to(root)),"applied":apply}
+
+def session_hook(root, apply=False):
+    """Add an opt-in Claude SessionStart hook without replacing existing hooks."""
+    path=safe(root,".claude/settings.local.json")
+    data=json.loads(path.read_text()) if path.is_file() else {}
+    if not isinstance(data,dict):
+        raise ValueError("Invalid Claude settings")
+    if not safe(root,".ai-toolkit/runtime/session_start.py").is_file():
+        raise ValueError("Install toolkit first")
+    hooks=data.setdefault("hooks",{}).setdefault("SessionStart",[])
+    entry={"hooks":[{"type":"command","command":'python3 "$CLAUDE_PROJECT_DIR/.ai-toolkit/runtime/session_start.py"'}]}
+    if entry not in hooks:
+        hooks.append(entry)
+    if apply:
+        atomic(path,json.dumps(data,indent=2)+"\n")
+    return {"applied":apply,"path":".claude/settings.local.json","hook":entry,"warning":"Loads approved project notes into Claude context at session start; review notes and local settings before activation."}

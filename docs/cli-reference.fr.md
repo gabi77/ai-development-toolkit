@@ -1,0 +1,46 @@
+# Référence CLI
+
+[English](cli-reference.md)
+
+Depuis le projet cible équipé du toolkit, préfixer les commandes par `python3 .ai-toolkit/runtime/cli.py`. Consulter `--help` pour les arguments exacts. Remplacer les paramètres en majuscules par des valeurs réelles. Examiner les prévisualisations avant application ou exécution. Ne pas transmettre de données sensibles aux fournisseurs.
+
+| Commande | Fonction |
+| --- | --- |
+| `memory-index` | Indexer les notes SQLite |
+| `memory-search QUERY` | Rechercher dans les notes |
+| `resume` | Récupérer le contexte |
+| `memory-add NOTE TEXT --apply` | Ajouter une note approuvée |
+| `session-submit NOTE TEXT` | Proposer un résumé |
+| `session-list` | Lister les propositions |
+| `session-decide ID --approve` | Accepter un résumé ; --reject pour refuser |
+| `workflow-start TASK` | Démarrer une tâche suivie |
+| `workflow-status` | Afficher l’étape active |
+| `workflow-advance STAGE --evidence TEXT` | Consigner la preuve d’une étape |
+| `automate BRIEF` | Préparer la chaîne de conseil |
+| `automation-status` | Afficher les résultats de la chaîne |
+| `review --base main --head HEAD` | Préparer la revue croisée |
+| `patch-propose BRIEF` | Préparer la génération de patch |
+| `workspace-create NAME` | Préparer le worktree |
+| `workspace-list` | Lister les worktrees |
+| `workspace-patch NAME PATCH` | Contrôler et prévisualiser le patch |
+| `workspace-quality NAME --checks auto` | Préparer les contrôles du worktree |
+| `workspace-commit NAME --message MSG --approve` | Commiter après validation |
+| `workspace-rollback NAME` | Prévisualiser le retour arrière du patch non commité |
+| `workspace-remove NAME` | Préparer le retrait du worktree propre |
+| `stack` | Détecter profils et contrôles |
+| `map` | Inventorier les sources |
+| `quality` | Rapport syntaxique PHP historique |
+| `quality-run --checks auto` | Préparer les contrôles par langage |
+| `quality-import KIND FILE` | Préparer l’import de rapport |
+| `health` | Examiner les outils disponibles |
+| `usage` | Afficher les tokens déclarés |
+| `dashboard` | Consulter l’état JSON |
+| `dashboard-html` | Générer le rapport HTML |
+| `mcp CLIENT INTEGRATION` | Préparer la configuration MCP |
+| `mcp-probe` | Préparer la sonde Context7 |
+| `hook` | Préparer le hook Git |
+| `session-hook` | Préparer le hook Claude |
+| `plugin-list` | Lister les intégrations |
+| `plugin-lock NAME VERSION` | Préparer le verrou de version |
+
+Voir le [guide des worktrees](v3.md) et le [guide du runtime](runtime.md) pour les confirmations, autorisations réseau et prérequis de test.

@@ -1,0 +1,21 @@
+# Bitbucket Cloud example: validate the toolkit repository itself.
+# Copy to bitbucket-pipelines.yml at the repository root.
+# For application repositories, adapt dependencies and test commands.
+image: python:3.11
+
+pipelines:
+  default:
+    - step:
+        name: Validate toolkit
+        script:
+          - apt-get update && apt-get install -y --no-install-recommends git php-cli nodejs
+          - python3 scripts/validate.py
+          - python3 -m unittest discover -s tests -v
+  pull-requests:
+    '**':
+      - step:
+          name: Validate pull request
+          script:
+            - apt-get update && apt-get install -y --no-install-recommends git php-cli nodejs
+            - python3 scripts/validate.py
+            - python3 -m unittest discover -s tests -v

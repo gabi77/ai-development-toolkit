@@ -1,0 +1,166 @@
+# AI Development Toolkit
+
+[English](README.md) | Français
+
+[![Version 4.0.1](docs/badges/version.svg)](VERSION) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+
+[![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![36 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
+
+[![CI](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml) · [Versions publiées](https://github.com/gabi77/IA-agent-project-php/releases) · [Changelog](CHANGELOG.md)
+
+Agents, skills et outils locaux de développement pour Claude Code et OpenAI Codex. Le projet est né autour de PHP/Symfony ; il prend aussi en charge Python, JavaScript/TypeScript et les projets d’infrastructure. Une seule installation suffit pour un projet hybride.
+
+Le toolkit s’installe dans le dépôt cible. Il ne remplace ni le framework, ni les tests, ni la CI existante. Les outils tiers restent à installer séparément.
+
+## Installation
+
+Prérequis : Git et Python 3.11+ (avec SQLite FTS5 pour la recherche dans la mémoire). Installer séparément le client IA et les outils du projet. Pour figer la version, sélectionner un tag publié avant l’installation.
+
+```bash
+git clone https://github.com/gabi77/IA-agent-project-php.git ai-development-toolkit
+cd ai-development-toolkit
+python3 scripts/install.py /path/to/project --profile auto
+python3 scripts/install.py /path/to/project --profile auto --apply
+```
+
+La première commande prévisualise les changements, la seconde les applique. Lancer ensuite le client IA depuis le projet cible. Les profils actifs sont consignés dans `.ai-toolkit/profile.md`.
+
+## Technologies prises en charge
+
+| Projet | Profils | Contrôles disponibles |
+| --- | --- | --- |
+| PHP | [php-core](profiles/php-core.md), [symfony](profiles/symfony.md), [magento](profiles/magento.md), [laravel](profiles/laravel.md) | `lint`, `phpunit`, `phpstan`, `php-cs-fixer`, `composer-audit` |
+| Python | [python-core](profiles/python-core.md), [django](profiles/django.md), [fastapi](profiles/fastapi.md), [flask](profiles/flask.md) | `python-syntax`, `pytest`, `ruff`, `ruff-format`, `mypy`, `bandit`, `pip-audit` |
+| JavaScript / TypeScript | [javascript-core](profiles/javascript-core.md), [typescript](profiles/typescript.md), [react](profiles/react.md), [vue](profiles/vue.md), [nextjs](profiles/nextjs.md) | `node-syntax`, `eslint`, `prettier`, `tsc`, `vitest`, `jest`, `npm-audit` |
+| Infrastructure | [docker](profiles/docker.md), [terraform](profiles/terraform.md) | `hadolint`, `compose-config`, `terraform-fmt`, `terraform-validate` |
+| Transverse | [aws](profiles/aws.md), [api-rest](profiles/api-rest.md), [seo-geo](profiles/seo-geo.md) | — |
+
+La détection repose sur les métadonnées et dépendances à la racine du projet. Pour un monorepo imbriqué, choisir les profils explicitement ou installer le toolkit par sous-projet. AWS, API REST et SEO/GEO sont des profils documentaires, sans audit cloud ou réseau automatique. PHP 8.4 est une référence, pas une contrainte imposée à tous les projets PHP.
+
+Exemples :
+
+```bash
+python3 scripts/install.py /path/to/project --profile python-core,fastapi --apply
+python3 scripts/install.py /path/to/project --profile magento,typescript,aws --apply
+python3 scripts/install.py /path/to/project --profile auto --engines codex --apply
+```
+
+## Agents
+
+| Agent | Rôle | Périmètre prévu |
+| --- | --- | --- |
+| [implementer](agents/implementer.md) | Fonctionnalités et corrections | Code |
+| [refactorer](agents/refactorer.md) | Refactoring à comportement constant | Code |
+| [naming-psr](agents/naming-psr.md) | Conventions de nommage et de style ; PSR pour PHP | Code |
+| [reviewer](agents/reviewer.md) | Revue indépendante du diff | Lecture seule |
+| [security-auditor](agents/security-auditor.md) | Audit de sécurité applicative | Lecture seule |
+| [test-engineer](agents/test-engineer.md) | Tests et analyse des échecs | Tests |
+| [architect](agents/architect.md) | Architecture, interfaces, dépendances | Lecture seule |
+| [planner](agents/planner.md) | Découpage des tâches et critères d’acceptation | Lecture seule |
+| [performance-auditor](agents/performance-auditor.md) | Analyse des performances et ressources | Lecture seule |
+| [documentation-engineer](agents/documentation-engineer.md) | Documentation, décisions et notes de version | Docs |
+
+Les modifications sont soumises aux autorisations prévues par chaque rôle. Les permissions effectives dépendent du client IA ; les instructions des agents ne constituent pas une sandbox. Le nom historique `naming-psr` est conservé pour la compatibilité.
+
+## Skills
+
+| Skill | Fonction |
+| --- | --- |
+| [project-discovery](skills/project-discovery/SKILL.md) | Examiner les métadonnées et outils du projet |
+| [architecture-mapping](skills/architecture-mapping/SKILL.md) | Cartographier les composants et dépendances |
+| [task-planning](skills/task-planning/SKILL.md) | Définir les tâches et critères d’acceptation |
+| [technical-specification](skills/technical-specification/SKILL.md) | Formaliser les exigences et contraintes |
+| [jira-ticket](skills/jira-ticket/SKILL.md) | Préparer des tickets exploitables |
+| [clean-code](skills/clean-code/SKILL.md) | Réduire la complexité inutile |
+| [php-upgrade](skills/php-upgrade/SKILL.md) | Vérifier la compatibilité des mises à niveau PHP |
+| [dependency-audit](skills/dependency-audit/SKILL.md) | Examiner les dépendances |
+| [sql-optimization](skills/sql-optimization/SKILL.md) | Analyser les requêtes et accès aux données |
+| [api-design](skills/api-design/SKILL.md) | Concevoir et préserver les contrats d’API |
+| [security-review](skills/security-review/SKILL.md) | Examiner la sécurité applicative |
+| [unit-testing](skills/unit-testing/SKILL.md) | Écrire des tests de non-régression ciblés |
+| [browser-testing](skills/browser-testing/SKILL.md) | Préparer les tests navigateur |
+| [context-management](skills/context-management/SKILL.md) | Limiter le contexte aux informations utiles |
+| [project-memory](skills/project-memory/SKILL.md) | Retrouver et consigner les notes approuvées |
+| [cross-review](skills/cross-review/SKILL.md) | Comparer des revues indépendantes |
+| [release-management](skills/release-management/SKILL.md) | Préparer les versions et vérifications |
+| [seo-geo-audit](skills/seo-geo-audit/SKILL.md) | Vérifier l’indexabilité et les données structurées |
+
+Les fichiers de référence se trouvent dans `skills/`, avec des copies natives pour Claude et Codex. Un skill est une procédure, pas un programme exécutable.
+
+## Contrôles qualité
+
+```bash
+cd /path/to/project
+python3 .ai-toolkit/runtime/cli.py stack
+python3 .ai-toolkit/runtime/cli.py quality-run --checks auto
+python3 .ai-toolkit/runtime/cli.py quality-run --checks auto --execute
+```
+
+Le mode `auto` sélectionne les contrôles à partir des métadonnées racine et des sources suivies par Git. Vérifier la sélection avant de lancer les commandes. Un outil sélectionné mais absent bloque le contrôle. Les audits réseau (`composer-audit`, `pip-audit`, `npm-audit`) doivent être demandés explicitement avec `--allow-network`. Utiliser un environnement de test fiable : les tests et configurations peuvent exécuter du code. Un contrôle réussi ne couvre que les vérifications sélectionnées.
+
+## Cycle de développement
+
+![Cycle de développement : planification, revue du patch, worktree isolé, contrôles qualité, commit ou retour arrière](docs/diagrams/cycle-v3.svg)
+
+[Source du diagramme](docs/diagrams/cycle-v3.mmd) · [Guide des worktrees](docs/v3.md)
+
+Les agents peuvent proposer un patch. Son application exige une revue du diff et la confirmation de son empreinte SHA-256. Un worktree sépare les fichiers de travail, pas les permissions d’exécution. Aucun push, merge ni déploiement automatique. Les dépendances de test du worktree doivent être installées séparément.
+
+## Mémoire et rapports
+
+Les huit fichiers Markdown de `memory/` conservent le contexte, l’architecture, les décisions, les enseignements, les anomalies, l’avancement, le plan et les constats. SQLite indexe ces notes, sans collecter les transcriptions brutes des conversations. Les résumés sont soumis à approbation. Un hook Claude SessionStart facultatif charge un contexte limité ; la reprise Codex reste manuelle.
+
+Le tableau de bord local regroupe l’avancement, les tokens déclarés par les fournisseurs et les résultats qualité. Pour le générer :
+
+```bash
+python3 .ai-toolkit/runtime/cli.py dashboard-html
+```
+
+Ouvrir `.ai-toolkit/state/dashboard.html` dans un navigateur. Les notes et rapports privés ne doivent pas être publiés.
+
+## Hébergement Git et CI
+
+| Hébergeur Git | Toolkit local | CI |
+| --- | --- | --- |
+| GitHub | Oui | [GitHub Actions](.github/workflows/php-quality-reusable.yml) |
+| Bitbucket Cloud | Oui | [Exemple de pipeline](templates/bitbucket/bitbucket-pipelines.yml.example) |
+| GitLab | Oui | Job GitLab CI à configurer |
+| Azure Repos / Git local | Oui | CI existante ou exécution locale |
+
+Les fonctionnalités locales utilisent Git, pas les API des hébergeurs. La publication automatique des releases du toolkit reste propre à GitHub. L’exemple Bitbucket valide le toolkit lui-même ; l’adapter aux dépendances et aux contrôles de l’application cible. Aucun pipeline Bitbucket ni connexion réelle n’a été vérifié ici.
+
+## Mise à jour
+
+```bash
+python3 scripts/doctor.py /path/to/project
+python3 scripts/update.py /path/to/project
+python3 scripts/update.py /path/to/project --apply
+```
+
+La mise à jour remplace les fichiers gérés restés inchangés, conserve les notes de mémoire modifiées et signale les conflits. Examiner la prévisualisation. Les installations V1 sans manifeste exigent une fusion manuelle. L’opération n’est pas transactionnelle.
+
+## Documentation
+
+| Guide | Contenu |
+| --- | --- |
+| [Référence CLI](docs/cli-reference.fr.md) | Les 36 commandes du runtime |
+| [Multilangage](docs/multilang.md) | Détection et contrôles automatiques |
+| [Python](docs/python.md) · [JS/TS](docs/javascript.md) · [Infrastructure](docs/infrastructure.md) | Outils spécifiques aux langages |
+| [Matrice des agents](docs/agent-language-matrix.md) | Responsabilités par langage |
+| [Runtime](docs/runtime.md) · [Automatisation](docs/industrialisation.md) | Mémoire, revues, métriques et rapports |
+| [Configuration MCP](integrations/README.md) | Context7 et Playwright facultatifs |
+| [Publication](docs/releases.md) | Gestion des versions GitHub |
+| [Changelog](CHANGELOG.md) | Historique des versions |
+
+## Tests et limites
+
+```bash
+python3 scripts/validate.py
+python3 -m unittest discover -s tests -v
+```
+
+La CI du dépôt vérifie les configurations, l’installation et les scénarios locaux du runtime. Les sessions Claude/Codex authentifiées, les serveurs MCP réels, Bitbucket Pipelines et les suites qualité sur des applications complètes restent à valider. L’inventaire Python utilise l’AST ; l’inventaire JS/TS liste les fichiers sans construire un graphe de dépendances. Le toolkit fonctionne localement, ce n’est pas un service d’agents hébergé.
+
+## Licence
+
+[MIT](LICENSE).

@@ -2,7 +2,7 @@
 
 [English](README.md) | Français
 
-[![Version 4.0.2](docs/badges/version.svg)](VERSION) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 4.0.3](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![36 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -35,7 +35,7 @@ La première commande prévisualise les changements, la seconde les applique. La
 | Infrastructure | [docker](profiles/docker.md), [terraform](profiles/terraform.md) | `hadolint`, `compose-config`, `terraform-fmt`, `terraform-validate` |
 | Transverse | [aws](profiles/aws.md), [api-rest](profiles/api-rest.md), [seo-geo](profiles/seo-geo.md) | — |
 
-La détection repose sur les métadonnées et dépendances à la racine du projet. Pour un monorepo imbriqué, choisir les profils explicitement ou installer le toolkit par sous-projet. AWS, API REST et SEO/GEO sont des profils documentaires, sans audit cloud ou réseau automatique. PHP 8.4 est une référence, pas une contrainte imposée à tous les projets PHP.
+La détection repose sur les métadonnées et dépendances à la racine du projet. Pour un monorepo imbriqué, choisir les profils explicitement ou installer le toolkit par sous-projet. AWS, API REST et SEO/GEO sont des profils documentaires, sans audit cloud ou réseau automatique. Pour les nouveaux projets PHP, le socle recommandé est **PHP 8.4+**. PHP 8.5, 8.6 et les versions stables ultérieures peuvent être proposées selon les compatibilités. Les projets existants conservent leur version minimale déclarée jusqu’à validation d’une migration. Voir le [calendrier officiel PHP](https://www.php.net/supported-versions.php). La matrice CI du toolkit cible PHP 8.4, 8.5 et 8.6 ; elle ne certifie pas toutes les applications ni tous les frameworks.
 
 Exemples :
 

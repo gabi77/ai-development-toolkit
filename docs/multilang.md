@@ -1,6 +1,6 @@
 # V4 — AI Development Toolkit multilangage
 
-Le nom historique du dépôt GitHub est conservé pour ne pas casser les URLs existantes. Les profils actifs et les métadonnées du projet déterminent les conventions. PHP 8.4 reste une référence PHP, pas une contrainte globale.
+Le nom historique du dépôt GitHub est conservé pour ne pas casser les URLs existantes. Les profils actifs et les métadonnées du projet déterminent les conventions. PHP 8.4+ est le socle recommandé pour les nouveaux projets PHP ; proposer 8.5, 8.6 ou une version stable ultérieure selon les compatibilités. Les contraintes des projets existants restent prioritaires.
 
 | Famille | Profils | Contrôles |
 | --- | --- | --- |

@@ -15,7 +15,7 @@ import skill_security
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = (ROOT / "VERSION").read_text().strip()
 
-INTEGRATIONS = ("context7", "playwright")
+INTEGRATIONS = ("context7", "playwright", "understand-anything", "design-extract", "context-mode", "claude-hud", "floorplan", "elephant-goldfish")
 MANIFEST = ".ai-toolkit/manifest.json"
 
 def digest(data):

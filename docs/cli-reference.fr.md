@@ -32,6 +32,11 @@ Depuis le projet cible équipé du toolkit, préfixer les commandes par `python3
 | `compatibility --language LANG --target VERSION` | Examiner une version candidate |
 | `php-detect` | Diagnostic des versions PHP |
 | `php-compatibility --target VERSION` | Étude d'une version PHP candidate |
+| `security-doctor` | Vérifier la disponibilité et la version attendue du scanner |
+| `security-scan --execute` | Analyser les skills canoniques et vérifier les copies natives |
+| `skill-audit --path DIRECTORY --execute` | Auditer un skill local sans l'installer |
+| `security-report` | Consulter le dernier rapport synthétique |
+| `security-status` | Vérifier la concordance du contenu avec le dernier audit |
 | `map` | Inventorier les sources |
 | `quality` | Rapport syntaxique PHP historique |
 | `quality-run --checks auto` | Préparer les contrôles par langage |

@@ -32,6 +32,11 @@ Run commands from the installed target project, prefixed with `python3 .ai-toolk
 | `compatibility --language LANG --target VERSION` | Screen a numeric version candidate |
 | `php-detect` | PHP version evidence only |
 | `php-compatibility --target VERSION` | PHP candidate diagnostic |
+| `security-doctor` | Check scanner availability and expected version |
+| `security-scan --execute` | Scan the canonical collection and verify native mirrors |
+| `skill-audit --path DIRECTORY --execute` | Audit a local candidate skill without installing it |
+| `security-report` | Read the last summarized security report |
+| `security-status` | Check current content against the last audit |
 | `map` | Inventory source files |
 | `quality` | PHP syntax report (legacy command) |
 | `quality-run --checks auto` | Preview language-specific checks |

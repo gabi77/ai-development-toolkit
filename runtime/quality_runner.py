@@ -4,8 +4,9 @@ import subprocess
 import time
 from common import safe
 import quality
+import python_tools
 
-CHECKS=("lint","phpunit","phpstan","php-cs-fixer","composer-audit")
+CHECKS=("lint","phpunit","phpstan","php-cs-fixer","composer-audit")+python_tools.CHECKS
 
 def plan(root,checks,network=False):
     selected=list(dict.fromkeys(checks))
@@ -14,7 +15,9 @@ def plan(root,checks,network=False):
     items=[]
     for name in selected:
         cmd=None
-        if name=="lint":
+        if name in python_tools.CHECKS:
+            cmd=python_tools.command(name,network)
+        elif name=="lint":
             cmd=[php,"-n","-l","<tracked PHP files>"] if php else None
         elif name=="composer-audit":
             if not network: raise ValueError("Composer audit requires explicit --allow-network")
@@ -40,7 +43,11 @@ def run(root,checks,execute=False,network=False,timeout=180):
             results.append(entry)
             continue
         try:
-            if item["check"]=="lint":
+            if item["check"]=="python-syntax":
+                report=python_tools.scan(root)
+                ok=report["total"]>0 and not(report["failed"] or report["skipped"] or report["truncated"])
+                entry.update(status="passed" if ok else "failed",report=report)
+            elif item["check"]=="lint":
                 report=quality.report(root,limit=1000)
                 ok=report["available"] and not(report["failed"] or report["skipped"] or report["truncated"])
                 entry.update(status="passed" if ok else "failed",report=report)

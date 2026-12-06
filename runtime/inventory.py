@@ -1,5 +1,6 @@
 """Bounded source inventory; no execution of application code."""
 import json
+import python_tools
 import re
 from collections import Counter
 from common import safe, tracked, emit
@@ -28,4 +29,6 @@ def map_project(root, max_files=1500):
         classes=re.findall(r"(?m)^\s*(?:(?:abstract|final|readonly)\s+)*(?:class|interface|trait|enum)\s+(\w+)",text)
         imports=re.findall(r"(?m)^\s*use\s+([\\\w]+)(?:\s+as\s+\w+)?\s*;",text)
         rows.append({"path":name,"namespace":ns.group(1) if ns else "","types":classes,"imports":imports[:100]})
-    return {"php_constraint":packages.get("php"),"dependencies":packages,"autoload":data.get("autoload",{}),"tracked_php":len(candidates),"scanned":len(rows),"skipped":skipped,"truncated":len(candidates)>max_files,"method":"heuristic regex; not an AST or complete dependency graph","namespaces":dict(Counter(r["namespace"] for r in rows)),"files":rows}
+    result={"php_constraint":packages.get("php"),"dependencies":packages,"autoload":data.get("autoload",{}),"tracked_php":len(candidates),"scanned":len(rows),"skipped":skipped,"truncated":len(candidates)>max_files,"method":"heuristic regex; not an AST or complete dependency graph","namespaces":dict(Counter(r["namespace"] for r in rows)),"files":rows}
+    result["python"]=python_tools.scan(root,max_files)
+    return result

@@ -2,7 +2,7 @@
 
 English | [Français](README.fr.md)
 
-[![Version 4.0.2](docs/badges/version.svg)](VERSION) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 4.0.3](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![36 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -35,7 +35,7 @@ The first command previews the changes; the second writes them. Run the desired 
 | Infrastructure | [docker](profiles/docker.md), [terraform](profiles/terraform.md) | `hadolint`, `compose-config`, `terraform-fmt`, `terraform-validate` |
 | Cross-cutting | [aws](profiles/aws.md), [api-rest](profiles/api-rest.md), [seo-geo](profiles/seo-geo.md) | — |
 
-Detection reads root-level project metadata and dependencies. For nested monorepos, select profiles explicitly or install per subproject. AWS, REST and SEO/GEO are guidance profiles, not automated cloud or network audits. PHP 8.4 is a reference, not a requirement for every PHP project.
+Detection reads root-level project metadata and dependencies. For nested monorepos, select profiles explicitly or install per subproject. AWS, REST and SEO/GEO are guidance profiles, not automated cloud or network audits. For new PHP projects, use **PHP 8.4+** as the baseline. PHP 8.5, 8.6 and later stable releases can be recommended when supported by the project. Existing projects keep their declared minimum until an upgrade is approved. See [PHP support policy](https://www.php.net/supported-versions.php). The toolkit CI matrix targets PHP 8.4, 8.5 and 8.6; this does not certify every application or framework.
 
 Examples:
 

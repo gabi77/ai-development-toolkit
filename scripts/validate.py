@@ -75,7 +75,7 @@ def check(root: Path = ROOT) -> list[str]:
     for name in ("PROJECT", "ARCHITECTURE", "DECISIONS", "LESSONS_LEARNED", "KNOWN_ISSUES", "PROGRESS", "TASK_PLAN", "FINDINGS"):
         if not (root / "memory" / (name + ".md")).is_file():
             errors.append(f"Missing memory template: {name}")
-    if not (root / "VERSION").is_file() or (root / "VERSION").read_text().strip() != "4.0.2":
+    if not (root / "VERSION").is_file() or (root / "VERSION").read_text().strip() != "4.0.3":
         errors.append("Missing or unexpected VERSION")
     return errors
 

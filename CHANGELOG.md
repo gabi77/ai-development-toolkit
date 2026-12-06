@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.0.3
+- Recommend PHP 8.4+ for new projects, with newer maintained stable releases selected according to compatibility.
+- Validate the toolkit on a PHP 8.4/8.5/8.6 CI matrix; retain project-specific minimum versions and require approval for upgrades.
+- Align bilingual README, PHP profile, standards and native upgrade skills.
+
 ## 4.0.2
 - Document recommended MCP servers in both README files: Context7, Playwright, Context Mode and OpenSEO.
 - Distinguish bundled configuration examples from external candidates; add evaluation and privacy guidance. No new dependencies or automatic activation.

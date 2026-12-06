@@ -8,6 +8,7 @@ jobs:
     # Replace REF with reviewed immutable commit SHA; repository must permit reuse.
     uses: gabi77/IA-agent-project-php/.github/workflows/php-quality-reusable.yml@REF
     with:
+      # Match the target application's supported PHP version (e.g. 8.4, 8.5, 8.6).
       php-version: '8.4'
       phpunit: true
       phpstan: true

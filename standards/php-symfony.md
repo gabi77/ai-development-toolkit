@@ -9,13 +9,13 @@ Les règles PHP sont générales ; les exemples Symfony, Doctrine, Twig et Messe
 - Outils qualité réellement présents, niveau d'exigence, tests et fixtures.
 - Contraintes de compatibilité : REST/GraphQL, Doctrine, serializer, Twig, Messenger, jobs, fichiers config, caches et consommateurs externes.
 
-## Référence technique : PHP 8.4
+## Référence technique : PHP 8.4 et versions ultérieures
 
-- Baseline du pack : **PHP 8.4**. Avant édition, comparer `composer.json` (`require.php`, éventuel `config.platform.php`), version CLI/CI/runtime et dépendances verrouillées ; identifier toute divergence.
+- Socle recommandé pour les nouveaux projets : **PHP 8.4 minimum**. Proposer une version stable plus récente, notamment PHP 8.5 ou 8.6, si elle est maintenue et compatible ; consulter le [calendrier officiel](https://www.php.net/supported-versions.php) et les guides de migration. La version minimale d'un projet existant reste contractuelle tant qu'une migration n'est pas approuvée. Avant édition, comparer `composer.json` (`require.php`, éventuel `config.platform.php`), version CLI/CI/runtime et dépendances verrouillées ; identifier toute divergence.
 - Vérifier la compatibilité réelle avec la version PHP ciblée des versions Symfony, Doctrine, PHPUnit, PHPStan, PHP-CS-Fixer et des bundles installés, sans supposer qu'une version est compatible.
-- Prendre en compte les dépréciations et changements de comportement de PHP 8.4 ; traiter leurs impacts sur les signatures, types nullable, extensions et tests sans modifications globales non demandées.
-- Les fonctionnalités PHP 8.4 (notamment *property hooks* et visibilité asymétrique) sont **facultatives** : ne les introduire que si elles clarifient le code et si l'outillage du dépôt cible les accepte. Préserver les contrats et le comportement.
-- Pour valider les modifications PHP, utiliser **l'interpréteur PHP déclaré par le projet cible** (PHP 8.4 si compatible) (`php -v`, `php -l`, PHPUnit et analyse statique si disponibles), et signaler clairement tout test exécuté sous une autre version.
+- Prendre en compte les dépréciations et changements de comportement de chaque version traversée ; traiter leurs impacts sur les signatures, types nullable, extensions et tests sans modifications globales non demandées.
+- Les fonctionnalités récentes (par exemple *property hooks* et visibilité asymétrique depuis PHP 8.4) sont **facultatives** : ne les introduire que si elles clarifient le code et si l'outillage du dépôt cible les accepte. Préserver les contrats et le comportement. Une exécution réussie sous une version récente ne prouve pas la compatibilité avec une version inférieure.
+- Pour valider les modifications PHP, utiliser **l'interpréteur PHP déclaré par le projet cible** (tester aussi la version minimale déclarée lorsqu'elle diffère de la version cible) (`php -v`, `php -l`, PHPUnit et analyse statique si disponibles), et signaler clairement tout test exécuté sous une autre version.
 
 ## Styles et nommage
 

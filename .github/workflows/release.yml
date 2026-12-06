@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: publish-main-release
@@ -23,10 +24,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TARGET_SHA: ${{ github.event.workflow_run.head_sha }}
+          VALIDATION_RUN_ID: ${{ github.event.workflow_run.id }}
+          VALIDATION_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         shell: bash
         run: |
           set -euo pipefail
           [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$VALIDATION_RUN_ID" =~ ^[1-9][0-9]*$ ]]
+          [[ "$VALIDATION_ATTEMPT" =~ ^[1-9][0-9]*$ ]]
+          # Reject old workflows, skipped gates, and results from a different SHA/attempt.
+          gate="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$VALIDATION_RUN_ID/attempts/$VALIDATION_ATTEMPT/jobs?per_page=100" --jq '[.jobs[] | select(.name == "Required release gate")] | if length == 1 then .[0] | [.head_sha,.status,.conclusion] | join(":") else "missing-or-ambiguous" end')"
+          if [[ "$gate" != "$TARGET_SHA:completed:success" ]]; then
+            echo "Required release gate is missing, unsuccessful or for a different commit."
+            exit 1
+          fi
           current="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
           if [[ "$current" != "$TARGET_SHA" ]]; then
             echo "Main advanced after validation; skip this older commit."

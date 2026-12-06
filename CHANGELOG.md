@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.2
+- Document recommended MCP servers in both README files: Context7, Playwright, Context Mode and OpenSEO.
+- Distinguish bundled configuration examples from external candidates; add evaluation and privacy guidance. No new dependencies or automatic activation.
+
 ## 4.0.1
 - Rewrite the README in English and French, with matching stack, agent and skill tables.
 - Move the 36-command reference to dedicated bilingual guides; retain static workflow diagrams.

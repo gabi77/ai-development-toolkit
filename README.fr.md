@@ -2,7 +2,7 @@
 
 [English](README.md) | Français
 
-[![Version 4.0.1](docs/badges/version.svg)](VERSION) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 4.0.2](docs/badges/version.svg)](VERSION) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![36 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -117,6 +117,21 @@ python3 .ai-toolkit/runtime/cli.py dashboard-html
 ```
 
 Ouvrir `.ai-toolkit/state/dashboard.html` dans un navigateur. Les notes et rapports privés ne doivent pas être publiés.
+
+## Serveurs MCP recommandés
+
+Inutile d'activer tous les MCP sur chaque projet. Choisir les serveurs en fonction du travail à réaliser ; le toolkit local n'en dépend pas.
+
+| Serveur | Usage | Prise en charge |
+| --- | --- | --- |
+| [Context7](https://github.com/upstash/context7) | Documentation des bibliothèques et frameworks ; vérifier la version cible avant de coder | Recommandé pour la plupart des stacks ; exemples de configuration fournis |
+| [Playwright MCP](https://github.com/microsoft/playwright-mcp) | Vérifications interactives dans le navigateur, tests web et reproduction de régressions | Recommandé pour les projets web ; exemples de configuration fournis |
+| [Context Mode](https://github.com/mksglu/context-mode) | Limiter les sorties volumineuses des tests, logs et explorations du code | Facultatif ; à comparer aux fonctions natives de contexte et de mémoire |
+| [OpenSEO](https://github.com/every-app/open-seo) | Données SEO et recherche de mots-clés en complément des audits techniques | Facultatif pour les projets SEO/GEO ; configuration externe et coûts des données à examiner |
+
+L'option `--integrations context7,playwright` de l'installateur copie uniquement les exemples de configuration de Context7 et Playwright. Context Mode et OpenSEO sont des recommandations, pas des intégrations fournies. Voir le [guide de configuration et d'évaluation MCP](integrations/README.md).
+
+Avant activation, vérifier les versions, licences, permissions, données transmises et coûts. Pour les tests web, utiliser un navigateur isolé et des données fictives, sans identifiants de production ni paiement réel. Aucun de ces serveurs n'a encore fait l'objet d'un test d'intégration par le toolkit.
 
 ## Hébergement Git et CI
 

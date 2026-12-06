@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 import tomllib
+from toolkit import PROFILES
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -68,13 +69,13 @@ def check(root: Path = ROOT) -> list[str]:
             native = root / prefix / name / "SKILL.md"
             if not native.is_file() or native.read_bytes() != content:
                 errors.append(f"Skill mirror mismatch: {native}")
-    for profile in ("php-core", "symfony", "magento", "laravel", "api-rest", "aws", "seo-geo"):
+    for profile in PROFILES:
         if not (root / "profiles" / (profile + ".md")).is_file():
             errors.append(f"Missing profile: {profile}")
     for name in ("PROJECT", "ARCHITECTURE", "DECISIONS", "LESSONS_LEARNED", "KNOWN_ISSUES", "PROGRESS", "TASK_PLAN", "FINDINGS"):
         if not (root / "memory" / (name + ".md")).is_file():
             errors.append(f"Missing memory template: {name}")
-    if not (root / "VERSION").is_file() or (root / "VERSION").read_text().strip() != "3.0.1":
+    if not (root / "VERSION").is_file() or (root / "VERSION").read_text().strip() != "3.1.0":
         errors.append("Missing or unexpected VERSION")
     return errors
 

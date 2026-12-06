@@ -1,0 +1,54 @@
+"""Root metadata detection shared by installer and runtime. No project execution."""
+import json
+import tomllib
+from pathlib import Path
+
+PROFILES=("php-core","symfony","magento","laravel","api-rest","aws","seo-geo","python-core","javascript-core")
+CORE={"symfony":"php-core","magento":"php-core","laravel":"php-core"}
+MAX_METADATA=1024*1024
+
+def local(root,name):
+    path=root/name
+    if path.is_symlink() or not path.is_file(): return None
+    if not path.resolve().is_relative_to(root.resolve()): raise ValueError(f"Metadata escapes project: {name}")
+    return path
+
+def metadata(root,name,parser):
+    p=local(root,name)
+    if p is None: return {}
+    if p.stat().st_size>MAX_METADATA: raise ValueError(f"Metadata too large: {name}")
+    data=parser(p.read_text(encoding="utf-8"))
+    if not isinstance(data,dict): raise ValueError(f"Invalid metadata: {name}")
+    return data
+
+def expand(selected):
+    result=[]
+    for p in selected:
+        if p not in PROFILES: raise ValueError("Unknown profile: "+p)
+        core=CORE.get(p)
+        if core and core not in result: result.append(core)
+        if p not in result: result.append(p)
+    return result or ["php-core"]
+
+def detect(root):
+    root=Path(root)
+    found=[]
+    if local(root,"composer.json"):
+        data=metadata(root,"composer.json",json.loads)
+        packages=set()
+        for key in ("require","require-dev"):
+            section=data.get(key,{})
+            if not isinstance(section,dict): raise ValueError("Invalid composer.json: "+key)
+            packages.update(section)
+        found.append("php-core")
+        if any(p.startswith("magento/") for p in packages): found.append("magento")
+        if packages.intersection(("symfony/framework-bundle","symfony/symfony")): found.append("symfony")
+        if "laravel/framework" in packages: found.append("laravel")
+    if any(local(root,p) for p in ("pyproject.toml","requirements.txt","setup.py","setup.cfg","Pipfile")):
+        found.append("python-core")
+    if any(local(root,p) for p in ("package.json","tsconfig.json")):
+        found.append("javascript-core")
+    return expand(found)
+
+def describe(root):
+    return {"profiles":detect(root),"method":"root project metadata; no recursive monorepo discovery","fallback":"php-core for projects without recognized metadata"}

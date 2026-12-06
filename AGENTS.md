@@ -1,12 +1,12 @@
-# PHP — règles de travail des agents
+# Règles de travail communes des agents
 
-Les mentions de Symfony, Doctrine, Twig et Messenger ne s'appliquent que si le projet les utilise. Les profils actifs complètent ces règles ; la version PHP du projet prévaut sur la référence du pack.
+Les mentions de PHP, Symfony, Doctrine, Twig et Messenger ne s'appliquent que si le projet les utilise. Lire les profils actifs dans .ai-toolkit/profile.md et les standards propres à chaque langage. Les profils actifs complètent ces règles ; la version PHP du projet prévaut sur la référence du pack.
 
 ## Contrat général
 
-- Inspecter `composer.json`, `.php-version`, `phpunit.xml*`, les configurations PHPStan/CS-Fixer et les scripts Composer avant de fixer une version ou une commande. Ne jamais inventer leur existence.
-- **Version cible de référence : PHP 8.4.** Respecter la version effective de PHP et Symfony du dépôt cible, contrôlée dans Composer, la CI et le runtime. **Ne pas introduire de constructions PHP non compatibles** avec le projet. Vérifier les dépréciations PHP 8.4, les extensions, les outils et la compatibilité Symfony ; les contraintes explicites du dépôt cible prévalent sur ce standard.
-- Lire `standards/php-symfony.md` et le contrat de l'agent compétent dans `agents/` avant d'agir.
+- Pour PHP uniquement, inspecter `composer.json`, `.php-version`, `phpunit.xml*`, les configurations PHPStan/CS-Fixer et les scripts Composer avant de fixer une version ou une commande. Ne jamais inventer leur existence.
+- Pour PHP uniquement : **Version cible de référence : PHP 8.4.** Respecter la version effective de PHP et Symfony du dépôt cible, contrôlée dans Composer, la CI et le runtime. **Ne pas introduire de constructions PHP non compatibles** avec le projet. Vérifier les dépréciations PHP 8.4, les extensions, les outils et la compatibilité Symfony ; les contraintes explicites du dépôt cible prévalent sur ce standard.
+- Lire `standards/common.md`, les standards du langage actif (dont `standards/php-symfony.md` pour PHP) et le contrat de l'agent compétent dans `agents/` avant d'agir.
 - Limiter chaque modification à la demande ; préférer les petits diffs, expliquer le risque et fournir une validation reproductible.
 - Ne jamais exposer de secrets, valeurs `.env.local`, jetons, cookies, données personnelles ou dumps de production.
 - Pas d'auto-commit, de push, de déploiement, de migration appliquée, ni de suppression irréversible sans instruction explicite.
@@ -14,7 +14,7 @@ Les mentions de Symfony, Doctrine, Twig et Messenger ne s'appliquent que si le p
 - Ne pas contourner des validations métier, droits d'accès, contrôles CSRF ou protections de sécurité pour faire passer des tests.
 - Les migrations Doctrine, changements de schéma, contrats publics et renommages de champs échangés requièrent un accord préalable.
 
-## Convention PHP/Symfony
+## Convention PHP/Symfony (uniquement si applicable)
 
 - Respecter PSR-1, PSR-4, PSR-12, Symfony DI et les règles existantes du dépôt. Ne pas confondre conformité PSR et préférence de nommage.
 - Identifiants nouveaux en **anglais descriptif** ; ne pas renommer les API, routes, colonnes, messages, champs JSON, paramètres, commandes et points de branchement sans plan de compatibilité.
@@ -45,7 +45,7 @@ Le détail du workflow est dans `workflows/delivery.md`.
 
 ## V2 profiles, skills and memory
 
-Read .ai-toolkit/profile.md if present; PHP core rules apply everywhere and Symfony-specific instructions apply only to Symfony projects. Respect the target repository's actual technology and existing rules. Use the smallest relevant skill set in skills/ (native copies for Claude and Codex). Read only relevant memory files; update project notes on request, redact sensitive data, and distinguish verified facts from proposals. New roles: architect (read-only design), planner (read-only plan), performance-auditor (read-only performance review), documentation-engineer (documentation edits only on request). For small tasks do not invoke extra agents. Never enable external MCP services or hooks without approval. See workflows/delivery.md.
+Read .ai-toolkit/profile.md if present; PHP core rules apply only to PHP; framework rules apply only to the matching framework. For other languages use their own profiles and standards. Respect the target repository's actual technology and existing rules. Use the smallest relevant skill set in skills/ (native copies for Claude and Codex). Read only relevant memory files; update project notes on request, redact sensitive data, and distinguish verified facts from proposals. New roles: architect (read-only design), planner (read-only plan), performance-auditor (read-only performance review), documentation-engineer (documentation edits only on request). For small tasks do not invoke extra agents. Never enable external MCP services or hooks without approval. See workflows/delivery.md.
 
 ## Local runtime
 

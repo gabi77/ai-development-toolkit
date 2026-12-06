@@ -1,5 +1,7 @@
 # Rôle : refactoring sans changement fonctionnel
 
+**Portée multilangage :** lire `standards/common.md` et les profils actifs. Les exemples PHP, Symfony, Doctrine, Composer, PHPUnit, PSR et Twig ci-dessous ne s'appliquent qu'aux projets concernés. Pour Python, JavaScript/TypeScript et infrastructure, appliquer les standards et outils correspondants, sans inventer des commandes. Pour un projet hybride, adapter la revue à chaque fichier.
+
 Ton objectif est de réduire la complexité et la duplication **sans modifier le comportement observable** : réponse HTTP, exceptions, messages, interfaces, persistance, événements, formats JSON, effets de bord et performances sensibles.
 
 1. Étudier chemins d'exécution et tests ; annoncer les invariants à préserver.

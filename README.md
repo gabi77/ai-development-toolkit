@@ -1,14 +1,14 @@
 # IA-agent-project-php — AI Development Toolkit
 
-[![version: 3.3.0](docs/badges/version.svg)](VERSION) [![PHP: 8.4 ref.](docs/badges/php.svg)](profiles/php-core.md) [![Python: 3.11+](docs/badges/python.svg)](scripts/install.py) [![licence: MIT](docs/badges/license.svg)](LICENSE)
+[![version: 3.4.0](docs/badges/version.svg)](VERSION) [![PHP: 8.4 ref.](docs/badges/php.svg)](profiles/php-core.md) [![Python: 3.11+](docs/badges/python.svg)](scripts/install.py) [![licence: MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code: configuration](docs/badges/claude.svg)](docs/industrialisation.md) [![OpenAI Codex: configuration](docs/badges/codex.svg)](docs/industrialisation.md)
 
-[![agents: 10](docs/badges/agents.svg)](agents/) [![skills: 18](docs/badges/skills.svg)](skills/) [![profils: 16](docs/badges/profiles.svg)](profiles/) [![CLI: 36 commandes](docs/badges/cli.svg)](runtime/cli.py)
+[![agents: 10](docs/badges/agents.svg)](agents/) [![skills: 18](docs/badges/skills.svg)](skills/) [![profils: 18](docs/badges/profiles.svg)](profiles/) [![CLI: 36 commandes](docs/badges/cli.svg)](runtime/cli.py)
 
 [![Validation GitHub Actions](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml) · [Releases GitHub](https://github.com/gabi77/IA-agent-project-php/releases) · [Changelog](CHANGELOG.md)
 
-> **Version du code : 3.3.0.** PHP 8.4 est la référence, les contraintes du projet cible prévalent. Les badges locaux décrivent le contenu du dépôt ; le badge CI est fourni par GitHub et peut être inaccessible hors session authentifiée dans ce dépôt privé. Les configurations Claude/Codex existent, mais leur authentification et les connexions MCP réelles restent à tester.
+> **Version du code : 3.4.0.** PHP 8.4 est la référence, les contraintes du projet cible prévalent. Les badges locaux décrivent le contenu du dépôt ; le badge CI est fourni par GitHub et peut être inaccessible hors session authentifiée dans ce dépôt privé. Les configurations Claude/Codex existent, mais leur authentification et les connexions MCP réelles restent à tester.
 
 ## Objectif
 
@@ -24,7 +24,7 @@ Un socle réutilisable de développement multilangage assisté par IA, indépend
 | --- | --- | --- |
 | 10 agents | Responsabilités distinctes : développement, architecture, revue, tests | Interventions spécialisées |
 | 18 skills | Procédures réutilisables, chargées selon la tâche | Règles ciblées, contexte limité |
-| 16 profils | Adaptation au framework et au domaine | Respect du projet cible |
+| 18 profils | Adaptation au framework et au domaine | Respect du projet cible |
 | 8 notes + SQLite FTS5 | Mémoire approuvée et recherche plein texte | Reprise des décisions et des travaux |
 | 35 commandes runtime | CLI locale, workflow et diagnostic | Automatisation contrôlée |
 | Git worktrees | Patches approuvés, quality gates, commits locaux | Branche principale préservée |
@@ -126,6 +126,8 @@ Python et JavaScript/TypeScript disposent de profils et de contrôles exécutabl
 | [react](profiles/react.md) | Composants et hooks | Auto ou explicite |
 | [vue](profiles/vue.md) | Composants et réactivité | Auto ou explicite |
 | [nextjs](profiles/nextjs.md) | Routage, rendu et cache | Auto ou explicite |
+| [docker](profiles/docker.md) | Dockerfile, Compose, isolation | Auto selon fichiers racine ou explicite |
+| [terraform](profiles/terraform.md) | IaC, modules, état, IAM | Auto selon fichiers .tf racine ou explicite |
 | [seo-geo](profiles/seo-geo.md) | Robots, sitemap, canonical, JSON-LD, rendu | Explicite |
 
 Les profils actifs sont listés dans `.ai-toolkit/profile.md`. Respecter les versions PHP, Symfony, Magento ou Laravel réellement déclarées par le projet.
@@ -169,6 +171,8 @@ python3 .ai-toolkit/runtime/cli.py workspace-commit feature-x --message "feat: c
 Consulter le [guide V3](docs/v3.md) avant exécution. Le rollback concerne seulement un patch non commité.
 
 ## Commandes
+
+**Infrastructure :** `quality-run --checks hadolint,compose-config,terraform-fmt,terraform-validate --execute` selon les outils et fichiers disponibles. Aucun build, déploiement, init ou apply automatique. Voir [Infrastructure](docs/infrastructure.md).
 
 **JavaScript/TypeScript :** `quality-run --checks eslint,prettier,tsc,vitest --execute` si ces outils sont installés et pertinents. `node-syntax` vérifie les fichiers JS ; `npm-audit` exige `--allow-network`. Voir [JavaScript](docs/javascript.md).
 
@@ -296,6 +300,7 @@ La CI du toolkit valide les fichiers, l'installation, la logique locale, les fix
 | 3.1.0 | Socle multilangage et détection de projets hybrides | Évolution |
 | 3.2.0 | Python, Django, FastAPI, Flask, qualité et AST | Évolution |
 | 3.3.0 | Node.js, TypeScript, React, Vue, Next.js | Évolution |
+| 3.4.0 | Docker, Terraform et contrôles IaC | Évolution |
 
 La version du fichier `VERSION` décrit le code de la branche. Seuls les tags et les releases publiés apparaissent dans [Releases GitHub](https://github.com/gabi77/IA-agent-project-php/releases).
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.4.0
+- Docker and Terraform profiles, root detection, infrastructure inventory, local validation adapters and reviewed patch support. No deploy or init.
+
 ## 3.3.0
 - JavaScript/TypeScript, React, Vue and Next.js profiles, local Node and npm-tool adapters, file inventory and patches.
 

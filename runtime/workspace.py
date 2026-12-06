@@ -62,12 +62,12 @@ def patch_bytes(root,source):
 
 def allowed_paths(tree,paths):
     if not paths or len(paths)>50: raise ValueError("Patch must affect 1–50 files")
-    blocked=(".git",".env","vendor","node_modules",".ai-toolkit",".github",".claude",".codex",".agents","hooks","agents","runtime","scripts","memory","integrations")
+    blocked=(".git",".env",".terraform","vendor","node_modules",".ai-toolkit",".github",".claude",".codex",".agents","hooks","agents","runtime","scripts","memory","integrations")
     for path in paths:
         parts=Path(path).parts
         if not parts or any(part.lower() in blocked or part.lower().startswith(".env.") for part in parts):
             raise ValueError("Protected path: "+path)
-        if Path(path).suffix.lower() not in (".php",".phtml",".twig",".md",".py",".js",".mjs",".cjs",".jsx",".ts",".tsx",".mts",".cts",".vue"):
+        if Path(path).suffix.lower() not in (".php",".phtml",".twig",".md",".py",".js",".mjs",".cjs",".jsx",".ts",".tsx",".mts",".cts",".vue",".tf") and Path(path).name not in ("Dockerfile","compose.yml","compose.yaml","docker-compose.yml","docker-compose.yaml"):
             raise ValueError("Unsupported patch extension: "+path)
         if any(word in path.lower() for word in ("secret","credential","private_key","id_rsa","token","password")):
             raise ValueError("Potentially sensitive path: "+path)

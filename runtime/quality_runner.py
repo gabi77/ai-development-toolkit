@@ -6,8 +6,9 @@ from common import safe
 import quality
 import python_tools
 import js_tools
+import infra_tools
 
-CHECKS=("lint","phpunit","phpstan","php-cs-fixer","composer-audit")+python_tools.CHECKS+js_tools.CHECKS
+CHECKS=("lint","phpunit","phpstan","php-cs-fixer","composer-audit")+python_tools.CHECKS+js_tools.CHECKS+infra_tools.CHECKS
 
 def plan(root,checks,network=False):
     selected=list(dict.fromkeys(checks))
@@ -20,6 +21,8 @@ def plan(root,checks,network=False):
             cmd=python_tools.command(name,network)
         elif name in js_tools.CHECKS:
             cmd=js_tools.command(root,name,network)
+        elif name in infra_tools.CHECKS:
+            cmd=infra_tools.command(root,name)
         elif name=="lint":
             cmd=[php,"-n","-l","<tracked PHP files>"] if php else None
         elif name=="composer-audit":

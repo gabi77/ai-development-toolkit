@@ -4,7 +4,7 @@ import tomllib
 import re
 from pathlib import Path
 
-PROFILES=("php-core","symfony","magento","laravel","api-rest","aws","seo-geo","python-core","javascript-core","django","fastapi","flask","typescript","react","vue","nextjs")
+PROFILES=("php-core","symfony","magento","laravel","api-rest","aws","seo-geo","python-core","javascript-core","django","fastapi","flask","typescript","react","vue","nextjs","docker","terraform")
 CORE={"symfony":"php-core","magento":"php-core","laravel":"php-core","django":"python-core","fastapi":"python-core","flask":"python-core","typescript":"javascript-core","react":"javascript-core","vue":"javascript-core","nextjs":"javascript-core"}
 MAX_METADATA=1024*1024
 
@@ -69,6 +69,10 @@ def detect(root):
         if "react" in deps: found.append("react")
         if "vue" in deps: found.append("vue")
         if "next" in deps: found.extend(["react","nextjs"])
+    if any(local(root,p) for p in ("Dockerfile","compose.yml","compose.yaml","docker-compose.yml","docker-compose.yaml")):
+        found.append("docker")
+    if any(local(root,p.name) for p in root.glob("*.tf")):
+        found.append("terraform")
     return expand(found)
 
 def describe(root):

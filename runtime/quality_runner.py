@@ -1,4 +1,4 @@
-"""Explicit local execution of trusted, installed PHP quality tools."""
+"""Explicit local quality execution with version evidence."""
 import shutil
 import subprocess
 import time
@@ -8,12 +8,14 @@ import python_tools
 import js_tools
 import infra_tools
 import quality_selection
+import environments
 
-CHECKS=("lint","phpunit","phpstan","php-cs-fixer","composer-audit")+python_tools.CHECKS+js_tools.CHECKS+infra_tools.CHECKS
+CHECKS=("lint","phpunit","phpstan","php-cs-fixer","composer-audit","composer-platform")+python_tools.CHECKS+js_tools.CHECKS+infra_tools.CHECKS
 
-def plan(root,checks,network=False):
+def plan(root,checks,network=False,environment=None):
     selected=quality_selection.expand(root,checks)
     if not selected or any(c not in CHECKS for c in selected): raise ValueError("Unknown quality check")
+    environment=environment if environment is not None else environments.inspect(root,environments.relevant(selected))
     php=shutil.which("php")
     items=[]
     for name in selected:
@@ -26,6 +28,9 @@ def plan(root,checks,network=False):
             cmd=infra_tools.command(root,name)
         elif name=="lint":
             cmd=[php,"-n","-l","<tracked PHP files>"] if php else None
+        elif name=="composer-platform":
+            composer=shutil.which("composer")
+            if composer: cmd=[composer,"--no-plugins","--no-scripts","check-platform-reqs","--no-interaction"]
         elif name=="composer-audit":
             if not network: raise ValueError("Composer audit requires explicit --allow-network")
             composer=shutil.which("composer")
@@ -36,22 +41,26 @@ def plan(root,checks,network=False):
                 cmd=[php,str(tool)]
                 if name=="phpstan": cmd+=["analyse","--no-progress","--error-format=json"]
                 if name=="php-cs-fixer": cmd+=["fix","--dry-run","--diff","--using-cache=no","--format=json"]
-        items.append({"check":name,"command":cmd,"status":"ready" if cmd else "unavailable"})
+        conflicts=environments.blockers(environment,name)
+        status="blocked-version-mismatch" if conflicts else "ready" if cmd else "unavailable"
+        items.append({"check":name,"command":cmd,"status":status,"version_conflicts":conflicts})
     return items
 
 def run(root,checks,execute=False,network=False,timeout=180):
-    items=plan(root,checks,network)
-    if not execute: return {"status":"preview","checks":items,"passed":False}
+    selected=quality_selection.expand(root,checks)
+    environment=environments.inspect(root,environments.relevant(selected))
+    items=plan(root,selected,network,environment)
+    if not execute: return {"status":"preview","checks":items,"environment":environment,"passed":False}
     results=[]
     for item in items:
         start=time.monotonic()
         entry=dict(item)
-        if item["status"]=="unavailable":
+        if item["status"]!="ready":
             results.append(entry)
             continue
         try:
             if item["check"]=="python-syntax":
-                report=python_tools.scan(root)
+                report=python_tools.scan(root,feature_version=environments.python_floor(environment))
                 ok=report["total"]>0 and not(report["failed"] or report["skipped"] or report["truncated"])
                 entry.update(status="passed" if ok else "failed",report=report)
             elif item["check"]=="node-syntax":
@@ -66,8 +75,8 @@ def run(root,checks,execute=False,network=False,timeout=180):
                 proc=subprocess.run(item["command"],cwd=root,capture_output=True,timeout=min(max(timeout,10),600))
                 entry.update(status="passed" if proc.returncode==0 else "failed",exit=proc.returncode,
                              stdout_bytes=len(proc.stdout),stderr_bytes=len(proc.stderr))
-        except (OSError,subprocess.TimeoutExpired):
+        except (OSError,ValueError,subprocess.TimeoutExpired):
             entry["status"]="error"
         entry["seconds"]=round(time.monotonic()-start,3)
         results.append(entry)
-    return {"status":"completed","checks":results,"passed":all(r["status"]=="passed" for r in results)}
+    return {"status":"completed","checks":results,"environment":environment,"passed":all(r["status"]=="passed" for r in results)}

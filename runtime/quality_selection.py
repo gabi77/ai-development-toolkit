@@ -33,6 +33,7 @@ def recommend(root):
     if "php-core" in profiles:
         checks.append("lint")
         composer=languages.metadata(root,"composer.json",json.loads)
+        if has("composer.lock"): checks.append("composer-platform")
         deps=set(composer.get("require",{}))|set(composer.get("require-dev",{}))
         if "phpunit/phpunit" in deps or has("phpunit.xml","phpunit.xml.dist"): checks.append("phpunit")
         if "phpstan/phpstan" in deps or has("phpstan.neon","phpstan.neon.dist"): checks.append("phpstan")

@@ -4,6 +4,8 @@ import argparse
 from pathlib import Path
 import shutil
 from toolkit import manifest, detect, safe_path, digest, VERSION
+import environments
+import json
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -17,6 +19,8 @@ def main():
         print("Detected profiles:", ", ".join(detect(root)))
         for command in ("php", "composer", "python3", "node", "npm", "npx", "docker", "terraform", "hadolint", "claude", "codex"):
             print(command + ":", shutil.which(command) or "not found (optional depending on usage)")
+        print("Version evidence:")
+        print(json.dumps(environments.inspect(root),indent=2))
         data = manifest(root)
         if not data:
             print("No toolkit manifest")

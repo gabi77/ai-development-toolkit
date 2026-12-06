@@ -56,14 +56,16 @@ def mapping(value):
 
 def probe(name):
     """Only fixed local version commands in an empty directory."""
-    if name=="python": return ".".join(map(str,sys.version_info[:3]))
+    if name=="python":
+        value=".".join(map(str,sys.version_info[:3]))
+        return value if sys.version_info.releaselevel=="final" else value+"-"+sys.version_info.releaselevel+str(sys.version_info.serial)
     commands={"php":["php","-n","-r","echo PHP_VERSION;"],"node":["node","--version"],"terraform":["terraform","version","-json"],"docker":["docker","--version"]}
     if name not in commands: return None
     cmd=commands[name];binary=shutil.which(cmd[0])
     if not binary:return None
     try:
         with tempfile.TemporaryDirectory() as tmp:
-            env=dict(os.environ);env["CHECKPOINT_DISABLE"]="1"
+            env=dict(os.environ);env["CHECKPOINT_DISABLE"]="1";env.pop("NODE_OPTIONS",None)
             p=subprocess.run([binary,*cmd[1:]],cwd=tmp,env=env,capture_output=True,text=True,timeout=5)
         if p.returncode or len(p.stdout)>16384:return None
         raw=p.stdout.strip()
@@ -83,6 +85,7 @@ def row(name,actual,declared,pins,extra):
     evaluations={k:vc.evaluate(v,actual,name) for k,v in clauses.items()}
     minima=[vc.minimum(v,name) for v in clauses.values()]
     floor=max(minima,key=vc.version) if minima and all(minima) else None
+    if floor and any(vc.evaluate(v,floor,name)!="matches" for v in clauses.values()): floor=None
     warnings=[]
     if not actual: warnings.append("Local runtime not observed.")
     if not clauses: warnings.append("No supported-version constraint declared.")
@@ -150,7 +153,10 @@ def inspect(root,families=None):
             for value in re.findall(r"(?mi)^\s*FROM\s+(?:--platform=\S+\s+)?([^\s]+)",raw)[:20]:
                 if re.fullmatch(r"[A-Za-z0-9._/:@-]{1,150}",value):images.append(value)
             out[name]=row(name,probe(name),{}, {},{"base_image_hints":images,"standards":["standards/infrastructure.md"],"guidance":"Image tags are declarations, not observed container runtime; no daemon, pull or build."})
-    return {"languages":out,"scope":"local runtime and root declarations only; no production, CI, transitive solver or network verification","compatibility_verified":False}
+    php=out.get("php")
+    if php and php["composer_platform"] and php["runtime"] and vc.version(php["composer_platform"]) and vc.version(php["runtime"]) and vc.version(php["composer_platform"])!=vc.version(php["runtime"]):
+        php["warnings"].append("Composer platform differs from the observed CLI; platform emulation is not the actual runtime.")
+    return {"languages":out,"ci_hints":ci_hints(root),"scope":"local runtime and root declarations only; no production, CI, transitive solver or network verification","compatibility_verified":False}
 
 def relevant(checks):
     families=[]
@@ -169,3 +175,37 @@ def python_floor(report):
     floor=report["languages"].get("python",{}).get("minimum_candidate")
     v=vc.version(floor)
     return v[:2] if v and v[0]==3 and v[1]>=4 else None
+
+def ci_hints(root):
+    """Literal setup fields only; not YAML evaluation or effective CI runtime."""
+    names=["bitbucket-pipelines.yml",".gitlab-ci.yml","azure-pipelines.yml"]
+    try:
+        folder=safe(root,".github/workflows")
+        if folder.is_dir():
+            names.extend(p.relative_to(root).as_posix() for p in sorted(folder.iterdir())[:50] if p.suffix in (".yaml",".yml"))
+    except (OSError,ValueError):
+        pass
+    out={}
+    pattern=r'''(?m)^\s*(php-version|python-version|node-version|terraform_version|terraform-version)\s*:\s*["']?(v?\d+(?:\.\d+){0,2})["']?\s*(?:#.*)?$'''
+    for name in names:
+        raw=read(root,name,256*1024)
+        if raw:
+            matches=[{"field":k,"version":v} for k,v in re.findall(pattern,raw)[:30]]
+            if matches:out[name]=matches
+    return out
+
+def compatibility(root,family,target=None):
+    if family not in FAMILIES: raise ValueError("Unknown language")
+    report=inspect(root,[family])
+    evidence=report["languages"][family]
+    if target is None:
+        return report
+    if not vc.version(target):raise ValueError("Target must be a numeric stable version (major.minor[.patch])")
+    candidate=".".join(map(str,vc.version(target)))
+    results={k:vc.evaluate(v,candidate,family) for k,v in evidence["constraints"].items()}
+    # A PHP lock is informative, not a complete dependency resolution.
+    locked={k:vc.evaluate(v["php"],candidate,"php") for k,v in evidence.get("locked_packages",{}).items() if v.get("php")}
+    statuses=list(results.values())+list(locked.values())
+    status="conflict" if "mismatch" in statuses else "unresolved" if not results or "unresolved" in statuses else "declared-constraints-match"
+    report["candidate"]={"language":family,"version":candidate,"status":status,"constraint_results":results,"selected_locked_package_results":locked,"tested":False,"note":"A numeric target without a patch is evaluated at patch zero. This is not a dependency resolution, deployment or compatibility certification."}
+    return report

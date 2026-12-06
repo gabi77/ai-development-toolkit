@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.2.1
+- Require the pinned SkillSpector static audit and PHP matrix in the same validation workflow.
+- Fail closed on missing, failed, skipped or cancelled checks; independently verify the release gate against the exact run attempt and main commit.
+- Update Bitbucket pipeline examples, bilingual documentation and release-gate regression tests. Local install/update audits remain opt-in.
+
 ## 4.2.0
 - Add an optional NVIDIA SkillSpector static scanner adapter, five CLI commands, full skill-mirror comparison and content-bound summaries.
 - Add opt-in install/update audit gate, security standards, dashboard, bilingual guides and tests.

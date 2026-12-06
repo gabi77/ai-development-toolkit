@@ -2,7 +2,7 @@
 
 English | [Français](README.fr.md)
 
-[![Version 4.2.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 4.2.1](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![45 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -165,7 +165,7 @@ python3 scripts/security-scan.py --execute
 
 Install the pinned scanner separately with Python 3.13; see the [security guide](docs/skill-security.md). The default mode directs OSV lookups to local snapshots rather than live OSV. For an existing installation, use `security-scan --execute` and `security-status` through the local CLI. To require a successful audit before writing managed files, add `--require-skill-audit` to install or update.
 
-The initial GitHub Actions evaluation is separate from the release gate until the scan results have been reviewed. The scanner is not an audit of every agent permission, hook, MCP server or application dependency. See [SECURITY.md](SECURITY.md).
+Since v4.2.1, the repository validation workflow requires a successful SkillSpector audit and all PHP matrix tests before the release gate passes. The publisher independently checks the gate result for the exact commit and workflow attempt. Local installation audits remain opt-in. The scanner is not an audit of every agent permission, hook, MCP server or application dependency. See [SECURITY.md](SECURITY.md).
 
 ## Git hosting and CI
 

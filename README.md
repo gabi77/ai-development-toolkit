@@ -1,14 +1,14 @@
 # IA-agent-project-php — PHP AI Development Toolkit
 
-[![version: 3.0.0](docs/badges/version.svg)](VERSION) [![PHP: 8.4 ref.](docs/badges/php.svg)](profiles/php-core.md) [![Python: 3.11+](docs/badges/python.svg)](scripts/install.py) [![licence: MIT](docs/badges/license.svg)](LICENSE)
+[![version: 3.0.1](docs/badges/version.svg)](VERSION) [![PHP: 8.4 ref.](docs/badges/php.svg)](profiles/php-core.md) [![Python: 3.11+](docs/badges/python.svg)](scripts/install.py) [![licence: MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code: configuration](docs/badges/claude.svg)](docs/industrialisation.md) [![OpenAI Codex: configuration](docs/badges/codex.svg)](docs/industrialisation.md)
 
 [![agents: 10](docs/badges/agents.svg)](agents/) [![skills: 18](docs/badges/skills.svg)](skills/) [![profils: 7](docs/badges/profiles.svg)](profiles/) [![CLI: 35 commandes](docs/badges/cli.svg)](runtime/cli.py)
 
-[![Validation GitHub Actions](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml/badge.svg?branch=feature%2Fai-development-toolkit-v3)](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml) · [Releases GitHub](https://github.com/gabi77/IA-agent-project-php/releases) · [Changelog](CHANGELOG.md)
+[![Validation GitHub Actions](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml) · [Releases GitHub](https://github.com/gabi77/IA-agent-project-php/releases) · [Changelog](CHANGELOG.md)
 
-> **Version du code : 3.0.0.** PHP 8.4 est la référence, les contraintes du projet cible prévalent. Les badges locaux décrivent le contenu du dépôt ; le badge CI est fourni par GitHub et peut être inaccessible hors session authentifiée dans ce dépôt privé. Les configurations Claude/Codex existent, mais leur authentification et les connexions MCP réelles restent à tester.
+> **Version du code : 3.0.1.** PHP 8.4 est la référence, les contraintes du projet cible prévalent. Les badges locaux décrivent le contenu du dépôt ; le badge CI est fourni par GitHub et peut être inaccessible hors session authentifiée dans ce dépôt privé. Les configurations Claude/Codex existent, mais leur authentification et les connexions MCP réelles restent à tester.
 
 ## Objectif
 
@@ -38,8 +38,6 @@ Prérequis : Python 3.11+ avec SQLite FTS5, Git, projet existant. PHP, Composer,
 ```bash
 git clone https://github.com/gabi77/IA-agent-project-php.git
 cd IA-agent-project-php
-# Pour essayer la V3 avant sa fusion :
-# git switch feature/ai-development-toolkit-v3
 python3 scripts/install.py /chemin/vers/projet --profile auto
 python3 scripts/install.py /chemin/vers/projet --profile auto --apply
 ```
@@ -138,20 +136,9 @@ Les notes sont indexées localement. Les résumés proposés exigent une approba
 
 ## Cycle V3
 
-```mermaid
-flowchart TD
-    A["Demande / brief technique"] --> B["Planner + Architect"]
-    B --> C["Proposition de patch IA (facultative)"]
-    C --> D["Revue humaine + SHA-256"]
-    D --> E["Worktree Git isolé"]
-    E --> F["Quality gate : contrôles sélectionnés"]
-    F --> G{"Contrôles réussis ?"}
-    G -->|Oui| H["Approbation + commit local"]
-    G -->|Non| I["Correction ou rollback contrôlé"]
-    I --> E
-    H --> J["Revue PR / intégration manuelle"]
-    J --> K["Documentation et mémoire approuvée"]
-```
+![Cycle de développement V3 : du brief au commit validé, ou correction et rollback](docs/diagrams/cycle-v3.svg)
+
+[Source Mermaid modifiable](docs/diagrams/cycle-v3.mmd).
 
 Le modèle peut proposer un patch ; il ne l'applique pas sans validation. Un worktree n'est pas une sandbox. Utiliser uniquement un environnement de test fiable, avec dépendances de test disponibles, sans accès ni données de production. Les contrôles sélectionnés bloquent le commit lorsqu'ils échouent ou sont incomplets. Aucun push ni merge automatique.
 
@@ -289,6 +276,7 @@ La CI du toolkit valide les fichiers, l'installation, la logique locale, les fix
 | 2.1.0 | Mémoire, runtime, workflows | Inclus dans V2.2 |
 | 2.2.0 | Orchestration conseil, tokens, rapports, dashboard | Fusionnée dans main |
 | 3.0.0 | Worktrees, patches, quality gates et catalogue | [PR #3](https://github.com/gabi77/IA-agent-project-php/pull/3) · [Releases](https://github.com/gabi77/IA-agent-project-php/releases) |
+| 3.0.1 | Diagramme SVG compatible mobile | Correctif documentaire |
 
 La version du fichier `VERSION` décrit le code de la branche. Seuls les tags et les releases publiés apparaissent dans [Releases GitHub](https://github.com/gabi77/IA-agent-project-php/releases).
 

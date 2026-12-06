@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1
+- Replace inline Mermaid with a mobile-friendly static SVG; retain Mermaid source.
+- Point CI badge at main.
+
 ## 3.0.0 (proposed)
 - Isolated Git worktree lifecycle, reviewed patch application, quality gates, local commit and bounded rollback.
 - Optional AI patch proposals, quality tool execution, reusable PHP CI workflow.

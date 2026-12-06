@@ -4,8 +4,8 @@ import tomllib
 import re
 from pathlib import Path
 
-PROFILES=("php-core","symfony","magento","laravel","api-rest","aws","seo-geo","python-core","javascript-core","django","fastapi","flask")
-CORE={"symfony":"php-core","magento":"php-core","laravel":"php-core","django":"python-core","fastapi":"python-core","flask":"python-core"}
+PROFILES=("php-core","symfony","magento","laravel","api-rest","aws","seo-geo","python-core","javascript-core","django","fastapi","flask","typescript","react","vue","nextjs")
+CORE={"symfony":"php-core","magento":"php-core","laravel":"php-core","django":"python-core","fastapi":"python-core","flask":"python-core","typescript":"javascript-core","react":"javascript-core","vue":"javascript-core","nextjs":"javascript-core"}
 MAX_METADATA=1024*1024
 
 def local(root,name):
@@ -59,6 +59,16 @@ def detect(root):
         found.extend(p for p in ("django","fastapi","flask") if p in names)
     if any(local(root,p) for p in ("package.json","tsconfig.json")):
         found.append("javascript-core")
+        data=metadata(root,"package.json",json.loads)
+        deps=set()
+        for key in ("dependencies","devDependencies","peerDependencies"):
+            section=data.get(key,{})
+            if not isinstance(section,dict): raise ValueError("Invalid package.json: "+key)
+            deps.update(section)
+        if "typescript" in deps or local(root,"tsconfig.json"): found.append("typescript")
+        if "react" in deps: found.append("react")
+        if "vue" in deps: found.append("vue")
+        if "next" in deps: found.extend(["react","nextjs"])
     return expand(found)
 
 def describe(root):

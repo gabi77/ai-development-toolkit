@@ -67,7 +67,7 @@ def allowed_paths(tree,paths):
         parts=Path(path).parts
         if not parts or any(part.lower() in blocked or part.lower().startswith(".env.") for part in parts):
             raise ValueError("Protected path: "+path)
-        if Path(path).suffix.lower() not in (".php",".phtml",".twig",".md",".py"):
+        if Path(path).suffix.lower() not in (".php",".phtml",".twig",".md",".py",".js",".mjs",".cjs",".jsx",".ts",".tsx",".mts",".cts",".vue"):
             raise ValueError("Unsupported patch extension: "+path)
         if any(word in path.lower() for word in ("secret","credential","private_key","id_rsa","token","password")):
             raise ValueError("Potentially sensitive path: "+path)

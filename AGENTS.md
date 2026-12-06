@@ -1,6 +1,6 @@
 # Règles de travail communes des agents
 
-Les mentions de PHP, Symfony, Doctrine, Twig et Messenger ne s'appliquent que si le projet les utilise. Lire les profils actifs dans .ai-toolkit/profile.md et les standards propres à chaque langage. Les profils actifs complètent ces règles ; la version PHP du projet prévaut sur la référence du pack.
+Les mentions de PHP, Symfony, Doctrine, Twig et Messenger ne s'appliquent que si le projet les utilise. Pour Python, JavaScript/TypeScript et infrastructure, lire les standards correspondants ; pour un projet hybride, adapter les règles à chaque fichier. Lire les profils actifs dans .ai-toolkit/profile.md et les standards propres à chaque langage. Les profils actifs complètent ces règles ; la version PHP du projet prévaut sur la référence du pack.
 
 ## Contrat général
 
@@ -55,6 +55,6 @@ If installed, use python3 .ai-toolkit/runtime/cli.py resume to obtain bounded lo
 
 At task completion, propose a short sanitized summary of verified decisions and lessons via session-submit only when authorized; never read raw transcripts. The human reviews pending summaries with session-list and explicitly approves or rejects. Do not invoke automate --execute, health --execute or external review without permission to transmit the exact reviewed content. Imported quality reports are not proof of execution.
 
-## V3 controlled changes
+## V3/V4 controlled changes
 
 Prefer the isolated workspace lifecycle for AI-generated patches. Require explicit permission before external model calls, patch application, project quality execution and commit. Worktrees are not a security sandbox; use trusted disposable test environments, never production credentials. Do not push, merge, delete branches or change contracts without separate authorization.

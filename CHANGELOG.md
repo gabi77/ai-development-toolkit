@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.0
+- Unified multi-language toolkit, automatic quality selection with explicit override, tracked-source detection, protected agent instructions, updated dashboard branding.
+- PHP compatibility preserved; default quality selection now auto. No network audit selected automatically.
+
 ## 3.4.0
 - Docker and Terraform profiles, root detection, infrastructure inventory, local validation adapters and reviewed patch support. No deploy or init.
 

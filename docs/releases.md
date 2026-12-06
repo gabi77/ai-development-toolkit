@@ -11,3 +11,7 @@ La publication nécessite que GitHub Actions soit autorisé à créer des tags e
 - [Historique de la CI](https://github.com/gabi77/IA-agent-project-php/actions)
 
 Pour une publication manuelle, sélectionner le commit main validé et créer le tag correspondant depuis Releases. Ne pas réutiliser ni déplacer un tag publié. Une préversion éventuelle doit porter un suffixe distinct (par exemple -rc.1) et être marquée prerelease.
+
+## PR successives / stacked PRs
+
+Les PR de versions successives sont empilées : chaque PR dépend de la précédente. Fusionner la première dans main, vérifier la CI et la présence de sa release, puis changer la base de la PR suivante vers main avant de la fusionner. Ne pas fusionner plusieurs versions d'un seul coup : le workflow de release saute volontairement un commit validé qui n'est plus la tête de main, pour éviter de publier une version obsolète. Conserver les branches de base jusqu'au changement de cible.

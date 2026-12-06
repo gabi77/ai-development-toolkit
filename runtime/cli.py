@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Portable local PHP AI toolkit commands."""
+"""Portable local multi-language AI toolkit commands."""
 import argparse
 from pathlib import Path
 import sqlite3
@@ -7,7 +7,7 @@ import subprocess
 import sys
 import common, memory, pipeline, inventory, quality, review, configure
 import providers, automation, session_capture, reports, dashboard
-import workspace, quality_runner, patch_agent, catalog, mcp_probe, languages
+import workspace, quality_runner, patch_agent, catalog, mcp_probe, languages, quality_selection
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
@@ -40,11 +40,11 @@ def main(argv=None):
     s.add_parser("workspace-list")
     s.add_parser("stack")
     q=s.add_parser("workspace-patch"); q.add_argument("name"); q.add_argument("patch"); q.add_argument("--apply",action="store_true"); q.add_argument("--confirm-sha")
-    q=s.add_parser("workspace-quality"); q.add_argument("name"); q.add_argument("--checks",default="lint,phpunit,phpstan,php-cs-fixer"); q.add_argument("--execute",action="store_true"); q.add_argument("--allow-network",action="store_true")
+    q=s.add_parser("workspace-quality"); q.add_argument("name"); q.add_argument("--checks",default="auto"); q.add_argument("--execute",action="store_true"); q.add_argument("--allow-network",action="store_true")
     q=s.add_parser("workspace-commit"); q.add_argument("name"); q.add_argument("--message",required=True); q.add_argument("--approve",action="store_true")
     q=s.add_parser("workspace-rollback"); q.add_argument("name"); q.add_argument("--approve",action="store_true")
     q=s.add_parser("workspace-remove"); q.add_argument("name"); q.add_argument("--approve",action="store_true")
-    q=s.add_parser("quality-run"); q.add_argument("--checks",default="lint,phpunit,phpstan,php-cs-fixer"); q.add_argument("--execute",action="store_true"); q.add_argument("--allow-network",action="store_true")
+    q=s.add_parser("quality-run"); q.add_argument("--checks",default="auto"); q.add_argument("--execute",action="store_true"); q.add_argument("--allow-network",action="store_true")
     q=s.add_parser("patch-propose"); q.add_argument("brief"); q.add_argument("--provider",choices=("claude","codex"),default="claude"); q.add_argument("--execute",action="store_true"); q.add_argument("--confirm-sha")
     s.add_parser("plugin-list")
     q=s.add_parser("plugin-lock"); q.add_argument("name"); q.add_argument("version"); q.add_argument("--apply",action="store_true")
@@ -82,7 +82,7 @@ def main(argv=None):
         elif c=="session-decide": out=session_capture.decide(root,a.id,a.approve)
         elif c=="quality-import": out=reports.import_report(root,a.kind,a.source,a.apply)
         elif c=="workspace-create": out=workspace.create(root,a.name,a.base,a.apply)
-        elif c=="stack": out=languages.describe(root)
+        elif c=="stack": out={**languages.describe(root),"quality_selection":quality_selection.recommend(root)}
         elif c=="workspace-list": out=workspace.listing(root)
         elif c=="workspace-patch": out=workspace.apply_patch(root,a.name,a.patch,a.apply,a.confirm_sha)
         elif c=="workspace-quality": out=workspace.gate(root,a.name,a.checks.split(","),a.execute,a.allow_network)

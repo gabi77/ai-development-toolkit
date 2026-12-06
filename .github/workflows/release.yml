@@ -44,7 +44,7 @@ jobs:
               echo "Existing tag differs; refusing to move it."
               exit 1
             fi
-            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --title "PHP AI Development Toolkit $tag" --generate-notes
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --title "AI Development Toolkit $tag" --generate-notes
           else
-            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$TARGET_SHA" --title "PHP AI Development Toolkit $tag" --generate-notes
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$TARGET_SHA" --title "AI Development Toolkit $tag" --generate-notes
           fi

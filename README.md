@@ -1,6 +1,6 @@
 # IA-agent-project-php — AI Development Toolkit
 
-[![version: 3.4.0](docs/badges/version.svg)](VERSION) [![PHP: 8.4 ref.](docs/badges/php.svg)](profiles/php-core.md) [![Python: 3.11+](docs/badges/python.svg)](scripts/install.py) [![licence: MIT](docs/badges/license.svg)](LICENSE)
+[![version: 4.0.0](docs/badges/version.svg)](VERSION) [![PHP: 8.4 ref.](docs/badges/php.svg)](profiles/php-core.md) [![Python: 3.11+](docs/badges/python.svg)](scripts/install.py) [![licence: MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code: configuration](docs/badges/claude.svg)](docs/industrialisation.md) [![OpenAI Codex: configuration](docs/badges/codex.svg)](docs/industrialisation.md)
 
@@ -8,7 +8,7 @@
 
 [![Validation GitHub Actions](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml) · [Releases GitHub](https://github.com/gabi77/IA-agent-project-php/releases) · [Changelog](CHANGELOG.md)
 
-> **Version du code : 3.4.0.** PHP 8.4 est la référence, les contraintes du projet cible prévalent. Les badges locaux décrivent le contenu du dépôt ; le badge CI est fourni par GitHub et peut être inaccessible hors session authentifiée dans ce dépôt privé. Les configurations Claude/Codex existent, mais leur authentification et les connexions MCP réelles restent à tester.
+> **Version du code : 4.0.0.** PHP 8.4 reste la référence du profil PHP. Python, Node.js et IaC respectent les versions déclarées par chaque projet. Les badges locaux décrivent le contenu du dépôt ; le badge CI est fourni par GitHub et peut être inaccessible hors session authentifiée dans ce dépôt privé. Les configurations Claude/Codex existent, mais leur authentification et les connexions MCP réelles restent à tester.
 
 ## Objectif
 
@@ -33,7 +33,7 @@ Un socle réutilisable de développement multilangage assisté par IA, indépend
 
 ## Installation
 
-Prérequis : Python 3.11+ avec SQLite FTS5, Git, projet existant. PHP, Composer, outils qualité et clients IA sont installés séparément selon les besoins. Utiliser la version publiée dans [Releases](https://github.com/gabi77/IA-agent-project-php/releases). Pour tester une version en développement avant fusion, sélectionner explicitement sa branche.
+Prérequis : Python 3.11+ avec SQLite FTS5, Git, projet existant. Les interpréteurs, gestionnaires de paquets, outils qualité et clients IA sont installés séparément selon les besoins. Utiliser la version publiée dans [Releases](https://github.com/gabi77/IA-agent-project-php/releases). Pour tester une version en développement avant fusion, sélectionner explicitement sa branche.
 
 ```bash
 git clone https://github.com/gabi77/IA-agent-project-php.git
@@ -172,6 +172,8 @@ Consulter le [guide V3](docs/v3.md) avant exécution. Le rollback concerne seule
 
 ## Commandes
 
+**V4 : sélection automatique** — `quality-run --checks auto` ou `workspace-quality NOM --checks auto` prévisualise les contrôles selon les métadonnées et fichiers suivis ; `--execute` les lance. C'est le nouveau défaut. `stack` détaille la sélection. Les audits réseau sont exclus du mode auto et doivent être demandés explicitement avec `--allow-network`. Une sélection automatique ne constitue pas une garantie de couverture complète. Voir [guide multilangage](docs/multilang.md).
+
 **Infrastructure :** `quality-run --checks hadolint,compose-config,terraform-fmt,terraform-validate --execute` selon les outils et fichiers disponibles. Aucun build, déploiement, init ou apply automatique. Voir [Infrastructure](docs/infrastructure.md).
 
 **JavaScript/TypeScript :** `quality-run --checks eslint,prettier,tsc,vitest --execute` si ces outils sont installés et pertinents. `node-syntax` vérifie les fichiers JS ; `npm-audit` exige `--allow-network`. Voir [JavaScript](docs/javascript.md).
@@ -221,7 +223,7 @@ Toutes les commandes ci-dessous sont préfixées par `python3 .ai-toolkit/runtim
 | Commande | Utilité | Effet |
 | --- | --- | --- |
 | `stack` | Détecter les profils selon les métadonnées du projet | Lecture |
-| `map` | Cartographier PHP et Composer | Lecture heuristique |
+| `map` | Inventorier PHP, Python (AST), JS/TS et IaC | Lecture statique |
 | `quality --save` | Contrôler la syntaxe des PHP suivis et sauvegarder le rapport | Exécution de lint |
 | `quality-run --checks lint,phpunit,phpstan,php-cs-fixer` | Préparer les contrôles ; --execute pour lancer | Exécute sur accord |
 | `quality-import phpunit build/junit.xml --apply` | Importer JUnit, PHPStan ou Composer Audit | Écriture explicite |
@@ -301,6 +303,7 @@ La CI du toolkit valide les fichiers, l'installation, la logique locale, les fix
 | 3.2.0 | Python, Django, FastAPI, Flask, qualité et AST | Évolution |
 | 3.3.0 | Node.js, TypeScript, React, Vue, Next.js | Évolution |
 | 3.4.0 | Docker, Terraform et contrôles IaC | Évolution |
+| 4.0.0 | Socle multilangage unifié et quality gate auto | Évolution majeure |
 
 La version du fichier `VERSION` décrit le code de la branche. Seuls les tags et les releases publiés apparaissent dans [Releases GitHub](https://github.com/gabi77/IA-agent-project-php/releases).
 

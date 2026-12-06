@@ -7,11 +7,12 @@ import quality
 import python_tools
 import js_tools
 import infra_tools
+import quality_selection
 
 CHECKS=("lint","phpunit","phpstan","php-cs-fixer","composer-audit")+python_tools.CHECKS+js_tools.CHECKS+infra_tools.CHECKS
 
 def plan(root,checks,network=False):
-    selected=list(dict.fromkeys(checks))
+    selected=quality_selection.expand(root,checks)
     if not selected or any(c not in CHECKS for c in selected): raise ValueError("Unknown quality check")
     php=shutil.which("php")
     items=[]
@@ -59,7 +60,7 @@ def run(root,checks,execute=False,network=False,timeout=180):
                 entry.update(status="passed" if ok else "failed",report=report)
             elif item["check"]=="lint":
                 report=quality.report(root,limit=1000)
-                ok=report["available"] and not(report["failed"] or report["skipped"] or report["truncated"])
+                ok=report["available"] and report["total"]>0 and not(report["failed"] or report["skipped"] or report["truncated"])
                 entry.update(status="passed" if ok else "failed",report=report)
             else:
                 proc=subprocess.run(item["command"],cwd=root,capture_output=True,timeout=min(max(timeout,10),600))

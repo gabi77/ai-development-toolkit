@@ -2,15 +2,35 @@
 
 English | [Français](README.fr.md)
 
-[![Version 4.2.1](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 4.2.2](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![45 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
+
+[![Node.js: supported](docs/badges/node.svg)](standards/javascript.md) [![TypeScript: supported](docs/badges/typescript.svg)](profiles/typescript.md) [![Docker: supported](docs/badges/docker.svg)](profiles/docker.md) [![Terraform: supported](docs/badges/terraform.svg)](profiles/terraform.md)
+
+[![Quality engine: adaptive](docs/badges/adaptive.svg)](docs/adaptive-quality.md) [![SkillSpector: 2.13.9](docs/badges/skillspector.svg)](docs/skill-security.md) [![Release gate: required](docs/badges/security-gate.svg)](docs/releases.md) [![PHP CI: 8.4 / 8.5 / 8.6](docs/badges/php-matrix.svg)](.github/workflows/validate.yml)
+
+[![Bitbucket: example](docs/badges/bitbucket.svg)](templates/bitbucket/bitbucket-pipelines.yml.example) [![MCP: optional](docs/badges/mcp.svg)](integrations/README.md)
 
 [![CI](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml) · [Releases](https://github.com/gabi77/IA-agent-project-php/releases) · [Changelog](CHANGELOG.md)
 
 Reusable agents, skills and local development tools for Claude Code and OpenAI Codex. The project started with PHP/Symfony; it now supports Python, JavaScript/TypeScript and infrastructure projects as well. The same installation works for mixed stacks.
 
 The toolkit lives in the target repository. It does not replace your framework, tests or CI, and does not install third-party tools.
+
+## What the toolkit does
+
+| Capability | What is included |
+| --- | --- |
+| Agents and skills | 10 role contracts, 18 canonical skills and 36 matching native copies for Claude Code and Codex |
+| Project discovery | 18 profiles, PHP/Python/Node.js/TypeScript/Terraform/Docker version evidence and constraint diagnostics |
+| Quality | Automatic check selection, existing tool configuration, known version mismatch blockers, local test reports |
+| Controlled changes | Optional patch proposals, human approval, isolated Git worktrees, local commits and rollback |
+| Local memory | Eight Markdown note templates, SQLite search, approved session summaries and offline dashboard |
+| Skill security | Pinned SkillSpector 2.13.9, static audit, mirror integrity, SHA-256 report binding and optional install/update gate |
+| Release automation | Required PHP matrix and skill audit on the same commit; exact-run release verification |
+| Integrations | Optional MCP examples for Context7 and Playwright; Context Mode and OpenSEO recommendations |
+| Portability | 45 CLI commands, GitHub Actions, Bitbucket example, local Git and other hosts with their own CI |
 
 ## Quick start
 
@@ -121,9 +141,9 @@ Known mismatches block the relevant checks. Complex constraints, inherited confi
 
 ## Workflow
 
-![Development cycle: plan, review patch, isolated Git worktree, quality checks, commit or rollback](docs/diagrams/cycle-v4.en.svg)
+![Development workflow: environment detection, planning, approved patch, worktree, adaptive checks and local commit](docs/diagrams/cycle-v4.2.en.svg)
 
-[Diagram source](docs/diagrams/cycle-v3.mmd) · [Worktree guide](docs/v3.md)
+[Diagram source](docs/diagrams/cycle-v4.2.en.mmd) · [Worktree guide](docs/v3.md)
 
 Agents can propose patches, but applying them requires reviewing the diff and confirming its SHA-256. A Git worktree isolates working files, not execution permissions. The toolkit does not push, merge or deploy. Provision the worktree's test dependencies separately.
 
@@ -131,7 +151,7 @@ Agents can propose patches, but applying them requires reviewing the diff and co
 
 The eight Markdown files in `memory/` store project context, architecture, decisions, lessons, known issues, progress, plans and findings. SQLite indexes these notes; it does not collect raw chat transcripts. Session summaries require approval. An optional Claude SessionStart hook loads bounded notes; Codex resume is manual.
 
-The local dashboard combines workflow state, reported token usage and quality results. Generate it with:
+The offline dashboard combines workflow state, provider-reported token usage, saved environment diagnostics, quality results and the latest skill-security summary with its current fingerprint status. Generate it with:
 
 ```bash
 python3 .ai-toolkit/runtime/cli.py dashboard-html
@@ -167,6 +187,14 @@ Install the pinned scanner separately with Python 3.13; see the [security guide]
 
 Since v4.2.1, the repository validation workflow requires a successful SkillSpector audit and all PHP matrix tests before the release gate passes. The publisher independently checks the gate result for the exact commit and workflow attempt. Local installation audits remain opt-in. The scanner is not an audit of every agent permission, hook, MCP server or application dependency. See [SECURITY.md](SECURITY.md).
 
+### Release security gate
+
+![Mandatory release workflow: PHP matrix and SkillSpector on the same commit, aggregate gate, publication or block](docs/diagrams/release-v4.2.en.svg)
+
+[Diagram source](docs/diagrams/release-v4.2.en.mmd) · [Release guide](docs/releases.md)
+
+The release gate applies to this toolkit repository. A failed, incomplete, skipped or cancelled audit blocks automatic publication. A repository ruleset requiring the gate is a separate setting for preventing manual merges.
+
 ## Git hosting and CI
 
 | Git host | Local toolkit | CI |
@@ -193,11 +221,14 @@ Updates replace unchanged managed files, preserve edited memory notes and report
 | Guide | Scope |
 | --- | --- |
 | [CLI reference](docs/cli-reference.md) | All 45 runtime commands |
+| [Adaptive quality](docs/adaptive-quality.md) | Version evidence, constraints and quality checks |
+| [Skill security](docs/skill-security.md) | Scanner setup, audit, policy and CI |
+| [Security policy](SECURITY.md) | Vulnerability reporting |
 | [Multilanguage](docs/multilang.md) | Detection and automatic checks (FR) |
 | [Python](docs/python.md) · [JS/TS](docs/javascript.md) · [Infrastructure](docs/infrastructure.md) | Language-specific tools (FR) |
 | [Agent matrix](docs/agent-language-matrix.md) | Role responsibilities (FR) |
 | [Runtime](docs/runtime.md) · [Automation](docs/industrialisation.md) | Memory, reviews, metrics and reports (FR) |
-| [MCP configuration](integrations/README.md) | Optional Context7 and Playwright |
+| [MCP configuration](integrations/README.md) | Context7 / Playwright examples and external candidates |
 | [Release process](docs/releases.md) | GitHub version publication (FR) |
 | [Changelog](CHANGELOG.md) | Version history |
 
@@ -208,7 +239,7 @@ python3 scripts/validate.py
 python3 -m unittest discover -s tests -v
 ```
 
-The repository CI checks configuration, installation and local runtime fixtures. Authenticated Claude/Codex sessions, live MCP servers, Bitbucket Pipelines and full application-specific quality runs still need integration testing. Python inventory uses AST; JS/TS inventory lists files rather than parsing a dependency graph. This is a local toolkit, not a hosted agent service.
+The repository CI checks configuration, installation, local runtime fixtures, the real static SkillSpector audit and the release gate. Authenticated Claude/Codex sessions, live MCP servers, Bitbucket Pipelines and full application-specific quality runs still need integration testing. Python inventory uses AST; JS/TS inventory lists files rather than parsing a dependency graph. This is a local toolkit, not a hosted agent service.
 
 ## License
 

@@ -2,15 +2,35 @@
 
 [English](README.md) | Français
 
-[![Version 4.2.1](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 4.2.2](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![45 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
+
+[![Node.js: supported](docs/badges/node.svg)](standards/javascript.md) [![TypeScript: supported](docs/badges/typescript.svg)](profiles/typescript.md) [![Docker: supported](docs/badges/docker.svg)](profiles/docker.md) [![Terraform: supported](docs/badges/terraform.svg)](profiles/terraform.md)
+
+[![Quality engine: adaptive](docs/badges/adaptive.svg)](docs/adaptive-quality.md) [![SkillSpector: 2.13.9](docs/badges/skillspector.svg)](docs/skill-security.md) [![Release gate: required](docs/badges/security-gate.svg)](docs/releases.md) [![PHP CI: 8.4 / 8.5 / 8.6](docs/badges/php-matrix.svg)](.github/workflows/validate.yml)
+
+[![Bitbucket: example](docs/badges/bitbucket.svg)](templates/bitbucket/bitbucket-pipelines.yml.example) [![MCP: optional](docs/badges/mcp.svg)](integrations/README.md)
 
 [![CI](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml) · [Versions publiées](https://github.com/gabi77/IA-agent-project-php/releases) · [Changelog](CHANGELOG.md)
 
 Agents, skills et outils locaux de développement pour Claude Code et OpenAI Codex. Le projet est né autour de PHP/Symfony ; il prend aussi en charge Python, JavaScript/TypeScript et les projets d’infrastructure. Une seule installation suffit pour un projet hybride.
 
 Le toolkit s’installe dans le dépôt cible. Il ne remplace ni le framework, ni les tests, ni la CI existante. Les outils tiers restent à installer séparément.
+
+## Le toolkit en un coup d’œil
+
+| Fonctionnalité | Contenu |
+| --- | --- |
+| Agents et skills | 10 contrats d’agents, 18 skills canoniques et 36 copies natives identiques pour Claude Code et Codex |
+| Découverte du projet | 18 profils, détection des versions PHP/Python/Node.js/TypeScript/Terraform/Docker et diagnostic des contraintes |
+| Qualité | Sélection automatique des contrôles, respect des configurations, blocage des incompatibilités avérées et rapports locaux |
+| Modifications contrôlées | Proposition facultative de patch, validation humaine, worktrees Git isolés, commits locaux et retour arrière |
+| Mémoire locale | Huit modèles de notes Markdown, recherche SQLite, résumés approuvés et tableau de bord hors ligne |
+| Sécurité des skills | SkillSpector 2.13.9 épinglé, audit statique, intégrité des copies, rapport lié au SHA-256 et contrôle facultatif à l’installation |
+| Publication | Matrice PHP et audit obligatoires sur le même commit ; vérification exacte de l’exécution CI |
+| Intégrations | Exemples MCP Context7 et Playwright ; recommandations Context Mode et OpenSEO |
+| Portabilité | 45 commandes CLI, GitHub Actions, exemple Bitbucket, Git local et CI des autres hébergeurs |
 
 ## Installation
 
@@ -121,9 +141,9 @@ Une incompatibilité avérée bloque les contrôles concernés. Les expressions 
 
 ## Cycle de développement
 
-![Cycle de développement : planification, revue du patch, worktree isolé, contrôles qualité, commit ou retour arrière](docs/diagrams/cycle-v3.svg)
+![Cycle de développement : détection, planification, patch approuvé, worktree, contrôles adaptatifs et commit local](docs/diagrams/cycle-v4.2.fr.svg)
 
-[Source du diagramme](docs/diagrams/cycle-v3.mmd) · [Guide des worktrees](docs/v3.md)
+[Source du diagramme](docs/diagrams/cycle-v4.2.fr.mmd) · [Guide des worktrees](docs/v3.md)
 
 Les agents peuvent proposer un patch. Son application exige une revue du diff et la confirmation de son empreinte SHA-256. Un worktree sépare les fichiers de travail, pas les permissions d’exécution. Aucun push, merge ni déploiement automatique. Les dépendances de test du worktree doivent être installées séparément.
 
@@ -131,7 +151,7 @@ Les agents peuvent proposer un patch. Son application exige une revue du diff et
 
 Les huit fichiers Markdown de `memory/` conservent le contexte, l’architecture, les décisions, les enseignements, les anomalies, l’avancement, le plan et les constats. SQLite indexe ces notes, sans collecter les transcriptions brutes des conversations. Les résumés sont soumis à approbation. Un hook Claude SessionStart facultatif charge un contexte limité ; la reprise Codex reste manuelle.
 
-Le tableau de bord local regroupe l’avancement, les tokens déclarés par les fournisseurs et les résultats qualité. Pour le générer :
+Le tableau de bord hors ligne réunit l’avancement, les tokens déclarés, les diagnostics d’environnement enregistrés, les résultats qualité et le dernier rapport de sécurité des skills avec son état de validité. Pour le générer :
 
 ```bash
 python3 .ai-toolkit/runtime/cli.py dashboard-html
@@ -167,6 +187,14 @@ Installer séparément la version épinglée du scanner avec Python 3.13 ; consu
 
 Depuis la v4.2.1, la CI du dépôt exige un audit SkillSpector réussi et la réussite des tests sur toute la matrice PHP avant de valider la publication. Le workflow de release vérifie également le résultat du contrôle pour le commit et la tentative de CI concernés. L'audit à l'installation locale reste facultatif. Le scanner ne constitue pas un audit complet des permissions, hooks, serveurs MCP et dépendances applicatives. Voir [SECURITY.md](SECURITY.md).
 
+### Contrôle de sécurité des releases
+
+![Publication : matrice PHP et SkillSpector sur le même commit, contrôle obligatoire, publication ou blocage](docs/diagrams/release-v4.2.fr.svg)
+
+[Source du diagramme](docs/diagrams/release-v4.2.fr.mmd) · [Guide de publication](docs/releases.md)
+
+Ce contrôle concerne les releases du dépôt du toolkit. Un audit en échec, incomplet, ignoré ou annulé bloque la publication automatique. La protection des fusions manuelles nécessite une règle de dépôt distincte.
+
 ## Hébergement Git et CI
 
 | Hébergeur Git | Toolkit local | CI |
@@ -193,11 +221,14 @@ La mise à jour remplace les fichiers gérés restés inchangés, conserve les n
 | Guide | Contenu |
 | --- | --- |
 | [Référence CLI](docs/cli-reference.fr.md) | Les 45 commandes du runtime |
+| [Qualité adaptative](docs/adaptive-quality.md) | Détection des versions, contraintes et contrôles |
+| [Sécurité des skills](docs/skill-security.md) | Installation du scanner, audit, politique et CI |
+| [Politique de sécurité](SECURITY.md) | Signalement des vulnérabilités |
 | [Multilangage](docs/multilang.md) | Détection et contrôles automatiques |
 | [Python](docs/python.md) · [JS/TS](docs/javascript.md) · [Infrastructure](docs/infrastructure.md) | Outils spécifiques aux langages |
 | [Matrice des agents](docs/agent-language-matrix.md) | Responsabilités par langage |
 | [Runtime](docs/runtime.md) · [Automatisation](docs/industrialisation.md) | Mémoire, revues, métriques et rapports |
-| [Configuration MCP](integrations/README.md) | Context7 et Playwright facultatifs |
+| [Configuration MCP](integrations/README.md) | Exemples Context7 / Playwright et autres recommandations |
 | [Publication](docs/releases.md) | Gestion des versions GitHub |
 | [Changelog](CHANGELOG.md) | Historique des versions |
 
@@ -208,7 +239,7 @@ python3 scripts/validate.py
 python3 -m unittest discover -s tests -v
 ```
 
-La CI du dépôt vérifie les configurations, l’installation et les scénarios locaux du runtime. Les sessions Claude/Codex authentifiées, les serveurs MCP réels, Bitbucket Pipelines et les suites qualité sur des applications complètes restent à valider. L’inventaire Python utilise l’AST ; l’inventaire JS/TS liste les fichiers sans construire un graphe de dépendances. Le toolkit fonctionne localement, ce n’est pas un service d’agents hébergé.
+La CI du dépôt vérifie les configurations, l’installation, les scénarios locaux du runtime, l’audit statique réel SkillSpector et le contrôle de publication. Les sessions Claude/Codex authentifiées, les serveurs MCP réels, Bitbucket Pipelines et les suites qualité sur des applications complètes restent à valider. L’inventaire Python utilise l’AST ; l’inventaire JS/TS liste les fichiers sans construire un graphe de dépendances. Le toolkit fonctionne localement, ce n’est pas un service d’agents hébergé.
 
 ## Licence
 

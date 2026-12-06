@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.2.2
+- Refresh both README files with technology, adaptive quality, SkillSpector, release gate and portability badges.
+- Add bilingual static development and release diagrams, capability overview and security/dashboard documentation.
+- Check version, inventory, scanner badge, diagram and link consistency in documentation tests. Runtime and security policy unchanged.
+
 ## 4.2.1
 - Require the pinned SkillSpector static audit and PHP matrix in the same validation workflow.
 - Fail closed on missing, failed, skipped or cancelled checks; independently verify the release gate against the exact run attempt and main commit.

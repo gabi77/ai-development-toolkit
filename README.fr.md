@@ -2,9 +2,9 @@
 
 [English](README.md) | Français
 
-[![Version 4.1.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 4.2.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
-[![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![40 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
+[![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![45 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
 [![CI](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml) · [Versions publiées](https://github.com/gabi77/IA-agent-project-php/releases) · [Changelog](CHANGELOG.md)
 
@@ -154,6 +154,19 @@ L'option `--integrations context7,playwright` de l'installateur copie uniquement
 
 Avant activation, vérifier les versions, licences, permissions, données transmises et coûts. Pour les tests web, utiliser un navigateur isolé et des données fictives, sans identifiants de production ni paiement réel. Aucun de ces serveurs n'a encore fait l'objet d'un test d'intégration par le toolkit.
 
+## Sécurité des skills
+
+[NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) est un scanner statique facultatif, indépendant des agents. L'adaptateur vérifie tous les fichiers des skills canoniques et l'identité des copies natives installées. L'analyse porte sur une copie temporaire, sans exécuter les skills ni solliciter de LLM.
+
+```bash
+python3 scripts/security-scan.py
+python3 scripts/security-scan.py --execute
+```
+
+Installer séparément la version épinglée du scanner avec Python 3.13 ; consulter le [guide de sécurité](docs/skill-security.md). Par défaut, les recherches OSV sont dirigées vers des snapshots locaux plutôt que vers le service distant. Dans un projet équipé du toolkit, utiliser `security-scan --execute` et `security-status` via la CLI. Ajouter `--require-skill-audit` à l'installation ou à la mise à jour pour exiger un audit réussi avant l'écriture des fichiers gérés.
+
+La première évaluation GitHub Actions reste distincte du contrôle de publication jusqu'à la revue de ses résultats. Le scanner ne constitue pas un audit complet des permissions, hooks, serveurs MCP et dépendances applicatives. Voir [SECURITY.md](SECURITY.md).
+
 ## Hébergement Git et CI
 
 | Hébergeur Git | Toolkit local | CI |
@@ -179,7 +192,7 @@ La mise à jour remplace les fichiers gérés restés inchangés, conserve les n
 
 | Guide | Contenu |
 | --- | --- |
-| [Référence CLI](docs/cli-reference.fr.md) | Les 40 commandes du runtime |
+| [Référence CLI](docs/cli-reference.fr.md) | Les 45 commandes du runtime |
 | [Multilangage](docs/multilang.md) | Détection et contrôles automatiques |
 | [Python](docs/python.md) · [JS/TS](docs/javascript.md) · [Infrastructure](docs/infrastructure.md) | Outils spécifiques aux langages |
 | [Matrice des agents](docs/agent-language-matrix.md) | Responsabilités par langage |

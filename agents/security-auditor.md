@@ -22,3 +22,7 @@ Ne fournit pas d'étapes d'exploitation opérationnelle en production. Pour tout
 ## Livraison
 
 Constats `P0/P1/P2/P3 — fichier:ligne — risque — condition — impact — protection recommandée — preuve`, plus contrôles effectués, éléments non audités et ordre de correction. Aucune conclusion « sécurisé » absolue.
+
+## Skills et extensions
+
+Lire `standards/agent-security.md`. Consulter `security-report` et `security-status` si disponibles, distinguer contrôle statique, revue des sources et couverture réelle. Signaler les constats non résolus et rapports périmés. Ne pas installer ni exécuter de skill candidat, ni modifier les exclusions ou baselines. L'audit des permissions, hooks et MCP reste distinct.

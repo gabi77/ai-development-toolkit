@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.2.0
+- Add an optional NVIDIA SkillSpector static scanner adapter, five CLI commands, full skill-mirror comparison and content-bound summaries.
+- Add opt-in install/update audit gate, security standards, dashboard, bilingual guides and tests.
+- Run a separate initial GitHub Actions scanner evaluation and supply a Bitbucket example. Mandatory release gating remains deferred until the initial results are reviewed.
+
 ## 4.1.0
 - Inspect local PHP, Python, Node.js, TypeScript, Terraform and Docker version evidence and declared constraints.
 - Screen candidate versions with a conservative numeric constraint subset; block known local version mismatches in quality gates.

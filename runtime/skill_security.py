@@ -80,13 +80,18 @@ def summarize(report,exit_code):
     executed=report.get("execution_successful") is True
     counts={s:0 for s in ("LOW","MEDIUM","HIGH","CRITICAL","UNKNOWN")}
     rules=set()
+    locations=[]
     for i in issues:
         level=i.get("severity")
         counts[level if isinstance(level,str) and level in counts else "UNKNOWN"]+=1
-        rule=i.get("rule_id")
-        if isinstance(rule,str) and RULE.fullmatch(rule):rules.add(rule)
+        rule=i.get("id",i.get("rule_id"))
+        if isinstance(rule,str) and RULE.fullmatch(rule):
+            rules.add(rule)
+            loc=i.get("location")
+            line=loc.get("start_line") if isinstance(loc,dict) else None
+            locations.append({"rule":rule,"severity":level if isinstance(level,str) and level in counts else "UNKNOWN","line":line if type(line) is int and 1<=line<=1000000 else None})
     passed=exit_code==0 and executed and complete and verified and static and recommendation=="SAFE" and not issues
-    return {"passed":passed,"exit_code":exit_code,"complete":complete,"execution_successful":executed,"version_verified":verified,"static_only":static,"recommendation":recommendation if recommendation in ("SAFE","CAUTION","DO_NOT_INSTALL") else "UNKNOWN","issue_count":len(issues),"severity_counts":counts,"rules":sorted(rules)[:100]}
+    return {"passed":passed,"exit_code":exit_code,"complete":complete,"execution_successful":executed,"version_verified":verified,"static_only":static,"recommendation":recommendation if recommendation in ("SAFE","CAUTION","DO_NOT_INSTALL") else "UNKNOWN","issue_count":len(issues),"severity_counts":counts,"rules":sorted(rules)[:100],"locations":locations[:100]}
 
 def run_snapshot(files,names,execute=False,osv_db=None,allow_network=False):
     if osv_db and allow_network:raise ValueError("Choose local OSV or explicitly authorized live OSV")

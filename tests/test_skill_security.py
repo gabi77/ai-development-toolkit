@@ -32,6 +32,15 @@ class SkillSecurityTests(unittest.TestCase):
         self.assertFalse(security.summarize(clean_report(),1)["passed"])
         with self.assertRaises(ValueError):security.summarize({},0)
 
+    def test_native_finding_identifier_and_line(self):
+        report=clean_report()
+        report["issues"]=[{"id":"TEST-RULE","severity":"HIGH","location":{"file":"SKILL.md","start_line":7},"code_snippet":"private sample"}]
+        summary=security.summarize(report,1)
+        self.assertFalse(summary["passed"])
+        self.assertEqual(summary["rules"],["TEST-RULE"])
+        self.assertEqual(summary["locations"],[{"rule":"TEST-RULE","severity":"HIGH","line":7}])
+        self.assertNotIn("private sample",json.dumps(summary))
+
     def test_full_mirrors_and_symlink(self):
         security.collection(self.root,True)
         p=self.root/".claude/skills/sample/.hidden"

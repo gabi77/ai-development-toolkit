@@ -1,0 +1,8 @@
+flowchart TD
+    A["Commit du toolkit — Même révision pour les deux jobs"] --> B["Matrice PHP — 8.4 / 8.5 / 8.6"]
+    A --> C["SkillSpector 2.13.9 — Audit statique des skills"]
+    B --> D{"Required release gate — Les deux jobs doivent réussir"}
+    C --> D
+    D -->|Réussite| E["Vérification de la release — Commit, run et tentative exacts"]
+    D -->|Sinon| F["Publication bloquée — Échec / absence / audit incomplet"]
+    E --> G["Publication depuis main — Tag / release validés"]

@@ -1,34 +1,21 @@
-# Optional MCP integrations
+# Optional extensions and MCP integrations
 
-[English README](../README.md#recommended-mcp-servers) · [README français](../README.fr.md#serveurs-mcp-recommandés)
+[English README](../README.md) · [README français](../README.fr.md)
 
-The toolkit works without MCP. The following selection comes from an evaluation of development extensions; project documentation confirms the four MCP interfaces, not their suitability for every project.
+The toolkit works without third-party extensions. The [coverage catalogue](../docs/extensions.md) lists all 25 workbook entries and their estimated interest. Use extension-list and extension-plan to inspect decisions and review requirements.
 
-| Server | When to use | Evaluation before adoption |
-| --- | --- | --- |
-| [Context7](https://github.com/upstash/context7) | PHP, Python, JS/TS and other libraries | Ask for a documented API in a specific version; verify the source and version coverage. |
-| [Playwright MCP](https://github.com/microsoft/playwright-mcp) | Local or staging web UI | Reproduce a browser regression with fictional data; review isolation and permissions. |
-| [Context Mode](https://github.com/mksglu/context-mode) | Large synthetic logs and test outputs | Compare actual context consumption and accuracy; check hooks, local storage and overlap with native SQLite memory. |
-| [OpenSEO](https://github.com/every-app/open-seo) | SEO/GEO projects | Compare a test-site audit with Lighthouse; review credentials, data scope, provider coverage and charges. |
+| Integration | Toolkit support |
+| --- | --- |
+| [Context7](context7/) | Existing optional HTTP MCP configuration |
+| [Playwright](playwright/) | Existing optional isolated browser MCP example |
+| [Understand Anything](understand-anything/) | Local graph import and query; upstream generator/viewer |
+| [Design Extract](design-extract/) | Local token import/diff and preview-only MCP configuration |
+| [Context Mode](context-mode/) | Optional host-plugin adoption guide and commit metadata |
+| [Claude HUD](claude-hud/) | Optional live session status guide and commit metadata |
+| [Floorplan](floorplan/) | Alternative map plugin guide and commit metadata |
+| [Elephant Goldfish](elephant-goldfish/) | Optional independent specification review guide and commit metadata |
+| [OpenSEO](https://github.com/every-app/open-seo) | Recommendation only; credentials, provider scope and costs to evaluate |
 
-## Included examples: Context7 and Playwright
-
-The installer option `--integrations context7,playwright` copies examples, not executable packages. Review and activate them in the appropriate client. [Context7 examples](context7/) and [Playwright examples](playwright/) are available.
-
-From the toolkit checkout:
-
-```bash
-python3 scripts/install.py /path/to/project --profile auto --integrations context7,playwright
-```
-
-Add `--apply` after inspecting the preview. For an existing installation, use `scripts/update.py` instead. The examples must be merged with existing client configuration. Replace Playwright's VERSION placeholder with a reviewed exact version. Context7 may receive queries and library names; do not send confidential code or secrets. Use a separate browser profile and synthetic test data for Playwright. No real payments or production credentials.
-
-## External candidates
-
-Context Mode and OpenSEO are not installed or configured by the toolkit. Follow their upstream documentation only after reviewing the package, version, license, permissions, data retention and potential charges. No integration tests have been run.
-
-## Other extensions
-
-Claude-Mem, Claude HUD, Ponytail, Understand Anything, Floorplan, Compound Engineering, Elephant Goldfish and Planning with Files are separate plugin or skill candidates, not required MCP integrations. Some overlap with the toolkit's native memory, workflow, planning or analysis functions. Their suitability and feature parity have not been established. Codex/Claude cross-review is already available through optional CLI adapters; no extra Codex plugin is required.
+Installer --integrations selects guides/examples, never third-party packages. Use --apply only after preview. Native clients still require separate installation. The copied README can reference guide directories not selected in a particular target; use the complete toolkit checkout for the full catalogue. External plugins and MCP require separate review, version confirmation and approval. No real credentials or payments in test environments. No live third-party execution is validated here.
 
 Client references: [Claude Code MCP](https://code.claude.com/docs/en/mcp), [Codex MCP](https://developers.openai.com/codex/mcp).

@@ -49,7 +49,13 @@ Run commands from the installed target project, prefixed with `python3 .ai-toolk
 | `mcp-probe` | Preview Context7 handshake |
 | `hook` | Preview Git pre-commit setup |
 | `session-hook` | Preview Claude SessionStart setup |
+| `extension-list` | List coverage of all 25 evaluated candidates |
+| `extension-plan NAME` | Show review checklist and local lock for a candidate |
+| `artifact-import KIND FILE --apply` | Import local graph or DTCG token summary (preview without --apply) |
+| `artifact-status` | Check imported summaries against current file fingerprints |
+| `architecture-query QUERY` | Search nodes and connections in an imported current graph |
+| `design-diff --baseline FILE --candidate FILE` | Compare explicit token type/value changes |
 | `plugin-list` | List integration catalogue |
-| `plugin-lock NAME VERSION` | Preview exact-version metadata |
+| `plugin-lock NAME VERSION` | Preview exact version or Git commit metadata |
 
 See the [worktree guide](v3.md) and [runtime guide](runtime.md) for confirmation flags, network authorization and test-environment requirements.

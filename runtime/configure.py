@@ -1,11 +1,25 @@
 """Explicit opt-in setup; preserve existing configuration."""
 import json
+import os
+from pathlib import Path
 import re
 import shutil
 import subprocess
 from common import safe, atomic, git
 
-def mcp(root, client, integration, version=None, apply=False):
+def mcp(root, client, integration, version=None, apply=False, binary=None):
+    if binary and integration!="design-extract":raise ValueError("--binary is only for design-extract")
+    if integration=="design-extract":
+        if apply:raise ValueError("Design Extract MCP is preview-only; review and merge manually")
+        if not version or not re.fullmatch(r"\d+\.\d+\.\d+",version):raise ValueError("Specify the reviewed exact designlang version")
+        if not binary or not Path(binary).expanduser().is_absolute():raise ValueError("Supply an absolute path to the reviewed local designlang executable")
+        path=Path(binary).expanduser().resolve(strict=True)
+        if not path.is_file() or not os.access(path,os.X_OK):raise ValueError("Executable not available")
+        cfg={"command":str(path),"args":["mcp"]}
+        result={"client":client,"integration":integration,"applied":False,"declared_version":version,"version_verified":False,"note":"Preview only. No package installation, execution or network call. MCP exposes live URL extraction; enable only with reviewed permissions and authorized test targets."}
+        if client=="claude":return {**result,"configuration":{"mcpServers":{"designlang":cfg}}}
+        if client=="codex":return {**result,"snippet":"[mcp_servers.designlang]\ncommand = "+json.dumps(str(path))+"\nargs = [\"mcp\"]"}
+        raise ValueError("Unknown client")
     if integration=="context7":
         config={"type":"http","url":"https://mcp.context7.com/mcp"}
         toml='url = "https://mcp.context7.com/mcp"'

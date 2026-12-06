@@ -49,7 +49,13 @@ Depuis le projet cible équipé du toolkit, préfixer les commandes par `python3
 | `mcp-probe` | Préparer la sonde Context7 |
 | `hook` | Préparer le hook Git |
 | `session-hook` | Préparer le hook Claude |
+| `extension-list` | Lister la couverture des 25 candidats |
+| `extension-plan NAME` | Examiner la procédure d’adoption et le verrou |
+| `artifact-import KIND FILE --apply` | Importer la synthèse d’un graphe ou de tokens DTCG (prévisualisation sans --apply) |
+| `artifact-status` | Vérifier les empreintes des fichiers importés |
+| `architecture-query QUERY` | Rechercher les nœuds et connexions du graphe actuel |
+| `design-diff --baseline FILE --candidate FILE` | Comparer les types et valeurs explicites des tokens |
 | `plugin-list` | Lister les intégrations |
-| `plugin-lock NAME VERSION` | Préparer le verrou de version |
+| `plugin-lock NAME VERSION` | Préparer le verrou de version ou de commit Git |
 
 Voir le [guide des worktrees](v3.md) et le [guide du runtime](runtime.md) pour les confirmations, autorisations réseau et prérequis de test.

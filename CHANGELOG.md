@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.3.0
+- Add coverage decisions for all 25 workbook candidates; six new local CLI commands and optional extension setup guides.
+- Import and query bounded Understand Anything graph JSON; import and compare explicit DTCG design-token types and values. Bind local summaries to SHA-256 and expose current summaries in the offline dashboard.
+- Add preview-only Design Extract MCP configuration for a reviewed installed local executable, and declarative version/commit locks for selected host plugins. No external installation or execution by default.
+- Update both READMEs, badges, CLI reference and regression fixtures. Existing mandatory release gate remains unchanged.
+
 ## 4.2.2
 - Refresh both README files with technology, adaptive quality, SkillSpector, release gate and portability badges.
 - Add bilingual static development and release diagrams, capability overview and security/dashboard documentation.

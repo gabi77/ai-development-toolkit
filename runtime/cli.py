@@ -7,7 +7,7 @@ import subprocess
 import sys
 import common, memory, pipeline, inventory, quality, review, configure
 import providers, automation, session_capture, reports, dashboard
-import workspace, quality_runner, patch_agent, catalog, mcp_probe, languages, quality_selection, environments, skill_security
+import workspace, quality_runner, patch_agent, catalog, mcp_probe, languages, quality_selection, environments, skill_security, extensions, extension_artifacts
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
@@ -23,7 +23,7 @@ def main(argv=None):
     q=s.add_parser("map"); q.add_argument("--limit",type=int,default=1500)
     q=s.add_parser("quality"); q.add_argument("--limit",type=int,default=100); q.add_argument("--save",action="store_true")
     q=s.add_parser("review"); q.add_argument("--base",default="main"); q.add_argument("--head",default="HEAD"); q.add_argument("--execute",action="store_true",help="Send diff to both configured providers; review sensitive content first"); q.add_argument("--timeout",type=int,default=180); q.add_argument("--save",action="store_true")
-    q=s.add_parser("mcp"); q.add_argument("client",choices=("claude","codex")); q.add_argument("integration",choices=("context7","playwright")); q.add_argument("--version"); q.add_argument("--apply",action="store_true")
+    q=s.add_parser("mcp"); q.add_argument("client",choices=("claude","codex")); q.add_argument("integration",choices=("context7","playwright","design-extract")); q.add_argument("--version"); q.add_argument("--binary",help="Reviewed absolute designlang executable for preview only"); q.add_argument("--apply",action="store_true")
     q=s.add_parser("hook"); q.add_argument("--apply",action="store_true")
     q=s.add_parser("session-hook"); q.add_argument("--apply",action="store_true")
     s.add_parser("dashboard")
@@ -55,6 +55,12 @@ def main(argv=None):
     q=s.add_parser("workspace-remove"); q.add_argument("name"); q.add_argument("--approve",action="store_true")
     q=s.add_parser("quality-run"); q.add_argument("--checks",default="auto"); q.add_argument("--execute",action="store_true"); q.add_argument("--allow-network",action="store_true")
     q=s.add_parser("patch-propose"); q.add_argument("brief"); q.add_argument("--provider",choices=("claude","codex"),default="claude"); q.add_argument("--execute",action="store_true"); q.add_argument("--confirm-sha")
+    s.add_parser("extension-list")
+    q=s.add_parser("extension-plan"); q.add_argument("name",choices=tuple(extensions.REGISTRY))
+    q=s.add_parser("artifact-import"); q.add_argument("kind",choices=extension_artifacts.KINDS); q.add_argument("source"); q.add_argument("--apply",action="store_true")
+    s.add_parser("artifact-status")
+    q=s.add_parser("architecture-query"); q.add_argument("query"); q.add_argument("--limit",type=int,default=20)
+    q=s.add_parser("design-diff"); q.add_argument("--baseline",required=True); q.add_argument("--candidate",required=True)
     s.add_parser("plugin-list")
     q=s.add_parser("plugin-lock"); q.add_argument("name"); q.add_argument("version"); q.add_argument("--apply",action="store_true")
     q=s.add_parser("mcp-probe"); q.add_argument("--execute",action="store_true")
@@ -78,7 +84,7 @@ def main(argv=None):
         elif c=="review":
             out=review.run(root,a.base,a.head,a.execute,a.timeout)
             if a.save: common.save(root,".ai-toolkit/state/review.json",out)
-        elif c=="mcp": out=configure.mcp(root,a.client,a.integration,a.version,a.apply)
+        elif c=="mcp": out=configure.mcp(root,a.client,a.integration,a.version,a.apply,a.binary)
         elif c=="hook": out=configure.hook(root,a.apply)
         elif c=="session-hook": out=configure.session_hook(root,a.apply)
         elif c=="dashboard-html": out=dashboard.render(root)
@@ -112,6 +118,12 @@ def main(argv=None):
             out=quality_runner.run(root,a.checks.split(","),a.execute,a.allow_network)
             if a.execute: common.save(root,".ai-toolkit/state/executed-quality.json",out)
         elif c=="patch-propose": out=patch_agent.propose(root,a.brief,a.provider,a.execute,a.confirm_sha)
+        elif c=="extension-list": out=extensions.listing(root)
+        elif c=="extension-plan": out=extensions.plan(root,a.name)
+        elif c=="artifact-import": out=extension_artifacts.import_artifact(root,a.kind,a.source,a.apply)
+        elif c=="artifact-status": out=extension_artifacts.status(root)
+        elif c=="architecture-query": out=extension_artifacts.architecture_query(root,a.query,a.limit)
+        elif c=="design-diff": out=extension_artifacts.design_diff(root,a.baseline,a.candidate)
         elif c=="plugin-list": out=catalog.listing(root)
         elif c=="plugin-lock": out=catalog.lock(root,a.name,a.version,a.apply)
         elif c=="mcp-probe": out=mcp_probe.probe(a.execute)

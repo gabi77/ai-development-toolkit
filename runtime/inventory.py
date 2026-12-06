@@ -1,6 +1,7 @@
 """Bounded source inventory; no execution of application code."""
 import json
 import python_tools
+import js_tools
 import re
 from collections import Counter
 from common import safe, tracked, emit
@@ -31,4 +32,5 @@ def map_project(root, max_files=1500):
         rows.append({"path":name,"namespace":ns.group(1) if ns else "","types":classes,"imports":imports[:100]})
     result={"php_constraint":packages.get("php"),"dependencies":packages,"autoload":data.get("autoload",{}),"tracked_php":len(candidates),"scanned":len(rows),"skipped":skipped,"truncated":len(candidates)>max_files,"method":"heuristic regex; not an AST or complete dependency graph","namespaces":dict(Counter(r["namespace"] for r in rows)),"files":rows}
     result["python"]=python_tools.scan(root,max_files)
+    result["javascript"]=js_tools.inventory(root,max_files)
     return result

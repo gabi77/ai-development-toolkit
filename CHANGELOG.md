@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.3.0
+- JavaScript/TypeScript, React, Vue and Next.js profiles, local Node and npm-tool adapters, file inventory and patches.
+
 ## 3.2.0
 - Python AST inventory and syntax gate, Python quality adapters, .py patches and staged syntax hook.
 - Django, FastAPI, Flask profiles and root dependency detection.

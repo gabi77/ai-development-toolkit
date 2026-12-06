@@ -1,3 +1,3 @@
-# JavaScript Core
+# JavaScript / Node.js
 
-Respecter package.json, la version Node.js, les modules ESM/CJS, le gestionnaire de paquets et le lockfile réellement utilisés. Profil documentaire ; TypeScript et les contrôles Node arrivent en V3.3.
+Respecter la version Node, ESM/CJS, le gestionnaire de paquets, package.json et lockfiles. Préserver les contrats, valider les entrées, éviter les effets de bord, tester les traitements asynchrones. Contrôles locaux node-syntax, eslint, prettier, vitest ou jest et npm-audit sur accord réseau. Aucun npm install automatique.

@@ -5,8 +5,9 @@ import time
 from common import safe
 import quality
 import python_tools
+import js_tools
 
-CHECKS=("lint","phpunit","phpstan","php-cs-fixer","composer-audit")+python_tools.CHECKS
+CHECKS=("lint","phpunit","phpstan","php-cs-fixer","composer-audit")+python_tools.CHECKS+js_tools.CHECKS
 
 def plan(root,checks,network=False):
     selected=list(dict.fromkeys(checks))
@@ -17,6 +18,8 @@ def plan(root,checks,network=False):
         cmd=None
         if name in python_tools.CHECKS:
             cmd=python_tools.command(name,network)
+        elif name in js_tools.CHECKS:
+            cmd=js_tools.command(root,name,network)
         elif name=="lint":
             cmd=[php,"-n","-l","<tracked PHP files>"] if php else None
         elif name=="composer-audit":
@@ -46,6 +49,10 @@ def run(root,checks,execute=False,network=False,timeout=180):
             if item["check"]=="python-syntax":
                 report=python_tools.scan(root)
                 ok=report["total"]>0 and not(report["failed"] or report["skipped"] or report["truncated"])
+                entry.update(status="passed" if ok else "failed",report=report)
+            elif item["check"]=="node-syntax":
+                report=js_tools.syntax(root)
+                ok=report["available"] and report["total"]>0 and not(report["failed"] or report["skipped"] or report["truncated"])
                 entry.update(status="passed" if ok else "failed",report=report)
             elif item["check"]=="lint":
                 report=quality.report(root,limit=1000)

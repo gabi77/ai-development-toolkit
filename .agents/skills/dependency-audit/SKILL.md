@@ -1,10 +1,10 @@
 ---
 name: dependency-audit
-description: Audit Composer dependencies and compatibility.
+description: Audit project dependencies and compatibility.
 ---
 
 # dependency-audit
 
-Read AGENTS.md and relevant active profiles. Inspect composer.lock, platform constraints, abandoned packages and composer audit if available and authorized. Report advisories and affected versions with evidence; propose minimal compatible updates. Never bypass audit or rewrite the lockfile automatically.
+Read AGENTS.md and relevant active profiles. Inspect the actual lockfiles and declared platform constraints. Use Composer Audit, pip-audit or npm audit only where applicable, available and explicitly authorized. Report advisories and affected versions with evidence; propose minimal compatible updates. Never bypass audit or rewrite the lockfile automatically.
 
 Return evidence, verification status and unresolved decisions.

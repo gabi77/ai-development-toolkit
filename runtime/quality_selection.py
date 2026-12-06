@@ -1,7 +1,7 @@
 """Conservative quality selection from source paths and project configuration."""
 import json
 import tomllib
-import re
+import subprocess
 from pathlib import Path
 from common import tracked
 import languages
@@ -10,8 +10,7 @@ def evidence(root):
     root=Path(root)
     detected=languages.detect(root)
     try: paths=tracked(root)
-    except (OSError,ValueError): paths=[]
-    except __import__("subprocess").SubprocessError: paths=[]
+    except (OSError,ValueError,subprocess.SubprocessError): paths=[]
     excluded={"vendor","node_modules",".ai-toolkit",".venv","venv",".terraform","generated","var","dist","build"}
     paths=[p for p in paths if not excluded.intersection(Path(p).parts)]
     exts={Path(p).suffix.lower() for p in paths}

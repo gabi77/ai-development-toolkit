@@ -44,7 +44,7 @@ python3 scripts/install.py /chemin/vers/projet --profile auto --apply
 
 | Besoin | Option installateur |
 | --- | --- |
-| Détection Composer | `--profile auto` |
+| Détection PHP, Python, JS/TS et IaC | `--profile auto` |
 | Magento + AWS + API | `--profile magento,aws,api-rest` |
 | Symfony uniquement | `--profile symfony` |
 | Claude uniquement | `--engines claude` |
@@ -65,17 +65,19 @@ L'installateur prévisualise par défaut, suit les fichiers gérés par SHA-256,
 
 ## Agents
 
+[Consulter la matrice des agents par langage](docs/agent-language-matrix.md). Les identifiants historiques sont conservés pour compatibilité.
+
 | Agent | Mission | Permissions prévues | Exemple d'utilisation |
 | --- | --- | --- | --- |
 | [implementer](agents/implementer.md) | Développer une fonctionnalité, corriger une anomalie | Code sur demande | Nouvelle règle métier, correction de bug |
 | [refactorer](agents/refactorer.md) | Simplifier sans modifier le comportement observable | Code sur demande | Réduction de complexité, suppression de duplication |
-| [naming-psr](agents/naming-psr.md) | Auditer PSR et conventions de nommage | Code sur demande | Renommage interne, conformité PSR |
+| [naming-psr](agents/naming-psr.md) | Auditer les conventions de nommage et de style du langage | Code sur demande | Renommage interne, conformité PSR |
 | [reviewer](agents/reviewer.md) | Revue fonctionnelle indépendante d'un diff | Lecture seule | Régressions, contrats, cas limites |
-| [security-auditor](agents/security-auditor.md) | Audit de sécurité PHP et applicatif | Lecture seule | Contrôles d'accès, données, dépendances |
+| [security-auditor](agents/security-auditor.md) | Audit de sécurité applicative | Lecture seule | Contrôles d'accès, données, dépendances |
 | [test-engineer](agents/test-engineer.md) | Écrire et exécuter des tests | Tests sur demande | Non-régression, échecs CI |
 | [architect](agents/architect.md) | Cartographier l'architecture et évaluer les impacts | Lecture seule | ADR, dépendances, interfaces |
 | [planner](agents/planner.md) | Décomposer les tâches et définir les critères d'acceptation | Lecture seule du code | Spécification, risques, plan de travail |
-| [performance-auditor](agents/performance-auditor.md) | Analyser PHP, SQL, cache et API | Lecture seule | N+1, latence, consommation mémoire |
+| [performance-auditor](agents/performance-auditor.md) | Analyser les performances applicatives, SQL, cache et API | Lecture seule | N+1, latence, consommation mémoire |
 | [documentation-engineer](agents/documentation-engineer.md) | Documenter les décisions, interfaces et versions | Documentation sur demande | README, changelog, ADR |
 
 Les permissions réelles dépendent du client et de son environnement ; les contrats d'agents ne constituent pas une sandbox.
@@ -91,11 +93,11 @@ Les permissions réelles dépendent du client et de son environnement ; les cont
 | [jira-ticket](skills/jira-ticket/SKILL.md) | Préparer un ticket reproductible et exploitable | planner |
 | [clean-code](skills/clean-code/SKILL.md) | Appliquer KISS, YAGNI, DRY et SOLID | refactorer |
 | [php-upgrade](skills/php-upgrade/SKILL.md) | Analyser la compatibilité des versions PHP | implementer |
-| [dependency-audit](skills/dependency-audit/SKILL.md) | Auditer les dépendances Composer | security-auditor |
+| [dependency-audit](skills/dependency-audit/SKILL.md) | Auditer les dépendances du projet | security-auditor |
 | [sql-optimization](skills/sql-optimization/SKILL.md) | Analyser les requêtes et les accès aux données | performance-auditor |
 | [api-design](skills/api-design/SKILL.md) | Définir et préserver les contrats REST | architect |
 | [security-review](skills/security-review/SKILL.md) | Contrôler les risques applicatifs | security-auditor |
-| [unit-testing](skills/unit-testing/SKILL.md) | Écrire des tests PHP ciblés | test-engineer |
+| [unit-testing](skills/unit-testing/SKILL.md) | Écrire des tests ciblés selon le langage | test-engineer |
 | [browser-testing](skills/browser-testing/SKILL.md) | Préparer des tests navigateur, Playwright si disponible | test-engineer |
 | [context-management](skills/context-management/SKILL.md) | Limiter le contexte aux informations pertinentes | Tous |
 | [project-memory](skills/project-memory/SKILL.md) | Rechercher et capitaliser les connaissances validées | Tous |
@@ -130,7 +132,7 @@ Python et JavaScript/TypeScript disposent de profils et de contrôles exécutabl
 | [terraform](profiles/terraform.md) | IaC, modules, état, IAM | Auto selon fichiers .tf racine ou explicite |
 | [seo-geo](profiles/seo-geo.md) | Robots, sitemap, canonical, JSON-LD, rendu | Explicite |
 
-Les profils actifs sont listés dans `.ai-toolkit/profile.md`. Respecter les versions PHP, Symfony, Magento ou Laravel réellement déclarées par le projet.
+Les profils actifs sont listés dans `.ai-toolkit/profile.md`. Respecter les versions et frameworks réellement déclarés par le projet. Le nom historique du dépôt est conservé pour ne pas casser les URLs existantes.
 
 ## Mémoire
 
@@ -163,8 +165,9 @@ python3 .ai-toolkit/runtime/cli.py workspace-create feature-x --apply
 python3 .ai-toolkit/runtime/cli.py workspace-patch feature-x patch.diff
 # Relire le patch et utiliser l'empreinte affichée.
 python3 .ai-toolkit/runtime/cli.py workspace-patch feature-x patch.diff --apply --confirm-sha SHA
-# Provisionner les outils de test dans le worktree, puis contrôler.
-python3 .ai-toolkit/runtime/cli.py workspace-quality feature-x --checks lint,phpunit,phpstan,php-cs-fixer --execute
+# Provisionner les outils de test dans le worktree, puis prévisualiser et contrôler.
+python3 .ai-toolkit/runtime/cli.py workspace-quality feature-x --checks auto
+python3 .ai-toolkit/runtime/cli.py workspace-quality feature-x --checks auto --execute
 python3 .ai-toolkit/runtime/cli.py workspace-commit feature-x --message "feat: change" --approve
 ```
 
@@ -269,7 +272,7 @@ memory/                 # Modèles de notes
 runtime/                # CLI et moteurs Python
 scripts/                # Installateur, mise à jour, diagnostic
 workflows/              # Processus de livraison
-standards/              # Référentiels PHP
+standards/              # Référentiels multilangages
 integrations/           # Exemples MCP
 hooks/                  # Contrôle PHP local
 templates/              # ADR, tickets, CI
@@ -308,6 +311,8 @@ La CI du toolkit valide les fichiers, l'installation, la logique locale, les fix
 La version du fichier `VERSION` décrit le code de la branche. Seuls les tags et les releases publiés apparaissent dans [Releases GitHub](https://github.com/gabi77/IA-agent-project-php/releases).
 
 ## Documentation
+
+- [Guide multilangage V4](docs/multilang.md) · [Python](docs/python.md) · [JavaScript/TypeScript](docs/javascript.md) · [Infrastructure](docs/infrastructure.md) · [Publication des releases](docs/releases.md).
 
 | Guide | Contenu |
 | --- | --- |

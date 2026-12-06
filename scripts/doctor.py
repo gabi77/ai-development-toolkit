@@ -15,11 +15,11 @@ def main():
             raise ValueError("Target must be a directory")
         print("Toolkit available:", VERSION)
         print("Detected profiles:", ", ".join(detect(root)))
-        for command in ("php", "composer", "claude", "codex", "node", "npx"):
+        for command in ("php", "composer", "python3", "node", "npm", "npx", "docker", "terraform", "hadolint", "claude", "codex"):
             print(command + ":", shutil.which(command) or "not found (optional depending on usage)")
         data = manifest(root)
         if not data:
-            print("No V2 manifest")
+            print("No toolkit manifest")
             return 1
         print("Installed version:", data.get("version"))
         problems = 0

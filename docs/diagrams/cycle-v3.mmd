@@ -1,0 +1,12 @@
+flowchart TD
+    A["Demande / brief technique"] --> B["Planner + Architect"]
+    B --> C["Proposition de patch IA (facultative)"]
+    C --> D["Revue humaine + SHA-256"]
+    D --> E["Worktree Git isolé"]
+    E --> F["Quality gate : contrôles sélectionnés"]
+    F --> G{"Contrôles réussis ?"}
+    G -->|Oui| H["Approbation + commit local"]
+    G -->|Non| I["Correction ou rollback contrôlé"]
+    I --> E
+    H --> J["Revue PR / intégration manuelle"]
+    J --> K["Documentation et mémoire approuvée"]

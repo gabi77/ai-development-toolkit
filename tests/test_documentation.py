@@ -26,7 +26,7 @@ class DocumentationTests(unittest.TestCase):
     def test_cli_references_cover_commands(self):
         cli = (ROOT / "runtime/cli.py").read_text()
         names = re.findall(r's\.add_parser\("([^"]+)"\)', cli)
-        self.assertEqual(len(names), 36)
+        self.assertEqual(len(names), 40)
         for path in ("docs/cli-reference.md", "docs/cli-reference.fr.md"):
             text = (ROOT / path).read_text(encoding="utf-8")
             for name in names:

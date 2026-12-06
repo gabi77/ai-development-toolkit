@@ -28,6 +28,10 @@ Run commands from the installed target project, prefixed with `python3 .ai-toolk
 | `workspace-rollback NAME` | Preview rollback of uncommitted patch |
 | `workspace-remove NAME` | Preview clean worktree removal |
 | `stack` | Detect profiles and checks |
+| `environment --save` | Inspect and optionally save local version evidence |
+| `compatibility --language LANG --target VERSION` | Screen a numeric version candidate |
+| `php-detect` | PHP version evidence only |
+| `php-compatibility --target VERSION` | PHP candidate diagnostic |
 | `map` | Inventory source files |
 | `quality` | PHP syntax report (legacy command) |
 | `quality-run --checks auto` | Preview language-specific checks |

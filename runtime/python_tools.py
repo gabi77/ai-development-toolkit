@@ -19,7 +19,9 @@ def command(name,network=False):
     except importlib.metadata.PackageNotFoundError:
         return None
     return [sys.executable,"-m",module,*args]
-def scan(root,limit=1000):
+def scan(root,limit=1000,feature_version=None):
+    if feature_version and feature_version>sys.version_info[:2]:
+        raise ValueError("Run the Python syntax check with the declared minimum interpreter or newer")
     paths=candidates(root)
     rows=[]; failed=[]; skipped=[]
     for name in paths[:limit]:
@@ -27,7 +29,10 @@ def scan(root,limit=1000):
             path=safe(root,name)
             if not path.is_file() or path.stat().st_size>512*1024:
                 skipped.append(name); continue
-            tree=ast.parse(path.read_bytes(),filename=name)
+            source=path.read_bytes()
+            tree=ast.parse(source,filename=name)
+            if feature_version and feature_version!=sys.version_info[:2]:
+                ast.parse(source,filename=name,feature_version=feature_version)
             imports=[]
             for n in ast.walk(tree):
                 if isinstance(n,ast.Import): imports.extend(a.name for a in n.names)
@@ -35,4 +40,4 @@ def scan(root,limit=1000):
             rows.append({"path":name,"types":[n.name for n in tree.body if isinstance(n,ast.ClassDef)],"functions":[n.name for n in tree.body if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef))],"imports":imports[:100]})
         except (SyntaxError,ValueError,UnicodeError) as exc: failed.append({"path":name,"line":getattr(exc,"lineno",None)})
         except OSError: skipped.append(name)
-    return {"total":len(paths),"checked":len(rows)+len(failed),"files":rows,"failed":failed,"skipped":skipped,"truncated":len(paths)>limit,"method":"Python AST; syntax under toolkit interpreter"}
+    return {"total":len(paths),"checked":len(rows)+len(failed),"files":rows,"failed":failed,"skipped":skipped,"truncated":len(paths)>limit,"method":"Python AST; optional best-effort grammar check, not runtime/API compatibility","grammar_target":".".join(map(str,feature_version)) if feature_version else None,"runtime":".".join(map(str,sys.version_info[:3]))}

@@ -33,6 +33,10 @@ Les mentions de PHP, Symfony, Doctrine, Twig et Messenger ne s'appliquent que si
 
 Les critiques de style simples relèvent d'abord de `naming-psr` ; `reviewer` ne les relève que si elles masquent un défaut substantiel. `security-auditor` traite en priorité les failles exploitables ; `reviewer` renvoie vers lui pour une analyse approfondie.
 
+## Détection et compatibilité multilangage
+
+Avant toute modification non triviale, utiliser `python3 .ai-toolkit/runtime/cli.py environment` si le runtime est installé. Lire les contraintes déclarées, versions locales, indices CI et profils actifs. Une version locale récente ne remplace jamais le contrat minimal d'un projet. Les valeurs Docker et CI sont des déclarations, pas des observations de production. Les contraintes non résolues doivent être vérifiées dans les outils natifs ; ne pas inventer une version cible. Utiliser `compatibility --language LANG --target VERSION` pour étudier une version candidate, puis consulter la documentation officielle versionnée. Sélectionner les standards du langage et du framework, respecter les réglages existants et tester sur les versions réellement supportées. Une montée de version reste une décision distincte. Ne pas exécuter de test ni transmettre de données sans l'autorisation prévue.
+
 ## Ordre de travail
 
 1. Comprendre les chemins d'exécution et le périmètre, identifier les interfaces publiques.

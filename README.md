@@ -2,9 +2,9 @@
 
 English | [Français](README.fr.md)
 
-[![Version 4.0.3](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 4.1.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
-[![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![36 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
+[![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![40 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
 [![CI](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml) · [Releases](https://github.com/gabi77/IA-agent-project-php/releases) · [Changelog](CHANGELOG.md)
 
@@ -29,7 +29,7 @@ The first command previews the changes; the second writes them. Run the desired 
 
 | Project | Profiles | Available checks |
 | --- | --- | --- |
-| PHP | [php-core](profiles/php-core.md), [symfony](profiles/symfony.md), [magento](profiles/magento.md), [laravel](profiles/laravel.md) | `lint`, `phpunit`, `phpstan`, `php-cs-fixer`, `composer-audit` |
+| PHP | [php-core](profiles/php-core.md), [symfony](profiles/symfony.md), [magento](profiles/magento.md), [laravel](profiles/laravel.md) | `lint`, `phpunit`, `phpstan`, `php-cs-fixer`, `composer-platform`, `composer-audit` |
 | Python | [python-core](profiles/python-core.md), [django](profiles/django.md), [fastapi](profiles/fastapi.md), [flask](profiles/flask.md) | `python-syntax`, `pytest`, `ruff`, `ruff-format`, `mypy`, `bandit`, `pip-audit` |
 | JavaScript / TypeScript | [javascript-core](profiles/javascript-core.md), [typescript](profiles/typescript.md), [react](profiles/react.md), [vue](profiles/vue.md), [nextjs](profiles/nextjs.md) | `node-syntax`, `eslint`, `prettier`, `tsc`, `vitest`, `jest`, `npm-audit` |
 | Infrastructure | [docker](profiles/docker.md), [terraform](profiles/terraform.md) | `hadolint`, `compose-config`, `terraform-fmt`, `terraform-validate` |
@@ -98,6 +98,27 @@ python3 .ai-toolkit/runtime/cli.py quality-run --checks auto --execute
 
 `auto` chooses checks from root metadata and tracked sources. Inspect the selection before execution. Missing selected tools fail the gate. Network audits (`composer-audit`, `pip-audit`, `npm-audit`) require explicit selection and `--allow-network`. Run checks in a trusted test environment; test runners and project configuration may execute code. A passed gate only covers the selected checks.
 
+## Version-aware checks
+
+The runtime inspects the local toolchain and declared constraints before quality checks. It keeps existing project configuration rather than selecting rules from the newest installed version alone.
+
+| Technology | Evidence | Adaptation |
+| --- | --- | --- |
+| PHP | CLI, Composer requirement/platform, selected locked packages, version pin | Local constraint check, Composer platform requirements, existing PHPStan/style rules |
+| Python | Interpreter, requires-python, Poetry constraint, Ruff/Mypy settings | Local constraint check and best-effort AST grammar check against a known minimum |
+| Node.js | Local Node, engines.node, version pins, framework declarations | Block known engine mismatches; respect project tooling |
+| TypeScript | Installed package metadata, declared dependency, tsconfig target/module | Check compiler constraint; use native tsc and project config |
+| Terraform / Docker | Local CLI, literal required_version and image hints | Native validation in a trusted test environment; declarations are not runtime proof |
+
+```bash
+python3 .ai-toolkit/runtime/cli.py environment
+python3 .ai-toolkit/runtime/cli.py compatibility --language php --target 8.5
+python3 .ai-toolkit/runtime/cli.py compatibility --language python --target 3.13
+python3 .ai-toolkit/runtime/cli.py quality-run --checks auto
+```
+
+Known mismatches block the relevant checks. Complex constraints, inherited configuration and unobserved deployment versions remain unresolved; the diagnostic is not a dependency solver. Read the [adaptive quality guide](docs/adaptive-quality.md) for scope and examples.
+
 ## Workflow
 
 ![Development cycle: plan, review patch, isolated Git worktree, quality checks, commit or rollback](docs/diagrams/cycle-v4.en.svg)
@@ -158,7 +179,7 @@ Updates replace unchanged managed files, preserve edited memory notes and report
 
 | Guide | Scope |
 | --- | --- |
-| [CLI reference](docs/cli-reference.md) | All 36 runtime commands |
+| [CLI reference](docs/cli-reference.md) | All 40 runtime commands |
 | [Multilanguage](docs/multilang.md) | Detection and automatic checks (FR) |
 | [Python](docs/python.md) · [JS/TS](docs/javascript.md) · [Infrastructure](docs/infrastructure.md) | Language-specific tools (FR) |
 | [Agent matrix](docs/agent-language-matrix.md) | Role responsibilities (FR) |

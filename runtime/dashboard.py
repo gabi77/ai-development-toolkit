@@ -5,7 +5,7 @@ from common import atomic,safe,load
 import providers,reports,automation,pipeline,session_capture,workspace,catalog
 
 def data(root):
-    return {"workflow":pipeline.describe(pipeline.status(root)),"automation":automation.status(root).get("status"),"usage":providers.totals(root),"quality":load(root,".ai-toolkit/state/quality.json",None),"imported_quality":load(root,reports.PATH,{}),"workspaces":workspace.listing(root),"executed_quality":load(root,".ai-toolkit/state/executed-quality.json",None),"plugin_locks":catalog.listing(root)["locks"],"pending_summaries":sum(r["status"]=="pending" for r in session_capture.listing(root).values())}
+    return {"workflow":pipeline.describe(pipeline.status(root)),"automation":automation.status(root).get("status"),"usage":providers.totals(root),"environment":load(root,".ai-toolkit/state/environment.json",None),"quality":load(root,".ai-toolkit/state/quality.json",None),"imported_quality":load(root,reports.PATH,{}),"workspaces":workspace.listing(root),"executed_quality":load(root,".ai-toolkit/state/executed-quality.json",None),"plugin_locks":catalog.listing(root)["locks"],"pending_summaries":sum(r["status"]=="pending" for r in session_capture.listing(root).values())}
 
 def render(root):
     d=data(root)

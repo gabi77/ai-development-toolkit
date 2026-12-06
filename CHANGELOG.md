@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.0
+- Python AST inventory and syntax gate, Python quality adapters, .py patches and staged syntax hook.
+- Django, FastAPI, Flask profiles and root dependency detection.
+
 ## 3.1.0
 - Introduce language profile registry, root metadata detection, hybrid projects and stack command.
 - Separate shared standards from PHP-specific rules. Python and JavaScript documentation profiles; executable adapters in later versions.

@@ -1,10 +1,11 @@
 """Root metadata detection shared by installer and runtime. No project execution."""
 import json
 import tomllib
+import re
 from pathlib import Path
 
-PROFILES=("php-core","symfony","magento","laravel","api-rest","aws","seo-geo","python-core","javascript-core")
-CORE={"symfony":"php-core","magento":"php-core","laravel":"php-core"}
+PROFILES=("php-core","symfony","magento","laravel","api-rest","aws","seo-geo","python-core","javascript-core","django","fastapi","flask")
+CORE={"symfony":"php-core","magento":"php-core","laravel":"php-core","django":"python-core","fastapi":"python-core","flask":"python-core"}
 MAX_METADATA=1024*1024
 
 def local(root,name):
@@ -46,6 +47,16 @@ def detect(root):
         if "laravel/framework" in packages: found.append("laravel")
     if any(local(root,p) for p in ("pyproject.toml","requirements.txt","setup.py","setup.cfg","Pipfile")):
         found.append("python-core")
+        data=metadata(root,"pyproject.toml",tomllib.loads)
+        project=data.get("project",{})
+        deps=list(project.get("dependencies",[]))
+        for group in project.get("optional-dependencies",{}).values():
+            deps.extend(group)
+        deps.extend(data.get("tool",{}).get("poetry",{}).get("dependencies",{}))
+        req=local(root,"requirements.txt")
+        if req and req.stat().st_size<=MAX_METADATA: deps.extend(req.read_text(encoding="utf-8").splitlines())
+        names={m.group(0).lower() for d in deps if isinstance(d,str) and (m:=re.match(r"[A-Za-z0-9_.-]+",d.strip()))}
+        found.extend(p for p in ("django","fastapi","flask") if p in names)
     if any(local(root,p) for p in ("package.json","tsconfig.json")):
         found.append("javascript-core")
     return expand(found)

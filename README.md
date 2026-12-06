@@ -2,7 +2,7 @@
 
 English | [Français](README.fr.md)
 
-[![Version 4.0.1](docs/badges/version.svg)](VERSION) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 4.0.2](docs/badges/version.svg)](VERSION) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![36 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -117,6 +117,21 @@ python3 .ai-toolkit/runtime/cli.py dashboard-html
 ```
 
 Open `.ai-toolkit/state/dashboard.html` in a browser. Keep private notes and reports out of public repositories.
+
+## Recommended MCP servers
+
+Start with the tools your project actually needs. MCP servers are optional; the local toolkit does not depend on them.
+
+| Server | Use case | Toolkit status |
+| --- | --- | --- |
+| [Context7](https://github.com/upstash/context7) | Library and framework documentation; check the target version before coding | Recommended for most stacks; configuration examples included |
+| [Playwright MCP](https://github.com/microsoft/playwright-mcp) | Interactive browser checks for web applications, APIs with a UI and regression reproduction | Recommended for web projects; configuration examples included |
+| [Context Mode](https://github.com/mksglu/context-mode) | Reduce large tool outputs from tests, logs and code exploration | Optional; evaluate alongside the built-in context and memory tools |
+| [OpenSEO](https://github.com/every-app/open-seo) | SEO data and keyword research to complement technical audits | Optional for SEO/GEO projects; external setup and data-provider costs to review |
+
+Context7 and Playwright examples are available through the installer option `--integrations context7,playwright`. This copies configuration examples only. Context Mode and OpenSEO are recommendations, not bundled integrations. See [MCP configuration and evaluation](integrations/README.md).
+
+Review versions, licenses, permissions, data sharing and costs before enabling any server. Use synthetic data and an isolated browser for web tests; never use production credentials or real payments. None of these servers has been integration-tested by this toolkit.
 
 ## Git hosting and CI
 

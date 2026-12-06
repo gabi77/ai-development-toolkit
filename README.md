@@ -2,15 +2,17 @@
 
 English | [Français](README.fr.md)
 
-[![Version 4.2.2](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 4.3.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
-[![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![45 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
+[![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![51 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
 [![Node.js: supported](docs/badges/node.svg)](standards/javascript.md) [![TypeScript: supported](docs/badges/typescript.svg)](profiles/typescript.md) [![Docker: supported](docs/badges/docker.svg)](profiles/docker.md) [![Terraform: supported](docs/badges/terraform.svg)](profiles/terraform.md)
 
 [![Quality engine: adaptive](docs/badges/adaptive.svg)](docs/adaptive-quality.md) [![SkillSpector: 2.13.9](docs/badges/skillspector.svg)](docs/skill-security.md) [![Release gate: required](docs/badges/security-gate.svg)](docs/releases.md) [![PHP CI: 8.4 / 8.5 / 8.6](docs/badges/php-matrix.svg)](.github/workflows/validate.yml)
 
 [![Bitbucket: example](docs/badges/bitbucket.svg)](templates/bitbucket/bitbucket-pipelines.yml.example) [![MCP: optional](docs/badges/mcp.svg)](integrations/README.md)
+
+[![Extension catalogue: 25](docs/badges/extensions.svg)](docs/extensions.md) [![Architecture graph: import](docs/badges/graph.svg)](integrations/understand-anything/README.md) [![Design tokens: import / diff](docs/badges/design.svg)](integrations/design-extract/README.md)
 
 [![CI](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml) · [Releases](https://github.com/gabi77/IA-agent-project-php/releases) · [Changelog](CHANGELOG.md)
 
@@ -29,8 +31,8 @@ The toolkit lives in the target repository. It does not replace your framework, 
 | Local memory | Eight Markdown note templates, SQLite search, approved session summaries and offline dashboard |
 | Skill security | Pinned SkillSpector 2.13.9, static audit, mirror integrity, SHA-256 report binding and optional install/update gate |
 | Release automation | Required PHP matrix and skill audit on the same commit; exact-run release verification |
-| Integrations | Optional MCP examples for Context7 and Playwright; Context Mode and OpenSEO recommendations |
-| Portability | 45 CLI commands, GitHub Actions, Bitbucket example, local Git and other hosts with their own CI |
+| Integrations | 25-extension catalogue, local Understand Anything graph and Design Extract token bridges, optional MCP and host-plugin setup guides |
+| Portability | 51 CLI commands, GitHub Actions, Bitbucket example, local Git and other hosts with their own CI |
 
 ## Quick start
 
@@ -151,7 +153,7 @@ Agents can propose patches, but applying them requires reviewing the diff and co
 
 The eight Markdown files in `memory/` store project context, architecture, decisions, lessons, known issues, progress, plans and findings. SQLite indexes these notes; it does not collect raw chat transcripts. Session summaries require approval. An optional Claude SessionStart hook loads bounded notes; Codex resume is manual.
 
-The offline dashboard combines workflow state, provider-reported token usage, saved environment diagnostics, quality results and the latest skill-security summary with its current fingerprint status. Generate it with:
+The offline dashboard combines workflow state, provider-reported token usage, saved environment diagnostics, quality results and the latest skill-security summary with its current fingerprint status, and imported architecture/design artifact summaries. Generate it with:
 
 ```bash
 python3 .ai-toolkit/runtime/cli.py dashboard-html
@@ -170,9 +172,28 @@ Start with the tools your project actually needs. MCP servers are optional; the 
 | [Context Mode](https://github.com/mksglu/context-mode) | Reduce large tool outputs from tests, logs and code exploration | Optional; evaluate alongside the built-in context and memory tools |
 | [OpenSEO](https://github.com/every-app/open-seo) | SEO data and keyword research to complement technical audits | Optional for SEO/GEO projects; external setup and data-provider costs to review |
 
-Context7 and Playwright examples are available through the installer option `--integrations context7,playwright`. This copies configuration examples only. Context Mode and OpenSEO are recommendations, not bundled integrations. See [MCP configuration and evaluation](integrations/README.md).
+Context7 and Playwright configuration examples remain available via `--integrations context7,playwright`. Design Extract adds a preview-only MCP configuration for an explicitly reviewed local executable; Context Mode uses its own host plugin setup. No external package is installed automatically. See [MCP and extension integration](integrations/README.md).
 
 Review versions, licenses, permissions, data sharing and costs before enabling any server. Use synthetic data and an isolated browser for web tests; never use production credentials or real payments. None of these servers has been integration-tested by this toolkit.
+
+## Optional extension bridges
+
+The [25-extension inventory](docs/extensions.md) maps the original evaluation catalogue to native overlap, local bridges, optional host plugins and deferred candidates.
+
+```bash
+python3 .ai-toolkit/runtime/cli.py extension-list
+python3 .ai-toolkit/runtime/cli.py extension-plan understand-anything
+python3 .ai-toolkit/runtime/cli.py artifact-import graph .ua/knowledge-graph.json
+python3 .ai-toolkit/runtime/cli.py artifact-import graph .ua/knowledge-graph.json --apply
+python3 .ai-toolkit/runtime/cli.py architecture-query Payment
+python3 .ai-toolkit/runtime/cli.py artifact-import design-tokens examples/design-tokens.json --apply
+python3 .ai-toolkit/runtime/cli.py design-diff --baseline examples/baseline.json --candidate examples/design-tokens.json
+python3 .ai-toolkit/runtime/cli.py artifact-status
+```
+
+These example paths must refer to existing authorized local JSON exports. The toolkit does not generate upstream graphs or scrape sites. It validates a bounded subset of the graph/token structures, records SHA-256 fingerprints, and keeps dashboard summaries local. A changed graph requires re-import. Design diff counts changes in explicit token values and types, not visual or accessibility conformance.
+
+Optional setup guides: [Understand Anything](integrations/understand-anything/README.md), [Design Extract](integrations/design-extract/README.md), [Context Mode](integrations/context-mode/README.md), [Claude HUD](integrations/claude-hud/README.md), [Floorplan](integrations/floorplan/README.md) and [Elephant Goldfish](integrations/elephant-goldfish/README.md). Use one architecture visualization tool first. Exact-version metadata locks are not installation or provenance verification. External plugins require independent review and approval.
 
 ## Skill security
 
@@ -220,7 +241,7 @@ Updates replace unchanged managed files, preserve edited memory notes and report
 
 | Guide | Scope |
 | --- | --- |
-| [CLI reference](docs/cli-reference.md) | All 45 runtime commands |
+| [CLI reference](docs/cli-reference.md) | All 51 runtime commands |
 | [Adaptive quality](docs/adaptive-quality.md) | Version evidence, constraints and quality checks |
 | [Skill security](docs/skill-security.md) | Scanner setup, audit, policy and CI |
 | [Security policy](SECURITY.md) | Vulnerability reporting |
@@ -228,7 +249,8 @@ Updates replace unchanged managed files, preserve edited memory notes and report
 | [Python](docs/python.md) · [JS/TS](docs/javascript.md) · [Infrastructure](docs/infrastructure.md) | Language-specific tools (FR) |
 | [Agent matrix](docs/agent-language-matrix.md) | Role responsibilities (FR) |
 | [Runtime](docs/runtime.md) · [Automation](docs/industrialisation.md) | Memory, reviews, metrics and reports (FR) |
-| [MCP configuration](integrations/README.md) | Context7 / Playwright examples and external candidates |
+| [Extension catalogue and bridges](docs/extensions.md) | Coverage decisions for all 25 candidates, artifact imports and safe setup |
+| [MCP configuration](integrations/README.md) | Optional configuration and external candidates |
 | [Release process](docs/releases.md) | GitHub version publication (FR) |
 | [Changelog](CHANGELOG.md) | Version history |
 
@@ -239,7 +261,7 @@ python3 scripts/validate.py
 python3 -m unittest discover -s tests -v
 ```
 
-The repository CI checks configuration, installation, local runtime fixtures, the real static SkillSpector audit and the release gate. Authenticated Claude/Codex sessions, live MCP servers, Bitbucket Pipelines and full application-specific quality runs still need integration testing. Python inventory uses AST; JS/TS inventory lists files rather than parsing a dependency graph. This is a local toolkit, not a hosted agent service.
+The repository CI checks configuration, installation, local runtime fixtures, the real static SkillSpector audit and the release gate. The new bridges are checked with synthetic JSON fixtures. Actual upstream plugin execution, authenticated Claude/Codex sessions, live MCP servers, Bitbucket Pipelines and full application-specific quality runs still need integration testing. Python inventory uses AST; JS/TS inventory lists files rather than parsing a dependency graph. This is a local toolkit, not a hosted agent service.
 
 ## License
 

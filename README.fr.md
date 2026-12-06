@@ -2,15 +2,17 @@
 
 [English](README.md) | Français
 
-[![Version 4.2.2](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 4.3.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
-[![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![45 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
+[![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![51 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
 [![Node.js: supported](docs/badges/node.svg)](standards/javascript.md) [![TypeScript: supported](docs/badges/typescript.svg)](profiles/typescript.md) [![Docker: supported](docs/badges/docker.svg)](profiles/docker.md) [![Terraform: supported](docs/badges/terraform.svg)](profiles/terraform.md)
 
 [![Quality engine: adaptive](docs/badges/adaptive.svg)](docs/adaptive-quality.md) [![SkillSpector: 2.13.9](docs/badges/skillspector.svg)](docs/skill-security.md) [![Release gate: required](docs/badges/security-gate.svg)](docs/releases.md) [![PHP CI: 8.4 / 8.5 / 8.6](docs/badges/php-matrix.svg)](.github/workflows/validate.yml)
 
 [![Bitbucket: example](docs/badges/bitbucket.svg)](templates/bitbucket/bitbucket-pipelines.yml.example) [![MCP: optional](docs/badges/mcp.svg)](integrations/README.md)
+
+[![Extension catalogue: 25](docs/badges/extensions.svg)](docs/extensions.md) [![Architecture graph: import](docs/badges/graph.svg)](integrations/understand-anything/README.md) [![Design tokens: import / diff](docs/badges/design.svg)](integrations/design-extract/README.md)
 
 [![CI](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml) · [Versions publiées](https://github.com/gabi77/IA-agent-project-php/releases) · [Changelog](CHANGELOG.md)
 
@@ -29,8 +31,8 @@ Le toolkit s’installe dans le dépôt cible. Il ne remplace ni le framework, n
 | Mémoire locale | Huit modèles de notes Markdown, recherche SQLite, résumés approuvés et tableau de bord hors ligne |
 | Sécurité des skills | SkillSpector 2.13.9 épinglé, audit statique, intégrité des copies, rapport lié au SHA-256 et contrôle facultatif à l’installation |
 | Publication | Matrice PHP et audit obligatoires sur le même commit ; vérification exacte de l’exécution CI |
-| Intégrations | Exemples MCP Context7 et Playwright ; recommandations Context Mode et OpenSEO |
-| Portabilité | 45 commandes CLI, GitHub Actions, exemple Bitbucket, Git local et CI des autres hébergeurs |
+| Intégrations | Catalogue de 25 extensions, ponts locaux Understand Anything et Design Extract, guides MCP et plugins facultatifs |
+| Portabilité | 51 commandes CLI, GitHub Actions, exemple Bitbucket, Git local et CI des autres hébergeurs |
 
 ## Installation
 
@@ -151,7 +153,7 @@ Les agents peuvent proposer un patch. Son application exige une revue du diff et
 
 Les huit fichiers Markdown de `memory/` conservent le contexte, l’architecture, les décisions, les enseignements, les anomalies, l’avancement, le plan et les constats. SQLite indexe ces notes, sans collecter les transcriptions brutes des conversations. Les résumés sont soumis à approbation. Un hook Claude SessionStart facultatif charge un contexte limité ; la reprise Codex reste manuelle.
 
-Le tableau de bord hors ligne réunit l’avancement, les tokens déclarés, les diagnostics d’environnement enregistrés, les résultats qualité et le dernier rapport de sécurité des skills avec son état de validité. Pour le générer :
+Le tableau de bord hors ligne réunit l’avancement, les tokens déclarés, les diagnostics d’environnement enregistrés, les résultats qualité et le dernier rapport de sécurité des skills avec son état de validité et les synthèses des artefacts d’architecture et de design importés. Pour le générer :
 
 ```bash
 python3 .ai-toolkit/runtime/cli.py dashboard-html
@@ -170,9 +172,28 @@ Inutile d'activer tous les MCP sur chaque projet. Choisir les serveurs en foncti
 | [Context Mode](https://github.com/mksglu/context-mode) | Limiter les sorties volumineuses des tests, logs et explorations du code | Facultatif ; à comparer aux fonctions natives de contexte et de mémoire |
 | [OpenSEO](https://github.com/every-app/open-seo) | Données SEO et recherche de mots-clés en complément des audits techniques | Facultatif pour les projets SEO/GEO ; configuration externe et coûts des données à examiner |
 
-L'option `--integrations context7,playwright` de l'installateur copie uniquement les exemples de configuration de Context7 et Playwright. Context Mode et OpenSEO sont des recommandations, pas des intégrations fournies. Voir le [guide de configuration et d'évaluation MCP](integrations/README.md).
+L’option `--integrations context7,playwright` copie les exemples de configuration. Design Extract propose une prévisualisation MCP pour un exécutable local vérifié par le mainteneur ; Context Mode utilise son propre mécanisme de plugin. Aucun paquet tiers n’est installé automatiquement. Voir le [guide des intégrations](integrations/README.md).
 
 Avant activation, vérifier les versions, licences, permissions, données transmises et coûts. Pour les tests web, utiliser un navigateur isolé et des données fictives, sans identifiants de production ni paiement réel. Aucun de ces serveurs n'a encore fait l'objet d'un test d'intégration par le toolkit.
+
+## Ponts vers les extensions facultatives
+
+Le [catalogue des 25 extensions](docs/extensions.md) distingue les fonctionnalités natives, les ponts locaux, les plugins facultatifs et les candidats différés.
+
+```bash
+python3 .ai-toolkit/runtime/cli.py extension-list
+python3 .ai-toolkit/runtime/cli.py extension-plan understand-anything
+python3 .ai-toolkit/runtime/cli.py artifact-import graph .ua/knowledge-graph.json
+python3 .ai-toolkit/runtime/cli.py artifact-import graph .ua/knowledge-graph.json --apply
+python3 .ai-toolkit/runtime/cli.py architecture-query Payment
+python3 .ai-toolkit/runtime/cli.py artifact-import design-tokens examples/design-tokens.json --apply
+python3 .ai-toolkit/runtime/cli.py design-diff --baseline examples/baseline.json --candidate examples/design-tokens.json
+python3 .ai-toolkit/runtime/cli.py artifact-status
+```
+
+Les chemins sont des exemples : les exports JSON locaux doivent déjà exister et être autorisés. Le toolkit ne génère pas les graphes externes et ne visite pas les sites web. Il vérifie un sous-ensemble borné des structures, enregistre leur SHA-256 et conserve les synthèses dans le dashboard local. Toute modification du graphe exige un nouvel import. Le comparateur de design compte les changements de valeurs et types explicites, sans certifier le rendu ni l’accessibilité.
+
+Guides facultatifs : [Understand Anything](integrations/understand-anything/README.md), [Design Extract](integrations/design-extract/README.md), [Context Mode](integrations/context-mode/README.md), [Claude HUD](integrations/claude-hud/README.md), [Floorplan](integrations/floorplan/README.md) et [Elephant Goldfish](integrations/elephant-goldfish/README.md). Privilégier un seul outil de cartographie au départ. Le verrou de version reste déclaratif ; toute activation externe nécessite une revue et un accord distincts.
 
 ## Sécurité des skills
 
@@ -220,7 +241,7 @@ La mise à jour remplace les fichiers gérés restés inchangés, conserve les n
 
 | Guide | Contenu |
 | --- | --- |
-| [Référence CLI](docs/cli-reference.fr.md) | Les 45 commandes du runtime |
+| [Référence CLI](docs/cli-reference.fr.md) | Les 51 commandes du runtime |
 | [Qualité adaptative](docs/adaptive-quality.md) | Détection des versions, contraintes et contrôles |
 | [Sécurité des skills](docs/skill-security.md) | Installation du scanner, audit, politique et CI |
 | [Politique de sécurité](SECURITY.md) | Signalement des vulnérabilités |
@@ -228,7 +249,8 @@ La mise à jour remplace les fichiers gérés restés inchangés, conserve les n
 | [Python](docs/python.md) · [JS/TS](docs/javascript.md) · [Infrastructure](docs/infrastructure.md) | Outils spécifiques aux langages |
 | [Matrice des agents](docs/agent-language-matrix.md) | Responsabilités par langage |
 | [Runtime](docs/runtime.md) · [Automatisation](docs/industrialisation.md) | Mémoire, revues, métriques et rapports |
-| [Configuration MCP](integrations/README.md) | Exemples Context7 / Playwright et autres recommandations |
+| [Catalogue et ponts d’intégration](docs/extensions.md) | Couverture des 25 candidats, imports et procédure d’adoption |
+| [Configuration MCP](integrations/README.md) | Exemples et extensions facultatives |
 | [Publication](docs/releases.md) | Gestion des versions GitHub |
 | [Changelog](CHANGELOG.md) | Historique des versions |
 
@@ -239,7 +261,7 @@ python3 scripts/validate.py
 python3 -m unittest discover -s tests -v
 ```
 
-La CI du dépôt vérifie les configurations, l’installation, les scénarios locaux du runtime, l’audit statique réel SkillSpector et le contrôle de publication. Les sessions Claude/Codex authentifiées, les serveurs MCP réels, Bitbucket Pipelines et les suites qualité sur des applications complètes restent à valider. L’inventaire Python utilise l’AST ; l’inventaire JS/TS liste les fichiers sans construire un graphe de dépendances. Le toolkit fonctionne localement, ce n’est pas un service d’agents hébergé.
+La CI du dépôt vérifie les configurations, l’installation, les scénarios locaux du runtime, l’audit statique réel SkillSpector et le contrôle de publication. Les nouveaux ponts sont testés sur des fixtures JSON. L’exécution réelle des plugins externes, les sessions Claude/Codex authentifiées, les serveurs MCP réels, Bitbucket Pipelines et les suites qualité applicatives restent à valider. L’inventaire Python utilise l’AST ; l’inventaire JS/TS liste les fichiers sans construire un graphe de dépendances. Le toolkit fonctionne localement, ce n’est pas un service d’agents hébergé.
 
 ## Licence
 

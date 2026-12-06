@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.1.0
+- Inspect local PHP, Python, Node.js, TypeScript, Terraform and Docker version evidence and declared constraints.
+- Screen candidate versions with a conservative numeric constraint subset; block known local version mismatches in quality gates.
+- Add Composer platform check and minimum Python AST grammar check; preserve native configuration and report unknowns.
+- Add environment, compatibility, php-detect and php-compatibility commands, local reports, dashboard/doctor evidence, bilingual documentation and fixtures.
+
 ## 4.0.3
 - Recommend PHP 8.4+ for new projects, with newer maintained stable releases selected according to compatibility.
 - Validate the toolkit on a PHP 8.4/8.5/8.6 CI matrix; retain project-specific minimum versions and require approval for upgrades.

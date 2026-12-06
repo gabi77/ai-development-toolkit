@@ -28,6 +28,10 @@ Depuis le projet cible équipé du toolkit, préfixer les commandes par `python3
 | `workspace-rollback NAME` | Prévisualiser le retour arrière du patch non commité |
 | `workspace-remove NAME` | Préparer le retrait du worktree propre |
 | `stack` | Détecter profils et contrôles |
+| `environment --save` | Examiner et éventuellement enregistrer les versions locales |
+| `compatibility --language LANG --target VERSION` | Examiner une version candidate |
+| `php-detect` | Diagnostic des versions PHP |
+| `php-compatibility --target VERSION` | Étude d'une version PHP candidate |
 | `map` | Inventorier les sources |
 | `quality` | Rapport syntaxique PHP historique |
 | `quality-run --checks auto` | Préparer les contrôles par langage |

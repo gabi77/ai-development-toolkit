@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.0.1
+- Rewrite the README in English and French, with matching stack, agent and skill tables.
+- Move the 36-command reference to dedicated bilingual guides; retain static workflow diagrams.
+- Document Git-host portability and add a Bitbucket Cloud validation pipeline example (not tested on Bitbucket).
+
 ## 4.0.0
 - Unified multi-language toolkit, automatic quality selection with explicit override, tracked-source detection, protected agent instructions, updated dashboard branding.
 - PHP compatibility preserved; default quality selection now auto. No network audit selected automatically.

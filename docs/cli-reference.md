@@ -1,0 +1,46 @@
+# CLI reference
+
+[Français](cli-reference.fr.md)
+
+Run commands from the installed target project, prefixed with `python3 .ai-toolkit/runtime/cli.py`. Use `--help` on each command for exact arguments. Placeholders are not literal values. Most configuration or external actions require explicit flags; inspect the preview before applying or executing. Do not send sensitive code to providers.
+
+| Command | Purpose |
+| --- | --- |
+| `memory-index` | Index notes in SQLite |
+| `memory-search QUERY` | Search indexed notes |
+| `resume` | Recover bounded context |
+| `memory-add NOTE TEXT --apply` | Append an approved note |
+| `session-submit NOTE TEXT` | Queue a summary |
+| `session-list` | List summary candidates |
+| `session-decide ID --approve` | Accept a summary; --reject to decline |
+| `workflow-start TASK` | Start a tracked task |
+| `workflow-status` | Show current stage |
+| `workflow-advance STAGE --evidence TEXT` | Record stage evidence |
+| `automate BRIEF` | Preview advisory chain |
+| `automation-status` | Show chain results |
+| `review --base main --head HEAD` | Preview cross-review |
+| `patch-propose BRIEF` | Preview patch generation |
+| `workspace-create NAME` | Preview worktree creation |
+| `workspace-list` | List managed worktrees |
+| `workspace-patch NAME PATCH` | Check and preview patch |
+| `workspace-quality NAME --checks auto` | Preview worktree checks |
+| `workspace-commit NAME --message MSG --approve` | Commit after successful gate |
+| `workspace-rollback NAME` | Preview rollback of uncommitted patch |
+| `workspace-remove NAME` | Preview clean worktree removal |
+| `stack` | Detect profiles and checks |
+| `map` | Inventory source files |
+| `quality` | PHP syntax report (legacy command) |
+| `quality-run --checks auto` | Preview language-specific checks |
+| `quality-import KIND FILE` | Preview existing report import |
+| `health` | Inspect available tools |
+| `usage` | Show reported token usage |
+| `dashboard` | Read local status in JSON |
+| `dashboard-html` | Write offline HTML report |
+| `mcp CLIENT INTEGRATION` | Preview integration configuration |
+| `mcp-probe` | Preview Context7 handshake |
+| `hook` | Preview Git pre-commit setup |
+| `session-hook` | Preview Claude SessionStart setup |
+| `plugin-list` | List integration catalogue |
+| `plugin-lock NAME VERSION` | Preview exact-version metadata |
+
+See the [worktree guide](v3.md) and [runtime guide](runtime.md) for confirmation flags, network authorization and test-environment requirements.

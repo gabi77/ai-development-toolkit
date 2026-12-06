@@ -62,7 +62,11 @@ By default, the adapter sets SKILLSPECTOR_OSV_DB_PATH to a private empty directo
 
 ## CI / Publication
 
-The [evaluation workflow](../.github/workflows/skill-security.yml) runs separately from the existing Validate agents pack workflow. It provisions the pinned scanner without provider credentials, scans the repository collection, and fails its own job if the strict policy is not met. The current release workflow does not yet depend on this evaluation. Review the initial results and false positives before making it mandatory for publication. The [Bitbucket example](../templates/bitbucket/skill-security-pipelines.yml.example) is a separate pipeline step to adapt and test. No live Bitbucket validation is implied.
+The [validation workflow](../.github/workflows/validate.yml) calls the [reusable scanner workflow](../.github/workflows/skill-security.yml) from the same commit, in parallel with the PHP 8.4/8.5/8.6 matrix. The required release gate succeeds only if both jobs report success. A failed, skipped or cancelled job blocks the gate; scanner installation failures and incomplete or non-compliant scans also block it. The publisher independently verifies the named gate's success for the exact workflow run attempt and main commit before creating a release. No report from an earlier revision can satisfy this check.
+
+The scanner can also be started manually for diagnosis. A standalone diagnostic does not authorize publication. CI uses the pinned scanner, no LLM, and local OSV mode; it is not an OS-level network sandbox. Transitive scanner dependencies remain unpinned.
+
+For GitHub merge protection, configure a repository ruleset or branch protection to require the status check named **Required release gate**. This repository setting is separate from automatic release gating and must be configured by a maintainer. The [Bitbucket example](../templates/bitbucket/bitbucket-pipelines.yml.example) requires both test and scan steps; Bitbucket merge restrictions and publishing must be configured separately. The Bitbucket example has not been executed on Bitbucket.
 
 ## Scope
 

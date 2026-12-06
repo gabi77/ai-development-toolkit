@@ -1,0 +1,83 @@
+"""Regression checks for the fail-closed release gate; no network access."""
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SHA = "a" * 40
+
+def shell_block(text):
+    return "\n".join(line[10:] for line in text.split("        run: |\n")[-1].splitlines()) + "\n"
+
+@unittest.skipUnless(shutil.which("bash"), "bash required")
+class ReleaseGateTests(unittest.TestCase):
+    def test_workflow_wiring(self):
+        validation = (ROOT / ".github/workflows/validate.yml").read_text()
+        scanner = (ROOT / ".github/workflows/skill-security.yml").read_text()
+        release = (ROOT / ".github/workflows/release.yml").read_text()
+        self.assertIn("uses: ./.github/workflows/skill-security.yml", validation)
+        self.assertIn("needs: [validate, skill-audit]", validation)
+        self.assertIn("if: ${{ always() }}", validation)
+        self.assertIn("  workflow_call:", scanner)
+        self.assertIn("python scripts/security-scan.py --execute", scanner)
+        self.assertNotIn("continue-on-error", scanner)
+        self.assertNotIn("continue-on-error", validation)
+        self.assertIn('workflows: ["Validate agents pack"]', release)
+        self.assertIn("actions: read", release)
+        self.assertIn("github.event.workflow_run.conclusion == 'success'", release)
+        self.assertIn("github.event.workflow_run.event == 'push'", release)
+        self.assertIn("github.event.workflow_run.head_branch == 'main'", release)
+
+    def test_aggregate_gate_fails_closed(self):
+        text = (ROOT / ".github/workflows/validate.yml").read_text()
+        script = shell_block(text)
+        for validation in ("success", "failure", "skipped", "cancelled", ""):
+            for audit in ("success", "failure", "skipped", "cancelled", ""):
+                env = dict(os.environ, VALIDATION_RESULT=validation, SKILL_AUDIT_RESULT=audit)
+                p = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True)
+                self.assertEqual(p.returncode == 0, validation == audit == "success", p.stdout + p.stderr)
+
+    def test_release_refuses_missing_failed_or_wrong_commit_gate(self):
+        script = shell_block((ROOT / ".github/workflows/release.yml").read_text())
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            gh = root / "gh"
+            gh.write_text("""#!/bin/sh
+if [ "$1" = api ]; then
+  case "$2" in
+    */actions/runs/123/attempts/2/jobs?per_page=100)
+      printf '%s\\n' "$MOCK_GATE"; exit 0 ;;
+    */git/ref/heads/main)
+      printf '%s\\n' "$TARGET_SHA"; exit 0 ;;
+    */contents/VERSION*)
+      printf 'NC4yLjEK\\n'; exit 0 ;;
+    */git/ref/tags/*) exit 1 ;;
+  esac
+elif [ "$1" = release ] && [ "$2" = view ]; then
+  exit 1
+elif [ "$1" = release ] && [ "$2" = create ]; then
+  printf '%s\\n' "$*" > "$MOCK_PUBLISHED"; exit 0
+fi
+exit 9
+""")
+            gh.chmod(0o755)
+            marker = root / "published"
+            for value in ("missing-or-ambiguous", SHA+":completed:failure",
+                          SHA+":completed:skipped", SHA+":in_progress:",
+                          "b"*40+":completed:success", SHA+":completed:success"):
+                marker.unlink(missing_ok=True)
+                env = dict(os.environ, PATH=str(root)+os.pathsep+os.environ.get("PATH",""),
+                           TARGET_SHA=SHA, VALIDATION_RUN_ID="123", VALIDATION_ATTEMPT="2",
+                           GITHUB_REPOSITORY="fixture/toolkit", MOCK_GATE=value,
+                           MOCK_PUBLISHED=str(marker))
+                p = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True)
+                expected = value == SHA+":completed:success"
+                self.assertEqual(p.returncode == 0, expected, p.stdout+p.stderr)
+                self.assertEqual(marker.exists(), expected)
+                if expected:
+                    self.assertIn("v4.2.1", marker.read_text())
+                    self.assertIn(SHA, marker.read_text())

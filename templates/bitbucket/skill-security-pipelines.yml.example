@@ -1,12 +1,13 @@
-# Add the step to your existing Bitbucket Cloud pipeline; evaluation only until reviewed.
+# Standalone audit example. For both validation and audit use bitbucket-pipelines.yml.example.
 # No provider credentials; the scanner uses local OSV mode.
 image: python:3.13
 pipelines:
   pull-requests:
     '**':
       - step:
-          name: SkillSpector evaluation
+          name: Required SkillSpector audit
           script:
+            - apt-get update && apt-get install -y --no-install-recommends git
             - python -m venv /tmp/skillspector
             - /tmp/skillspector/bin/python -m pip install --disable-pip-version-check "git+https://github.com/NVIDIA/SkillSpector.git@9af01233e8f77a83c230829787e243e56d5c24e7"
             - export PATH="/tmp/skillspector/bin:$PATH"

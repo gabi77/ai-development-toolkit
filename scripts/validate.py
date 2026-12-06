@@ -5,6 +5,7 @@ from __future__ import annotations
 import sys
 import tomllib
 from toolkit import PROFILES
+import skill_security
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,6 +58,10 @@ def check(root: Path = ROOT) -> list[str]:
             errors.append(f"Invalid Codex agent {codex}: {exc}")
     if (root / "CLAUDE.md").is_file() and "@AGENTS.md" not in (root / "CLAUDE.md").read_text("utf-8"):
         errors.append("CLAUDE.md must import AGENTS.md")
+    try:
+        skill_security.collection(root,require_all=True)
+    except (OSError,ValueError) as exc:
+        errors.append("Full skill mirror validation: "+str(exc))
     skills = sorted((root / "skills").glob("*/SKILL.md"))
     if len(skills) != 18:
         errors.append("Expected 18 canonical skills")
@@ -75,7 +80,7 @@ def check(root: Path = ROOT) -> list[str]:
     for name in ("PROJECT", "ARCHITECTURE", "DECISIONS", "LESSONS_LEARNED", "KNOWN_ISSUES", "PROGRESS", "TASK_PLAN", "FINDINGS"):
         if not (root / "memory" / (name + ".md")).is_file():
             errors.append(f"Missing memory template: {name}")
-    if not (root / "VERSION").is_file() or (root / "VERSION").read_text().strip() != "4.1.0":
+    if not (root / "VERSION").is_file() or (root / "VERSION").read_text().strip() != "4.2.0":
         errors.append("Missing or unexpected VERSION")
     return errors
 

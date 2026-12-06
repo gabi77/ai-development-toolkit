@@ -7,7 +7,7 @@ import subprocess
 import sys
 import common, memory, pipeline, inventory, quality, review, configure
 import providers, automation, session_capture, reports, dashboard
-import workspace, quality_runner, patch_agent, catalog, mcp_probe, languages, quality_selection, environments
+import workspace, quality_runner, patch_agent, catalog, mcp_probe, languages, quality_selection, environments, skill_security
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
@@ -37,6 +37,11 @@ def main(argv=None):
     q=s.add_parser("session-decide"); q.add_argument("id"); g=q.add_mutually_exclusive_group(required=True); g.add_argument("--approve",action="store_true"); g.add_argument("--reject",action="store_true")
     q=s.add_parser("quality-import"); q.add_argument("kind",choices=("phpunit","phpstan","composer")); q.add_argument("source"); q.add_argument("--apply",action="store_true")
     q=s.add_parser("workspace-create"); q.add_argument("name"); q.add_argument("--base",default="HEAD"); q.add_argument("--apply",action="store_true")
+    s.add_parser("security-doctor")
+    q=s.add_parser("security-scan"); q.add_argument("--execute",action="store_true"); q.add_argument("--osv-db"); q.add_argument("--allow-network",action="store_true")
+    q=s.add_parser("skill-audit"); q.add_argument("--path",required=True); q.add_argument("--execute",action="store_true"); q.add_argument("--osv-db"); q.add_argument("--allow-network",action="store_true")
+    s.add_parser("security-report")
+    s.add_parser("security-status")
     s.add_parser("workspace-list")
     s.add_parser("stack")
     q=s.add_parser("environment"); q.add_argument("--save",action="store_true")
@@ -92,6 +97,11 @@ def main(argv=None):
             if a.save: common.save(root,".ai-toolkit/state/environment.json",out)
         elif c in ("compatibility","php-compatibility"):
             out=environments.compatibility(root,"php" if c=="php-compatibility" else a.language,a.target)
+        elif c=="security-doctor": out=skill_security.doctor()
+        elif c=="security-scan": out=skill_security.scan(root,a.execute,a.osv_db,a.allow_network)
+        elif c=="skill-audit": out=skill_security.candidate(root,a.path,a.execute,a.osv_db,a.allow_network)
+        elif c=="security-report": out={"current":skill_security.status(root),"report":common.load(root,skill_security.REPORT,None)}
+        elif c=="security-status": out=skill_security.status(root)
         elif c=="workspace-list": out=workspace.listing(root)
         elif c=="workspace-patch": out=workspace.apply_patch(root,a.name,a.patch,a.apply,a.confirm_sha)
         elif c=="workspace-quality": out=workspace.gate(root,a.name,a.checks.split(","),a.execute,a.allow_network)
@@ -119,6 +129,8 @@ def main(argv=None):
         if c in ("quality-run","workspace-quality") and a.execute and not out["passed"]:
             return 1
         if c in ("compatibility","php-compatibility") and out.get("candidate",{}).get("status")=="conflict": return 1
+        if c in ("security-scan","skill-audit") and a.execute and not out["passed"]: return 1
+        if c=="security-status" and not out["passed"]: return 1
         if c=="mcp-probe" and a.execute and out["status"]!="initialized":
             return 1
         return 0

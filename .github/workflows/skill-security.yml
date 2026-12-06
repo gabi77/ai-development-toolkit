@@ -1,0 +1,29 @@
+name: SkillSpector evaluation
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  skill-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install reviewed SkillSpector source version in separate environment
+        run: |
+          python -m venv "$RUNNER_TEMP/skillspector"
+          "$RUNNER_TEMP/skillspector/bin/python" -m pip install --disable-pip-version-check "git+https://github.com/NVIDIA/SkillSpector.git@9af01233e8f77a83c230829787e243e56d5c24e7"
+          echo "$RUNNER_TEMP/skillspector/bin" >> "$GITHUB_PATH"
+      - name: Static skill security evaluation
+        run: python scripts/security-scan.py --execute

@@ -10,6 +10,7 @@ import tempfile
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1] / 'runtime'))
 from languages import PROFILES, detect, expand
+import skill_security
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = (ROOT / "VERSION").read_text().strip()
@@ -107,12 +108,19 @@ def main(mode="install", argv=None):
     parser.add_argument("--integrations", default=None, help="comma-separated opt-in configuration examples")
     parser.add_argument("--engines", default=None, help="claude,codex")
     parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--require-skill-audit",action="store_true",help="Require a complete static audit of the proposed managed skills before writing")
+    parser.add_argument("--osv-db",help="Local OSV snapshot directory for the optional audit")
+    parser.add_argument("--allow-audit-network",action="store_true",help="Allow dependency coordinates to be sent to OSV during the optional audit")
     parser.add_argument("--force", action="store_true", help="overwrite conflicts except memory; requires --apply")
     args = parser.parse_args(argv)
     try:
         root = args.target.expanduser().resolve(strict=True)
         if not root.is_dir() or root == ROOT or ROOT in root.parents or root in ROOT.parents:
             raise ValueError("Target must be a separate existing directory")
+        if (args.osv_db or args.allow_audit_network) and not args.require_skill_audit:
+            raise ValueError("Audit settings require --require-skill-audit")
+        if args.osv_db and args.allow_audit_network:
+            raise ValueError("Choose local OSV or explicitly authorized live OSV")
         if args.force and not args.apply:
             raise ValueError("--force requires --apply")
         old = manifest(root)
@@ -168,6 +176,12 @@ def main(mode="install", argv=None):
                     break
                 if p.exists() and not p.is_dir():
                     raise ValueError(f"Parent is not a directory: {p}")
+        if args.require_skill_audit:
+            audit=skill_security.audit_payload(data,args.osv_db,args.allow_audit_network)
+            print("SKILL AUDIT:",json.dumps(audit,ensure_ascii=True))
+            if not audit["passed"]:
+                print("ABORTED: proposed managed skill audit failed or was incomplete.")
+                return 2
         for rel, content in planned + (conflicts if args.force else []):
             write_atomic(safe_path(root, rel), content)
         record = {"version": VERSION, "profiles": profiles, "integrations": integrations, "engines": engines, "files": managed}

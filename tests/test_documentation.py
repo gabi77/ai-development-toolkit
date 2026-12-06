@@ -20,8 +20,39 @@ class DocumentationTests(unittest.TestCase):
                 self.assertIn(f"(skills/{skill.parent.name}/SKILL.md)", text)
             for profile in (ROOT / "profiles").glob("*.md"):
                 self.assertIn(f"(profiles/{profile.name})", text)
-        for name in ("cycle-v3.svg", "cycle-v4.en.svg"):
+        for name in ("cycle-v3.svg", "cycle-v4.en.svg", "cycle-v4.2.en.svg",
+                     "cycle-v4.2.fr.svg", "release-v4.2.en.svg", "release-v4.2.fr.svg"):
             ET.parse(ROOT / "docs/diagrams" / name)
+
+    def test_badges_match_inventory_and_versions(self):
+        version = (ROOT / "VERSION").read_text().strip()
+        scanner = (ROOT / "runtime/skill_security.py").read_text()
+        scanner_version = re.search(r'^VERSION="([^"]+)"', scanner, re.M).group(1)
+        cli = (ROOT / "runtime/cli.py").read_text()
+        count = len(re.findall(r's\.add_parser\("([^"]+)"\)', cli))
+        required = {"node", "typescript", "docker", "terraform", "adaptive",
+                    "skillspector", "security-gate", "php-matrix", "bitbucket", "mcp",
+                    "version", "cli", "agents", "skills", "profiles"}
+        expected = {"version": version, "skillspector": scanner_version,
+                    "cli": str(count), "agents": str(len(list((ROOT / "agents").glob("*.md")))),
+                    "skills": str(len(list((ROOT / "skills").glob("*/SKILL.md")))),
+                    "profiles": str(len(list((ROOT / "profiles").glob("*.md"))))}
+        for path in (ROOT / "docs/badges").glob("*.svg"):
+            ET.parse(path)
+        for path in ("README.md", "README.fr.md"):
+            content = (ROOT / path).read_text(encoding="utf-8")
+            self.assertIn("Version " + version, content)
+            self.assertIn(str(count) + " CLI commands", content)
+            for name in required:
+                self.assertIn("docs/badges/" + name + ".svg", content)
+            for name, value in expected.items():
+                self.assertIn(value, ET.parse(ROOT / "docs/badges" / (name + ".svg")).getroot().get("aria-label", ""))
+            for key in ("docs/adaptive-quality.md", "docs/skill-security.md", "docs/releases.md", "SECURITY.md"):
+                self.assertIn(key, content)
+            lang = "fr" if path.endswith(".fr.md") else "en"
+            for kind in ("cycle", "release"):
+                for suffix in ("svg", "mmd"):
+                    self.assertIn("docs/diagrams/" + kind + "-v4.2." + lang + "." + suffix, content)
 
     def test_cli_references_cover_commands(self):
         cli = (ROOT / "runtime/cli.py").read_text()

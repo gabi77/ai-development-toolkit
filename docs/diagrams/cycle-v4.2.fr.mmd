@@ -1,0 +1,9 @@
+flowchart TD
+    A["Découverte du projet — Stack, versions et contraintes"] --> B["Plan et architecture — Périmètre et critères d’acceptation"]
+    B --> C["Proposition de patch (facultative) — Revue humaine et accord SHA-256"]
+    C --> D["Worktree Git — Application du patch approuvé"]
+    D --> E["Moteur qualité adaptatif — Contrôles et versions observées"]
+    E --> F{"Contrôles réussis ?"}
+    F -->|Oui| G["Accord + commit local / PR manuelle"]
+    F -->|Non| H["Correction ou rollback ; nouvelle revue"]
+    G --> I["Documentation et mémoire approuvée"]

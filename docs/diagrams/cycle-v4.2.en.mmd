@@ -1,0 +1,9 @@
+flowchart TD
+    A["Project discovery — Stack, versions and constraints"] --> B["Plan and architecture — Scope, acceptance criteria"]
+    B --> C["Patch proposal (optional) — Human review and SHA-256 approval"]
+    C --> D["Git worktree — Apply approved patch"]
+    D --> E["Adaptive quality engine — Selected checks + runtime evidence"]
+    E --> F{"Checks passed?"}
+    F -->|Yes| G["Approval + local commit / manual PR"]
+    F -->|No| H["Fix or rollback; review again"]
+    G --> I["Documentation and approved memory"]

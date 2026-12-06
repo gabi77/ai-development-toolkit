@@ -7,7 +7,7 @@ import subprocess
 import sys
 import common, memory, pipeline, inventory, quality, review, configure
 import providers, automation, session_capture, reports, dashboard
-import workspace, quality_runner, patch_agent, catalog, mcp_probe
+import workspace, quality_runner, patch_agent, catalog, mcp_probe, languages
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
@@ -38,6 +38,7 @@ def main(argv=None):
     q=s.add_parser("quality-import"); q.add_argument("kind",choices=("phpunit","phpstan","composer")); q.add_argument("source"); q.add_argument("--apply",action="store_true")
     q=s.add_parser("workspace-create"); q.add_argument("name"); q.add_argument("--base",default="HEAD"); q.add_argument("--apply",action="store_true")
     s.add_parser("workspace-list")
+    s.add_parser("stack")
     q=s.add_parser("workspace-patch"); q.add_argument("name"); q.add_argument("patch"); q.add_argument("--apply",action="store_true"); q.add_argument("--confirm-sha")
     q=s.add_parser("workspace-quality"); q.add_argument("name"); q.add_argument("--checks",default="lint,phpunit,phpstan,php-cs-fixer"); q.add_argument("--execute",action="store_true"); q.add_argument("--allow-network",action="store_true")
     q=s.add_parser("workspace-commit"); q.add_argument("name"); q.add_argument("--message",required=True); q.add_argument("--approve",action="store_true")
@@ -81,6 +82,7 @@ def main(argv=None):
         elif c=="session-decide": out=session_capture.decide(root,a.id,a.approve)
         elif c=="quality-import": out=reports.import_report(root,a.kind,a.source,a.apply)
         elif c=="workspace-create": out=workspace.create(root,a.name,a.base,a.apply)
+        elif c=="stack": out=languages.describe(root)
         elif c=="workspace-list": out=workspace.listing(root)
         elif c=="workspace-patch": out=workspace.apply_patch(root,a.name,a.patch,a.apply,a.confirm_sha)
         elif c=="workspace-quality": out=workspace.gate(root,a.name,a.checks.split(","),a.execute,a.allow_network)

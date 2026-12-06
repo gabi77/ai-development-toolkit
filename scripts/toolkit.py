@@ -7,10 +7,13 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1] / 'runtime'))
+from languages import PROFILES, detect, expand
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = (ROOT / "VERSION").read_text().strip()
-PROFILES = ("php-core", "symfony", "magento", "laravel", "api-rest", "aws", "seo-geo")
+
 INTEGRATIONS = ("context7", "playwright")
 MANIFEST = ".ai-toolkit/manifest.json"
 
@@ -35,26 +38,6 @@ def read_json(path):
     if not isinstance(value, dict):
         raise ValueError(f"Expected JSON object: {path}")
     return value
-
-def detect(root):
-    path = safe_path(root, "composer.json")
-    if not path.is_file():
-        return ["php-core"]
-    data = read_json(path)
-    packages = set()
-    for key in ("require", "require-dev"):
-        section = data.get(key, {})
-        if not isinstance(section, dict):
-            raise ValueError(f"Invalid composer.json: {key}")
-        packages.update(section)
-    found = ["php-core"]
-    if any(p.startswith("magento/") for p in packages):
-        found.append("magento")
-    if "symfony/framework-bundle" in packages or "symfony/symfony" in packages:
-        found.append("symfony")
-    if "laravel/framework" in packages:
-        found.append("laravel")
-    return found
 
 def choices(value, allowed):
     result = list(dict.fromkeys(x.strip() for x in value.split(",") if x.strip()))
@@ -139,7 +122,7 @@ def main(mode="install", argv=None):
             selected = detect(root)
         else:
             selected = choices(args.profile if args.profile is not None else ",".join(old.get("profiles", ["php-core"])), PROFILES)
-        profiles = list(dict.fromkeys(["php-core"] + selected))
+        profiles = expand(selected)
         integrations = choices(args.integrations if args.integrations is not None else ",".join(old.get("integrations", [])), INTEGRATIONS)
         engines = choices(args.engines if args.engines is not None else ",".join(old.get("engines", ["claude", "codex"])), ("claude", "codex"))
         if not engines:

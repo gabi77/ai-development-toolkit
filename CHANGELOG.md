@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.0
+- Introduce language profile registry, root metadata detection, hybrid projects and stack command.
+- Separate shared standards from PHP-specific rules. Python and JavaScript documentation profiles; executable adapters in later versions.
+
 ## 3.0.1
 - Replace inline Mermaid with a mobile-friendly static SVG; retain Mermaid source.
 - Point CI badge at main.

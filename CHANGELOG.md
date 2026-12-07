@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.2.0
+
+- Add explicit reviewed Markdown memory imports with a bounded ignored staging directory, metadata preview and exact SHA-256 confirmation.
+- Detect exact imported duplicates across shared notes and preserve originals; reject unsafe paths and obvious credential markers.
+- Document manual interoperability without accessing native assistant memory.
+
 ## 6.1.0
 
 - Add explicit memory policy and incremental optional component selection.

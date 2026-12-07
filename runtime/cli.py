@@ -6,7 +6,7 @@ import sqlite3
 import subprocess
 import sys
 sys.dont_write_bytecode = True
-import common, memory, pipeline, inventory, quality, review, configure
+import common, memory, pipeline, inventory, quality, review, configure, memory_import
 import providers, automation, session_capture, reports, dashboard, observability
 import workspace, quality_runner, patch_agent, catalog, mcp_probe, languages, quality_selection, environments, skill_security, extensions, extension_artifacts, php_runtime, skill_inventory, layout, config_security
 
@@ -33,6 +33,7 @@ def main(argv=None):
     q=s.add_parser("health"); q.add_argument("--execute",action="store_true")
     q=s.add_parser("automate"); q.add_argument("brief"); q.add_argument("--provider",choices=("claude","codex"),default="claude"); q.add_argument("--execute",action="store_true"); q.add_argument("--confirm-sha"); q.add_argument("--timeout",type=int,default=90)
     s.add_parser("automation-status")
+    q=s.add_parser("memory-import"); q.add_argument("source"); q.add_argument("--note",choices=memory.NAMES,required=True); q.add_argument("--apply",action="store_true"); q.add_argument("--confirm-sha")
     q=s.add_parser("session-submit"); q.add_argument("note",choices=memory.NAMES); q.add_argument("text")
     s.add_parser("session-list")
     q=s.add_parser("session-decide"); q.add_argument("id"); g=q.add_mutually_exclusive_group(required=True); g.add_argument("--approve",action="store_true"); g.add_argument("--reject",action="store_true")
@@ -75,12 +76,13 @@ def main(argv=None):
         if not root.is_dir():
             raise ValueError("Project must be a directory")
         c=a.command
-        if c in ("memory-index","memory-search","resume","memory-add","session-submit","session-hook"):
+        if c in ("memory-index","memory-search","resume","memory-add","memory-import","session-submit","session-hook"):
             layout.require(root,"memory")
         if c=="memory-index": out={"indexed":memory.index(root)}
         elif c=="memory-search": out=memory.search(root,a.query)
         elif c=="resume": out=memory.resume(root,a.query,a.budget)
         elif c=="memory-add": out=memory.append(root,a.note,a.text) if a.apply else {"preview":True,"note":a.note}
+        elif c=="memory-import": out=memory_import.run(root,a.source,a.note,a.apply,a.confirm_sha)
         elif c=="workflow-start": out=pipeline.start(root,a.task)
         elif c=="workflow-status": out=pipeline.describe(pipeline.status(root))
         elif c=="workflow-advance": out=pipeline.advance(root,a.stage,a.evidence,a.approve)

@@ -7,7 +7,6 @@ import tomllib
 from pathlib import Path
 from urllib.parse import urlsplit
 from common import safe,save
-import layout
 
 POLICY="project-config-v1"
 REPORT=".ai-toolkit/state/config-security.json"
@@ -57,7 +56,7 @@ def strings(value):
     raise ValueError("Expected string list")
 
 def credential_literal(value):
-    return isinstance(value,str) and bool(value.strip()) and not re.fullmatch(r"\$\{[A-Za-z_][A-Za-z0-9_]*\}|\$[A-Za-z_][A-Za-z0-9_]*",value)
+    return isinstance(value,str) and bool(value.strip()) and not re.fullmatch(r"(?:Bearer\s+)?(?:\$\{[A-Za-z_][A-Za-z0-9_]*\}|\$[A-Za-z_][A-Za-z0-9_]*)",value.strip(),re.I)
 
 class Audit:
     def __init__(self,root):
@@ -125,6 +124,9 @@ class Audit:
             item=pending.pop()
             if isinstance(item,dict):
                 for key,val in item.items():
+                    if key in ("env_http_headers","bearer_token_env_var","env_vars"):
+                        # These Codex fields name environment variables, not literal values.
+                        continue
                     if SECRET.search(key) and credential_literal(val):
                         self.add(source,"literal-credential-field","high")
                     if isinstance(val,(dict,list)):pending.append(val)
@@ -187,7 +189,7 @@ class Audit:
                 u=urlsplit(url)
                 if u.username is not None or u.password is not None or u.query or u.fragment:
                     self.add(label,"mcp-url-embedded-data-review","high")
-                if u.scheme!="https":
+                if u.scheme!="https" or not u.hostname:
                     self.add(label,"mcp-non-https-or-unresolved-url","high")
                 self.add(label,"remote-mcp-destination-review","review")
             if "command" not in cfg and "url" not in cfg:
@@ -211,7 +213,14 @@ class Audit:
                         cmd=cfg.get("command")
                         if not isinstance(cmd,str) or not cmd:raise ValueError("Invalid hook")
                         if re.search(r"\b(?:curl|wget)\b",cmd):self.add(label,"hook-network-command-review","high")
-                    elif kind not in ("prompt","agent","http"):
+                    elif kind=="http":
+                        url=cfg.get("url")
+                        if not isinstance(url,str):raise ValueError("Invalid HTTP hook")
+                        u=urlsplit(url)
+                        self.add(label,"http-hook-destination-review","review")
+                        if u.scheme!="https" or not u.hostname or u.username is not None or u.password is not None or u.query or u.fragment:
+                            self.add(label,"http-hook-unsafe-or-unresolved-url","high")
+                    elif kind not in ("prompt","agent"):
                         self.incomplete(label,"unrecognized-hook-type")
 
     def config(self,relative):
@@ -271,6 +280,7 @@ class Audit:
                     if fields.get("permissionMode","").strip("'\"") in ("bypassPermissions","dontAsk"):
                         self.add(source,"claude-agent-permissive-mode","high")
                     if "hooks" in fields or "mcpServers" in fields:self.add(source,"agent-embedded-integration-review","review")
+                    if role in READ_ONLY and ("hooks" in fields or "mcpServers" in fields):self.add(source,"read-only-role-embedded-integration","high")
                     if role in READ_ONLY:
                         tools=fields.get("tools")
                         if not tools:self.add(source,"read-only-role-inherits-tools","high")
@@ -285,6 +295,7 @@ class Audit:
                 self.observed[".git"]=None
                 return
             if not gitdir.is_dir():
+                self.read(".git",".git")
                 self.add(".git","worktree-or-external-git-directory-review","review")
                 return
             raw=self.read(".git/config",".git/config")

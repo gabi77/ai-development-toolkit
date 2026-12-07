@@ -32,6 +32,7 @@ jobs:
           target="$(mktemp -d "$RUNNER_TEMP/toolkit-central.XXXXXX")"
           python scripts/install.py "$target" --layout central --engines claude,codex --apply --require-skill-audit
           python "$target/.ai-toolkit/runtime/cli.py" --project "$target" skill-inventory
+          python "$target/.ai-toolkit/runtime/cli.py" --project "$target" config-audit
 
       - name: Required assisted migration smoke test
         run: |

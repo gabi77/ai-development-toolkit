@@ -18,7 +18,7 @@ jobs:
   publish:
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Publish version from validated main commit
         env:
@@ -46,16 +46,60 @@ jobs:
           version="$(gh api "repos/$GITHUB_REPOSITORY/contents/VERSION?ref=$TARGET_SHA" --jq .content | base64 --decode)"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           tag="v$version"
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json tagName >/dev/null 2>&1; then
-            echo "Release already exists: $tag"
+          # Existing releases are immutable. Verify the tag's commit and VERSION,
+          # not its equality with a later main commit of the same version.
+          verify_tag() {
+            local object type sha depth
+            object="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object.type + ":" + .object.sha')"
+            for depth in 1 2 3 4 5; do
+              type="${object%%:*}"
+              sha="${object#*:}"
+              [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+              if [[ "$type" == commit ]]; then
+                printf '%s\n' "$sha"
+                return 0
+              fi
+              [[ "$type" == tag ]]
+              object="$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$sha" --jq '.object.type + ":" + .object.sha')"
+            done
+            return 1
+          }
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,isPrerelease >/dev/null 2>&1; then
+            existing="$(verify_tag)"
+            tagged_version="$(gh api "repos/$GITHUB_REPOSITORY/contents/VERSION?ref=$existing" --jq .content | base64 --decode)"
+            [[ "$tagged_version" == "$version" ]]
+            gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,isPrerelease --jq '[.tagName,.isDraft,.isPrerelease] | join(":")' | grep -Fx "$tag:false:false"
+            echo "Existing stable release verified: $tag at $existing; no mutation."
             exit 0
           fi
-          if existing="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha 2>/dev/null)"; then
-            if [[ "$existing" != "$TARGET_SHA" ]]; then
-              echo "Existing tag differs; refusing to move it."
-              exit 1
-            fi
-            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --title "AI Development Toolkit $tag" --generate-notes
-          else
-            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$TARGET_SHA" --title "AI Development Toolkit $tag" --generate-notes
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+            existing="$(verify_tag)"
+            [[ "$existing" == "$TARGET_SHA" ]] || { echo "Existing tag differs; refusing to move it."; exit 1; }
           fi
+          # Fetch commit-specific source as inert bytes. Never extract or execute it
+          # in this privileged workflow. Checksums cover the uploaded asset only.
+          work="$(mktemp -d)"
+          trap 'rm -rf -- "$work"' EXIT
+          archive="ai-development-toolkit-$tag.tar.gz"
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$TARGET_SHA" > "$work/$archive"
+          gzip -t "$work/$archive"
+          (cd "$work" && sha256sum "$archive" > SHA256SUMS)
+          printf '{"version":"%s","commit":"%s","validation_run":"%s","validation_attempt":"%s"}\n' "$version" "$TARGET_SHA" "$VALIDATION_RUN_ID" "$VALIDATION_ATTEMPT" > "$work/release-provenance.json"
+          # Recheck main immediately before the write; the release is always
+          # targeted at the exact validated SHA, even if main advances later.
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" == "$TARGET_SHA" ]]
+          if ! gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$tag" -f "sha=$TARGET_SHA" >/dev/null
+          fi
+          [[ "$(verify_tag)" == "$TARGET_SHA" ]]
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "AI Development Toolkit $tag" --generate-notes "$work/$archive" "$work/SHA256SUMS" "$work/release-provenance.json"
+          [[ "$(verify_tag)" == "$TARGET_SHA" ]]
+          mkdir "$work/download"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$work/download" --pattern "$archive" --pattern SHA256SUMS --pattern release-provenance.json
+          cmp "$work/SHA256SUMS" "$work/download/SHA256SUMS"
+          cmp "$work/release-provenance.json" "$work/download/release-provenance.json"
+          (cd "$work/download" && sha256sum --check SHA256SUMS)
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,isPrerelease --jq '[.tagName,.isDraft,.isPrerelease] | join(":")' | grep -Fx "$tag:false:false"
+          [[ "$(verify_tag)" == "$TARGET_SHA" ]]
+          echo "Published and verified $tag at $TARGET_SHA"

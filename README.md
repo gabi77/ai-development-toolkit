@@ -2,7 +2,7 @@
 
 English | [Français](README.fr.md)
 
-[![Version 5.5.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 5.5.1](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![55 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -337,7 +337,7 @@ Updates replace unchanged managed files, preserve edited memory notes and report
 
 ### Migrate a legacy installation
 
-Migration is optional. Existing installations can keep receiving updates in legacy layout. V5.1.0 adds a separate assisted migration command in the toolkit source checkout for legacy manifests at 5.0.0, 5.0.1, 5.1.0, 5.2.0, 5.2.1, 5.2.2, 5.2.3, 5.3.0, 5.3.1, 5.4.0, 5.4.1 or 5.5.0. Earlier installations must first be reviewed and updated in place. The normal install/update layout guard remains unchanged.
+Migration is optional. Existing installations can keep receiving updates in legacy layout. V5.1.0 adds a separate assisted migration command in the toolkit source checkout for legacy manifests at 5.0.0, 5.0.1, 5.1.0, 5.2.0, 5.2.1, 5.2.2, 5.2.3, 5.3.0, 5.3.1, 5.4.0, 5.4.1, 5.5.0 or 5.5.1. Earlier installations must first be reviewed and updated in place. The normal install/update layout guard remains unchanged.
 
 ```bash
 python3 scripts/migrate.py /path/to/project migration-doctor
@@ -411,3 +411,7 @@ Since 5.4.1, restricted PHP-CS-Fixer scopes use the explicit project config (.ph
 ### Reliability & Quality Assurance (5.5.0)
 
 CI requires Python 3.11–3.14 compatibility (PHP 8.5 for the additional Python jobs), real PHPStan 2.1.32 and PHP-CS-Fixer 3.93.0 checks, and an isolated Compose fixture with a read-only project bind mount. The test harness explicitly provisions and removes its own container; the toolkit still never starts containers. VERSION is the canonical version; validation checks its format and consistency with migration support, changelog and READMEs.
+
+### Release integrity (5.5.1)
+
+New stable releases include a commit-specific source archive, SHA256SUMS and release-provenance.json. Assets are downloaded and checked before a draft is published. Existing releases are not rewritten; an incomplete draft requires operator review. See [release documentation](docs/releases.md).

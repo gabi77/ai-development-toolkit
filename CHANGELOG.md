@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.5.1
+
+- Publish commit-specific source archives, SHA-256 checksums and validation provenance through a draft release.
+- Verify uploaded assets before publication and check stable tag consistency without rewriting prior releases.
+- Preserve fail-closed validation and add simulated publication regression coverage.
+
 ## 5.5.0
 
 - Require real PHPStan and Docker Compose integration checks in CI.

@@ -47,8 +47,13 @@ class ReleaseGateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             gh = root / "gh"
-            gh.write_text("""#!/bin/sh
+            gh.write_text("""#!/bin/bash
+set -e
 if [ "$1" = api ]; then
+  if [ "$2" = --method ]; then
+    touch "$MOCK_TAG"
+    exit 0
+  fi
   case "$2" in
     */actions/runs/123/attempts/2/jobs?per_page=100)
       printf '%s\\n' "$MOCK_GATE"; exit 0 ;;
@@ -56,29 +61,56 @@ if [ "$1" = api ]; then
       printf '%s\\n' "$TARGET_SHA"; exit 0 ;;
     */contents/VERSION*)
       printf 'NC4yLjEK\\n'; exit 0 ;;
-    */git/ref/tags/*) exit 1 ;;
+    */git/ref/tags/*)
+      test -f "$MOCK_TAG" || exit 1
+      printf 'commit:%s\\n' "$TARGET_SHA"; exit 0 ;;
+    */tarball/*)
+      printf 'fixture' | gzip -n; exit 0 ;;
   esac
-elif [ "$1" = release ] && [ "$2" = view ]; then
-  exit 1
-elif [ "$1" = release ] && [ "$2" = create ]; then
-  printf '%s\\n' "$*" > "$MOCK_PUBLISHED"; exit 0
+elif [ "$1" = release ]; then
+  case "$2" in
+    view)
+      test -f "$MOCK_STABLE" || exit 1
+      printf 'v4.2.1:false:false\\n'; exit 0 ;;
+    create)
+      printf '%s\\n' "$*" > "$MOCK_PUBLISHED"
+      for arg in "$@"; do
+        if [ -f "$arg" ]; then cp "$arg" "$MOCK_ASSETS/"; fi
+      done
+      exit 0 ;;
+    download)
+      while [ "$#" -gt 0 ]; do
+        if [ "$1" = --dir ]; then shift; cp "$MOCK_ASSETS/"* "$1/"; exit 0; fi
+        shift
+      done ;;
+    edit)
+      touch "$MOCK_STABLE"; exit 0 ;;
+  esac
 fi
 exit 9
 """)
             gh.chmod(0o755)
             marker = root / "published"
+            assets=root/"assets"
+            assets.mkdir()
+            tag=root/"tag"
+            stable=root/"stable"
             for value in ("missing-or-ambiguous", SHA+":completed:failure",
                           SHA+":completed:skipped", SHA+":in_progress:",
                           "b"*40+":completed:success", SHA+":completed:success"):
                 marker.unlink(missing_ok=True)
+                tag.unlink(missing_ok=True)
+                stable.unlink(missing_ok=True)
                 env = dict(os.environ, PATH=str(root)+os.pathsep+os.environ.get("PATH",""),
                            TARGET_SHA=SHA, VALIDATION_RUN_ID="123", VALIDATION_ATTEMPT="2",
                            GITHUB_REPOSITORY="fixture/toolkit", MOCK_GATE=value,
-                           MOCK_PUBLISHED=str(marker))
+                           MOCK_PUBLISHED=str(marker), MOCK_TAG=str(tag), MOCK_STABLE=str(stable), MOCK_ASSETS=str(assets))
                 p = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True)
                 expected = value == SHA+":completed:success"
                 self.assertEqual(p.returncode == 0, expected, p.stdout+p.stderr)
                 self.assertEqual(marker.exists(), expected)
                 if expected:
                     self.assertIn("v4.2.1", marker.read_text())
-                    self.assertIn(SHA, marker.read_text())
+                    self.assertTrue(stable.exists())
+                    self.assertIn(SHA, (assets/"release-provenance.json").read_text())
+                    self.assertIn("ai-development-toolkit-v4.2.1.tar.gz",(assets/"SHA256SUMS").read_text())

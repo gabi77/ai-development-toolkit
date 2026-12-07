@@ -2,7 +2,7 @@
 
 [English](README.md) | Français
 
-[![Version 5.5.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 5.5.1](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![55 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -337,7 +337,7 @@ La mise à jour remplace les fichiers gérés restés inchangés, conserve les n
 
 ### Migrer une installation historique
 
-La migration est facultative. Les installations existantes peuvent continuer à recevoir les mises à jour en mode historique. La V5.1.0 ajoute une commande de migration assistée distincte, depuis la copie source du toolkit, pour les manifestes historiques 5.0.0, 5.0.1, 5.1.0, 5.2.0, 5.2.1, 5.2.2, 5.2.3, 5.3.0, 5.3.1, 5.4.0, 5.4.1 ou 5.5.0. Les versions antérieures doivent d'abord être vérifiées et mises à jour sur place. La protection de l'installateur classique reste inchangée.
+La migration est facultative. Les installations existantes peuvent continuer à recevoir les mises à jour en mode historique. La V5.1.0 ajoute une commande de migration assistée distincte, depuis la copie source du toolkit, pour les manifestes historiques 5.0.0, 5.0.1, 5.1.0, 5.2.0, 5.2.1, 5.2.2, 5.2.3, 5.3.0, 5.3.1, 5.4.0, 5.4.1, 5.5.0 ou 5.5.1. Les versions antérieures doivent d'abord être vérifiées et mises à jour sur place. La protection de l'installateur classique reste inchangée.
 
 ```bash
 python3 scripts/migrate.py /path/to/project migration-doctor
@@ -411,3 +411,7 @@ Depuis la 5.4.1, les scopes PHP-CS-Fixer restreints utilisent explicitement la c
 ### Fiabilité et assurance qualité (5.5.0)
 
 La CI exige Python 3.11 à 3.14 (PHP 8.5 pour les jobs Python supplémentaires), des contrôles réels PHPStan 2.1.32 et PHP-CS-Fixer 3.93.0, et une fixture Compose isolée avec montage du projet en lecture seule. Le banc de test crée et supprime explicitement son propre conteneur ; le toolkit ne démarre toujours aucun conteneur. VERSION est la référence canonique ; le validateur vérifie son format et sa cohérence avec la migration, le changelog et les README.
+
+### Intégrité des publications (5.5.1)
+
+Les nouvelles releases stables comprennent une archive du commit, SHA256SUMS et release-provenance.json. Les assets sont téléchargés et vérifiés avant publication du brouillon. Les anciennes releases ne sont pas réécrites ; un brouillon incomplet nécessite une intervention. Voir la [documentation](docs/releases.md).

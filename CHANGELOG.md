@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.3.0
+
+- Configure PHPStan memory limit for local and Docker execution.
+- Infer Compose workdir from the selected running container, retaining mount verification.
+- Add bounded PHPStan and PHP-CS-Fixer diagnostics and classify tool, memory and timeout failures.
+
 ## 5.2.3
 
 - Ignore installed runtime bytecode in both layouts and disable bytecode generation in the runtime CLI.

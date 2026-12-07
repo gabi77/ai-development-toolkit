@@ -1,4 +1,5 @@
 """Explicit local quality execution with version evidence."""
+import json
 import shutil
 import subprocess
 import time
@@ -45,7 +46,7 @@ def plan(root,checks,network=False,environment=None,backend=None):
             tool=safe(root,"vendor/bin/"+name)
             if php and tool.is_file():
                 cmd=[php,str(tool)]
-                if name=="phpstan": cmd+=["analyse","--no-progress","--error-format=json"]
+                if name=="phpstan": cmd+=["analyse","--no-progress","--error-format=json","--memory-limit="+backend.get("memory","512M")]
                 if name=="php-cs-fixer": cmd+=["fix","--dry-run","--diff","--using-cache=no","--format=json"]
         conflicts=environments.blockers(environment,name)
         package=languages.PHP_TOOLS.get(name)
@@ -53,6 +54,42 @@ def plan(root,checks,network=False,environment=None,backend=None):
         status="blocked-version-mismatch" if conflicts else "blocked-tool-version-mismatch" if tool_conflict else "ready" if cmd else "probe-required" if name in php_runtime.PHP_CHECKS and backend["status"]=="probe-required" else "unavailable"
         items.append({"check":name,"command":cmd,"status":status,"version_conflicts":conflicts,"locked_tool_conflict":package if tool_conflict else None})
     return items
+
+def process_result(name,proc):
+    out={"status":"passed" if proc.returncode==0 else "failed","exit":proc.returncode,
+         "stdout_bytes":len(proc.stdout),"stderr_bytes":len(proc.stderr)}
+    # Keep diagnostics bounded; never persist raw stderr, diffs or environment.
+    if name not in ("phpstan","php-cs-fixer"):return out
+    stderr=proc.stderr[:65536].decode("utf-8",errors="replace").lower()
+    if proc.returncode and any(x in stderr for x in ("allowed memory size","out of memory","memory limit exhausted","memory limit of")):
+        out["status"]="memory-limit"
+        return out
+    if len(proc.stdout)>4*1024*1024:
+        if proc.returncode:out["status"]="tool-error"
+        return out
+    try:
+        data=json.loads(proc.stdout)
+        if not isinstance(data,dict):raise ValueError("Invalid diagnostics")
+        details=[]
+        if name=="phpstan":
+            files=data.get("files",{})
+            errors=data.get("errors",[])
+            if not isinstance(files,dict) or not isinstance(errors,list):raise ValueError("Invalid PHPStan report")
+            for path,info in files.items():
+                for msg in info.get("messages",[]):
+                    if len(details)>=10:break
+                    details.append({"file":str(path)[:500],"line":msg.get("line"),"message":str(msg.get("message",""))[:500]})
+                if len(details)>=10:break
+            if proc.returncode and (errors or not details):out["status"]="tool-error"
+        else:
+            files=data.get("files",[])
+            if not isinstance(files,list):raise ValueError("Invalid fixer report")
+            details=[{"file":str(item["name"])[:500]} for item in files[:10] if isinstance(item,dict) and "name" in item]
+            if proc.returncode and proc.returncode not in (4,8,12):out["status"]="tool-error"
+        out["diagnostics"]=details
+    except (ValueError,TypeError,AttributeError):
+        if proc.returncode:out["status"]="tool-error"
+    return out
 
 def run(root,checks,execute=False,network=False,timeout=180,php_selection=None):
     selected=quality_selection.expand(root,checks)
@@ -78,7 +115,7 @@ def run(root,checks,execute=False,network=False,timeout=180,php_selection=None):
                 else:
                     proc=php_runtime.run_tool(root,backend,item["check"],timeout)
                     if proc is None:entry.update(status="unavailable")
-                    else:entry.update(status="passed" if proc.returncode==0 else "failed",exit=proc.returncode,stdout_bytes=len(proc.stdout),stderr_bytes=len(proc.stderr))
+                    else:entry.update(process_result(item["check"],proc))
             elif item["check"]=="python-syntax":
                 report=python_tools.scan(root,feature_version=environments.python_floor(environment))
                 ok=report["total"]>0 and not(report["failed"] or report["skipped"] or report["truncated"])
@@ -93,10 +130,11 @@ def run(root,checks,execute=False,network=False,timeout=180,php_selection=None):
                 entry.update(status="passed" if ok else "failed",report=report)
             else:
                 proc=subprocess.run(item["command"],cwd=root,capture_output=True,timeout=min(max(timeout,10),600))
-                entry.update(status="passed" if proc.returncode==0 else "failed",exit=proc.returncode,
-                             stdout_bytes=len(proc.stdout),stderr_bytes=len(proc.stderr))
-        except (OSError,ValueError,subprocess.TimeoutExpired):
-            entry["status"]="error"
+                entry.update(process_result(item["check"],proc))
+        except subprocess.TimeoutExpired:
+            entry["status"]="timeout"
+        except (OSError,ValueError):
+            entry["status"]="tool-error"
         entry["seconds"]=round(time.monotonic()-start,3)
         results.append(entry)
     return {"status":"completed","checks":results,"environment":environment,"passed":all(r["status"]=="passed" for r in results)}

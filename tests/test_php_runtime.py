@@ -93,3 +93,35 @@ class PhpRuntimeTests(unittest.TestCase):
         with self.assertRaises(ValueError):rt.select(self.root,{"mode":"compose","service":"php","workdir":"/app/../etc"})
         (self.root/"compose.yml").write_text("services: {}")
         with self.assertRaises(ValueError):rt.select(self.root,self.selection)
+
+    def test_compose_workdir_inferred_from_running_container(self):
+        def output(root,cmd,timeout=10):
+            if "{{json .Config.WorkingDir}}" in cmd:return json.dumps("/app")
+            return self.fake_output(root,cmd,timeout)
+        selection={"mode":"compose","service":"php"}
+        with patch("php_runtime.shutil.which",return_value="/usr/bin/docker"),patch("php_runtime._socket_available",return_value=True),patch("php_runtime._output",side_effect=output):
+            result=rt.select(self.root,selection,True)
+            self.assertEqual(result["status"],"ready")
+            self.assertEqual(result["workdir"],"/app")
+            self.assertTrue(result["mount_verified"])
+        with patch("php_runtime._call") as call:
+            self.assertEqual(rt.select(self.root,selection)["status"],"probe-required")
+            call.assert_not_called()
+
+    def test_phpstan_memory_and_diagnostics(self):
+        self.assertIn("--memory-limit=512M",rt.tool_command(self.ready(),"phpstan"))
+        self.assertIn("--memory-limit=1G",rt.tool_command({**self.ready(),"memory":"1G"},"phpstan"))
+        with self.assertRaises(ValueError):rt.memory_limit("unlimited")
+        p=subprocess.CompletedProcess([],1,b"",b"Allowed memory size exhausted")
+        self.assertEqual(quality_runner.process_result("phpstan",p)["status"],"memory-limit")
+        payload={"files":{"src/A.php":{"messages":[{"line":1,"message":"Fixture"}]*12}},"errors":[]}
+        p=subprocess.CompletedProcess([],1,json.dumps(payload).encode(),b"")
+        result=quality_runner.process_result("phpstan",p)
+        self.assertEqual(result["status"],"failed")
+        self.assertEqual(len(result["diagnostics"]),10)
+        p=subprocess.CompletedProcess([],1,b"invalid",b"")
+        self.assertEqual(quality_runner.process_result("phpstan",p)["status"],"tool-error")
+
+    def test_fixer_diagnostics_exclude_diff(self):
+        p=subprocess.CompletedProcess([],8,b'{"files":[{"name":"src/A.php","diff":"fixture"}]}',b"")
+        self.assertEqual(quality_runner.process_result("php-cs-fixer",p)["diagnostics"],[{"file":"src/A.php"}])

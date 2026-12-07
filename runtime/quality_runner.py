@@ -119,6 +119,7 @@ def run(root,checks,execute=False,network=False,timeout=180,php_selection=None,s
     environment=environments.inspect(root,environments.relevant(selected),backend)
     items=plan(root,selected,network,environment,backend)
     if scope!="all" and "php-cs-fixer" not in selected:raise ValueError("--scope applies to php-cs-fixer only")
+    fixer_dirty=None
     for item in items:
         if item["check"]!="php-cs-fixer":continue
         try:
@@ -126,6 +127,9 @@ def run(root,checks,execute=False,network=False,timeout=180,php_selection=None,s
         except subprocess.CalledProcessError:
             if scope!="all":raise ValueError("Git repository required for restricted fixer scope")
             selection={"scope":"all","paths":[],"dirty":[]}
+        else:
+            fixer_dirty=set(selection["dirty"])
+        item["git_status_available"]=fixer_dirty is not None
         item["scope"]=scope
         item["modified_files"]=selection["dirty"][:100]
         item["modified_count"]=len(selection["dirty"])
@@ -173,11 +177,14 @@ def run(root,checks,execute=False,network=False,timeout=180,php_selection=None,s
         except (OSError,ValueError):
             entry["status"]="tool-error"
         if item["check"]=="php-cs-fixer":
-            dirty=set(item.get("modified_files",[]))
+            dirty=fixer_dirty
             for diagnostic in entry.get("diagnostics",[]):
                 path=diagnostic.get("file","")
                 if path.startswith("./"):path=path[2:]
-                diagnostic["modified"]=path in dirty
+                if path.startswith("/"):
+                    prefix=(str(root.resolve()) if backend["mode"]=="local" else backend["workdir"]).rstrip("/")+"/"
+                    path=path[len(prefix):] if path.startswith(prefix) else path
+                diagnostic["modified"]=None if dirty is None else path in dirty
         entry["seconds"]=round(time.monotonic()-start,3)
         results.append(entry)
     return {"status":"completed","checks":results,"environment":environment,"passed":all(r["status"] in ("passed","skipped-empty-scope") for r in results)}

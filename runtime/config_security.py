@@ -8,7 +8,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from common import safe,save
 
-POLICY="project-config-v1"
+POLICY="project-config-v2"
 REPORT=".ai-toolkit/state/config-security.json"
 MAX_FILE=512*1024
 MAX_BYTES=8*1024*1024
@@ -92,7 +92,12 @@ class Audit:
             if len(raw)>MAX_FILE or self.total>MAX_BYTES:raise ValueError("Byte limit")
             self.observed[relative]=[hashlib.sha256(raw).hexdigest(),stat.S_IMODE(info.st_mode)]
             self.files.append(source)
-            if info.st_mode&0o022:self.add(source,"group-or-world-writable-config","high")
+            if info.st_mode & stat.S_IWOTH:
+                self.add(source,"world-writable-config","high")
+            elif info.st_mode & stat.S_IWGRP:
+                # A private user group is common with umask 002, but group names
+                # alone cannot establish that all members are trusted.
+                self.add(source,"group-writable-config-review","review")
             return raw
         except (OSError,ValueError,TypeError):
             self.incomplete(source,"unsafe-unreadable-or-oversized-file")

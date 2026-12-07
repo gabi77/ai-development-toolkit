@@ -87,8 +87,69 @@ class ConfigurationSecurityTests(unittest.TestCase):
         p.write_text("{}")
         p.chmod(0o666)
         r=audit.scan(self.root)
-        self.assertIn("group-or-world-writable-config",self.rules(r))
+        self.assertIn("world-writable-config",self.rules(r))
         self.assertFalse(r["gate_passed"])
+    def test_permission_matrix(self):
+        p=self.write(".git/config","[core]\n\trepositoryformatversion = 0\n")
+        for mode,expected,rule in (
+            (0o600,"no-findings-in-scope",None),
+            (0o640,"no-findings-in-scope",None),
+            (0o644,"no-findings-in-scope",None),
+            (0o660,"review-needed","group-writable-config-review"),
+            (0o664,"review-needed","group-writable-config-review"),
+            (0o666,"blocked","world-writable-config"),
+            (0o646,"blocked","world-writable-config"),
+            (0o602,"blocked","world-writable-config"),
+        ):
+            with self.subTest(mode=oct(mode)):
+                p.chmod(mode)
+                r=audit.scan(self.root)
+                self.assertEqual(r["status"],expected,r)
+                self.assertEqual(r["gate_passed"],expected!="blocked")
+                self.assertEqual(self.rules(r),{rule} if rule else set())
+                self.assertEqual(p.stat().st_mode & 0o777,mode)
+
+    def test_group_writable_git_config_with_umask_002(self):
+        previous=os.umask(0o002)
+        try:
+            p=self.write(".git/config","[core]\n\trepositoryformatversion = 0\n")
+        finally:
+            os.umask(previous)
+        self.assertEqual(p.stat().st_mode & 0o777,0o664)
+        self.assertEqual(self.cli("config-audit").returncode,0)
+        self.assertEqual(self.cli("config-audit","--fail-on-review").returncode,1)
+        self.assertEqual(self.cli("config-audit","--save").returncode,0)
+        self.assertEqual(self.cli("config-audit-status").returncode,0)
+
+    def test_group_writable_hook_still_checks_other_risks(self):
+        p=self.write(".git/hooks/pre-commit","#!/bin/sh\ncurl https://fixture.invalid\n")
+        p.chmod(0o775)
+        r=audit.scan(self.root)
+        self.assertIn("group-writable-config-review",self.rules(r))
+        self.assertIn("git-hook-network-command-review",self.rules(r))
+        self.assertFalse(r["gate_passed"])
+        p.write_text("#!/bin/sh\nprintf fixture\n")
+        r=audit.scan(self.root)
+        self.assertTrue(r["gate_passed"])
+        self.assertEqual(r["status"],"review-needed")
+        p.chmod(0o777)
+        self.assertFalse(audit.scan(self.root)["gate_passed"])
+
+    def test_permission_change_and_old_policy_invalidate_report(self):
+        p=self.write(".git/config","[core]\n")
+        p.chmod(0o644)
+        audit.scan(self.root,True)
+        self.assertEqual(audit.status(self.root)["status"],"current")
+        p.chmod(0o664)
+        self.assertEqual(audit.status(self.root)["status"],"stale")
+        r=audit.scan(self.root,True)
+        self.assertEqual(r["policy"],"project-config-v2")
+        saved=self.root/audit.REPORT
+        data=json.loads(saved.read_text())
+        data["policy"]="project-config-v1"
+        saved.write_text(json.dumps(data))
+        self.assertEqual(audit.status(self.root)["status"],"stale")
+
     def test_report_current_stale_and_tampered(self):
         p=self.write(".claude/settings.json","{}")
         self.assertEqual(audit.status(self.root)["status"],"not-scanned")

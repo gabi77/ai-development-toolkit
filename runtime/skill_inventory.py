@@ -1,5 +1,6 @@
 """Bounded local skill discovery and explicit selection. Never execute skill content."""
 import re
+import os
 import stat
 from pathlib import Path
 from common import safe,load
@@ -35,7 +36,9 @@ def selection(value=None,exclude=None,old=None):
     if value=="none":selected=[]
     elif value is None:selected=list(NAMES if old is None else old)
     elif value=="all":selected=list(NAMES)
-    else:selected=parse_names(value,NAMES)
+    else:
+        selected=parse_names(value,NAMES)
+        if not selected:raise ValueError("Use none to explicitly select zero skills")
     if any(n not in NAMES for n in selected):raise ValueError("Invalid prior skill selection")
     excluded=parse_names(exclude or "",NAMES)
     return [n for n in NAMES if n in selected and n not in excluded]
@@ -105,6 +108,15 @@ def inventory(root,engines,selected,previous,known=()):
                 unknown.append({"path":relative,"reason":"unreadable-or-unsupported-header"})
                 if name in selected:blockers.append({"skill":name,"path":relative,"reason":"unresolved-name"})
                 continue
+            if owned and name in selected:
+                for folder,dirs,files in os.walk(directory,followlinks=False):
+                    for part in dirs+files:
+                        limit+=1
+                        if limit>MAX_ENTRIES:raise ValueError("Skill inventory entry limit exceeded")
+                        entry=Path(folder)/part
+                        rel=entry.relative_to(root).as_posix()
+                        if entry.is_symlink() or (not entry.is_dir() and (not entry.is_file() or rel not in previous)):
+                            blockers.append({"skill":name,"path":rel,"reason":"unmanaged-or-unsafe-skill-content"})
             entries.append({"name":declared,"folder":name,"path":relative,"ownership":"managed" if owned else "external"})
             collisions=selected.intersection((name,declared))
             for n in sorted(collisions):
@@ -135,11 +147,13 @@ def inventory(root,engines,selected,previous,known=()):
             "passed":not blockers,"scope":"selected project roots, flat Claude commands, user-declared names",
             "note":"No personal home, plugin cache, nested commands or host runtime inspected. Names and overlaps are indicative; no host precedence or security guarantee."}
 
-def report(root,requested=None,exclude=None,known=""):
+def report(root,requested=None,exclude=None,known=None):
     record=load(root,MANIFEST,{})
     if not isinstance(record,dict) or not isinstance(record.get("files",{}),dict):
         raise ValueError("Invalid toolkit manifest")
     engines=record.get("engines",["claude","codex"])
     if not isinstance(engines,list) or not engines or any(e not in ("claude","codex") for e in engines):raise ValueError("Invalid engines")
     selected=selection(requested,exclude,selected_from_manifest(record))
-    return inventory(root,engines,selected,record.get("files",{}),parse_names(known))
+    saved=record.get("known_skill_names",[])
+    if not isinstance(saved,list) or any(not isinstance(n,str) or not NAME.fullmatch(n) for n in saved):raise ValueError("Invalid manifest external skill names")
+    return inventory(root,engines,selected,record.get("files",{}),parse_names(known if known is not None else ",".join(saved)))

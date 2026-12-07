@@ -168,7 +168,9 @@ def scan(root,execute=False,osv_db=None,allow_network=False,require_all=False):
     canonical,copies,names=collection(root,require_all)
     digest=fingerprint(copies)
     result=run_snapshot(canonical,names,execute,osv_db,allow_network)
-    result.update(sha256=digest,mirrors=list(copies),scope="selected toolkit skills only" if not require_all and "skills" in load(root,skill_inventory.MANIFEST,{}) else "full collection",external_skills_audited=False)
+    record=load(root,skill_inventory.MANIFEST,{}) if not require_all else {}
+    scope="selected toolkit skills only" if isinstance(record,dict) and "skills" in record else "full collection"
+    result.update(sha256=digest,mirrors=list(copies),scope=scope,external_skills_audited=False)
     if execute:
         try: unchanged=fingerprint(collection(root,require_all)[1])==digest
         except (OSError,ValueError):unchanged=False
@@ -197,7 +199,7 @@ def status(root):
     if not isinstance(report,dict):return {"status":"not-scanned","passed":False,"sha256":current}
     if report.get("sha256")!=current or report.get("policy")!=POLICY or report.get("scanner_version")!=VERSION:
         return {"status":"stale","passed":False,"sha256":current}
-    return {"status":report.get("status","unknown"),"passed":report.get("passed") is True,"sha256":current,"note":"Local report, not a signed attestation."}
+    return {"status":report.get("status","unknown"),"passed":report.get("passed") is True,"sha256":current,"scope":report.get("scope","legacy collection"),"external_skills_audited":False,"note":"Local report, not a signed attestation."}
 
 def audit_payload(payload,osv_db=None,allow_network=False):
     # Scan exactly the bytes to be installed, including matching native mirrors.

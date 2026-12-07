@@ -225,7 +225,7 @@ def main(mode="install", argv=None):
     parser.add_argument("--engines", default=None, help="claude,codex")
     parser.add_argument("--skills",default=None,help="all, none, or comma-separated canonical skill names")
     parser.add_argument("--exclude-skills",default=None,help="comma-separated toolkit skills to omit")
-    parser.add_argument("--known-skill-names",default="",help="external personal/plugin/built-in skill names to check without reading home directories")
+    parser.add_argument("--known-skill-names",default=None,help="external personal/plugin/built-in skill names to check without reading home directories")
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--require-skill-audit",action="store_true",help="Require a complete static audit of the proposed managed skills before writing")
     parser.add_argument("--osv-db",help="Local OSV snapshot directory for the optional audit")
@@ -259,7 +259,11 @@ def main(mode="install", argv=None):
             raise ValueError("Select at least one engine")
         previous = old.get("files", {})
         selected_skills=skill_inventory.selection(args.skills,args.exclude_skills,skill_inventory.selected_from_manifest(old))
-        inventory=skill_inventory.inventory(root,engines,selected_skills,previous,skill_inventory.parse_names(args.known_skill_names))
+        saved_names=old.get("known_skill_names",[])
+        if not isinstance(saved_names,list) or any(not isinstance(n,str) or not skill_inventory.NAME.fullmatch(n) for n in saved_names):
+            raise ValueError("Invalid manifest external skill names")
+        known=skill_inventory.parse_names(args.known_skill_names if args.known_skill_names is not None else ",".join(saved_names))
+        inventory=skill_inventory.inventory(root,engines,selected_skills,previous,known)
         print("SKILL INVENTORY:",json.dumps(inventory,ensure_ascii=True))
         data = payload(profiles, integrations, engines, selected_skills)
         retained_skills=[rel for rel in previous if any(rel.startswith(p+"/") for p in skill_inventory.ROOTS) and rel not in data and safe_path(root,rel).exists()]
@@ -341,7 +345,7 @@ def main(mode="install", argv=None):
             if not audit["passed"]:
                 print("ABORTED: proposed managed skill audit failed or was incomplete.")
                 return 2
-        record = {"version": VERSION, "profiles": profiles, "integrations": integrations, "engines": engines, "skills": selected_skills, "files": managed}
+        record = {"version": VERSION, "profiles": profiles, "integrations": integrations, "engines": engines, "skills": selected_skills, "known_skill_names": known, "files": managed}
         writes = planned + (conflicts if args.force else [])
         # Establish the ignored state directory before writing private backups,
         # and write backups before merging root instruction files.

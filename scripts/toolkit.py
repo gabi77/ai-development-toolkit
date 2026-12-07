@@ -150,6 +150,26 @@ def main(mode="install", argv=None):
                 actual = digest(dest.read_bytes())
                 if actual == expected:
                     print("UNCHANGED", rel)
+                elif rel == "CLAUDE.md" and content == b"@AGENTS.md\n":
+                    original = dest.read_bytes()
+                    # Never replace project-specific Claude instructions, even with --force.
+                    original.decode("utf-8")
+                    if b"@AGENTS.md" in original.splitlines():
+                        print("PRESERVE ", rel)
+                        continue
+                    newline = b"\r\n" if b"\r\n" in original else b"\n"
+                    merged = original + (newline if original and not original.endswith(b"\n") else b"") + newline + b"@AGENTS.md" + newline
+                    backup = ".ai-toolkit/state/backups/CLAUDE.md." + actual
+                    backup_path = safe_path(root, backup)
+                    if backup_path.exists():
+                        if not backup_path.is_file() or backup_path.read_bytes() != original:
+                            raise ValueError("Invalid existing CLAUDE.md backup")
+                    else:
+                        planned.append((backup, original))
+                    print("MERGE    ", rel)
+                    planned.append((rel, merged))
+                    # The merged document belongs to the project, not the toolkit.
+                    continue
                 elif rel.startswith("memory/"):
                     print("PRESERVE ", rel)
                     continue

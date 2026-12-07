@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.2.0
+- Add a bounded, read-only-by-default static audit of project-local Claude/Codex settings, native agents, MCP declarations and conventional Git/client hooks. Flag broad permissions, known read-only role violations, recognizable launcher/transport risks and credential-bearing fields; do not execute or connect to anything.
+- Add config-audit and config-audit-status, optional sanitized report, current fingerprint comparison, --fail-on-review, doctor integration and offline dashboard diagnostics.
+- Require the high-risk configuration gate on source and synthetic central installations in GitHub CI, preserving the existing SkillSpector and migration checks. Review-only findings remain advisory; effective permissions and external settings are not resolved.
+- Add eleven regression tests, synchronize English/French README, 55-command badge, configuration audit guide and security documentation; allow reviewed migration of legacy v5.2.0 manifests. No automatic permission changes, hook/MCP activation, or certification.
+
 ## 5.1.0
 - Add a separate source-checkout assisted migration engine for legacy 5.0.x/5.1.0 manifests; earlier installs require a reviewed legacy update first.
 - Seven migration subcommands: diagnosis, deterministic checksum-bound plan, private backup, explicit application, verification, guarded rollback and status. Retain the normal layout guard.

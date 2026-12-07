@@ -32,7 +32,7 @@ class DocumentationTests(unittest.TestCase):
         count = len(re.findall(r's\.add_parser\("([^"]+)"\)', cli))
         required = {"node", "typescript", "docker", "terraform", "adaptive",
                     "skillspector", "security-gate", "php-matrix", "bitbucket", "mcp",
-                    "version", "cli", "agents", "skills", "profiles", "extensions", "graph", "design", "php-runtime", "php-guidance", "skill-selection", "modular-layout", "migration"}
+                    "version", "cli", "agents", "skills", "profiles", "extensions", "graph", "design", "php-runtime", "php-guidance", "skill-selection", "modular-layout", "migration", "config-audit"}
         expected = {"version": version, "skillspector": scanner_version, "extensions": "25",
                     "cli": str(count), "agents": str(len(list((ROOT / "agents").glob("*.md")))),
                     "skills": str(len(list((ROOT / "skills").glob("*/SKILL.md")))),
@@ -69,10 +69,22 @@ class DocumentationTests(unittest.TestCase):
         self.assertIn("migration.fr.md", (ROOT / "docs/migration.md").read_text())
         self.assertIn("migration.md", (ROOT / "docs/migration.fr.md").read_text())
 
+    def test_bilingual_configuration_audit(self):
+        for readme, guide in (("README.md", "config-security.md"), ("README.fr.md", "config-security.fr.md")):
+            text = (ROOT / readme).read_text(encoding="utf-8")
+            self.assertIn("docs/" + guide, text)
+            self.assertIn("config-audit-status", text)
+            content = (ROOT / "docs" / guide).read_text(encoding="utf-8")
+            for key in ("config-audit", "config-audit-status", "--fail-on-review", "--save", "blocked", "review-needed", "no-findings-in-scope"):
+                self.assertIn(key, content)
+        validation=(ROOT / ".github/workflows/validate.yml").read_text()
+        self.assertIn("python3 runtime/cli.py --project . config-audit", validation)
+        self.assertIn("config-audit", (ROOT / ".github/workflows/skill-security.yml").read_text())
+
     def test_cli_references_cover_commands(self):
         cli = (ROOT / "runtime/cli.py").read_text()
         names = re.findall(r's\.add_parser\("([^"]+)"\)', cli)
-        self.assertEqual(len(names), 53)
+        self.assertEqual(len(names), 55)
         for path in ("docs/cli-reference.md", "docs/cli-reference.fr.md"):
             text = (ROOT / path).read_text(encoding="utf-8")
             for name in names:

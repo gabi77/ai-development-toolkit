@@ -2,9 +2,9 @@
 
 English | [Français](README.fr.md)
 
-[![Version 5.1.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 5.2.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
-[![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![53 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
+[![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![55 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
 [![Node.js: supported](docs/badges/node.svg)](standards/javascript.md) [![TypeScript: supported](docs/badges/typescript.svg)](profiles/typescript.md) [![Docker: supported](docs/badges/docker.svg)](profiles/docker.md) [![Terraform: supported](docs/badges/terraform.svg)](profiles/terraform.md)
 
@@ -24,6 +24,8 @@ English | [Français](README.fr.md)
 
 [![Migration: assisted](docs/badges/migration.svg)](docs/migration.md)
 
+[![Config audit: static](docs/badges/config-audit.svg)](docs/config-security.md)
+
 [![CI](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml) · [Releases](https://github.com/gabi77/ai-development-toolkit/releases) · [Changelog](CHANGELOG.md)
 
 Reusable agents, skills and local development tools for Claude Code and OpenAI Codex. The project started with PHP/Symfony; it now supports Python, JavaScript/TypeScript and infrastructure projects as well. The same installation works for mixed stacks.
@@ -42,7 +44,7 @@ The toolkit lives in the target repository. It does not replace your framework, 
 | Skill security | Pinned SkillSpector 2.13.9, static audit, mirror integrity, SHA-256 report binding and optional install/update gate |
 | Release automation | Required PHP matrix and skill audit on the same commit; exact-run release verification |
 | Integrations | 25-extension catalogue, local Understand Anything graph and Design Extract token bridges, optional MCP and host-plugin setup guides |
-| Portability | 53 CLI commands, GitHub Actions, Bitbucket example, local Git and other hosts with their own CI |
+| Portability | 55 CLI commands, GitHub Actions, Bitbucket example, local Git and other hosts with their own CI |
 
 ## Quick start
 
@@ -234,7 +236,7 @@ Agents can propose patches, but applying them requires reviewing the diff and co
 
 The eight Markdown files in `memory/` store project context, architecture, decisions, lessons, known issues, progress, plans and findings. SQLite indexes these notes; it does not collect raw chat transcripts. Session summaries require approval. An optional Claude SessionStart hook loads bounded notes; Codex resume is manual.
 
-The offline dashboard combines workflow state, provider-reported token usage, saved environment diagnostics, quality results and the latest skill-security summary with its current fingerprint status, and imported architecture/design artifact summaries. Generate it with:
+The offline dashboard combines workflow state, provider-reported token usage, saved environment diagnostics, quality results and the latest skill-security summary with its current fingerprint status, and imported architecture/design artifact summaries, plus the current configuration security audit. Generate it with:
 
 ```bash
 python3 .ai-toolkit/runtime/cli.py dashboard-html
@@ -297,6 +299,19 @@ Since v4.2.1, the repository validation workflow requires a successful SkillSpec
 
 The release gate applies to this toolkit repository. A failed, incomplete, skipped or cancelled audit blocks automatic publication. A repository ruleset requiring the gate is a separate setting for preventing manual merges.
 
+### Agent permissions, hooks and MCP configuration
+
+V5.2.0 adds a separate static configuration audit. It checks project-local Claude and Codex declarations, native agents, MCP transports and package-version hints, credential-bearing fields, client hooks and conventional Git hooks. It never executes inspected code or connects to an MCP server.
+
+```bash
+python3 .ai-toolkit/runtime/cli.py config-audit
+python3 .ai-toolkit/runtime/cli.py config-audit --save
+python3 .ai-toolkit/runtime/cli.py config-audit-status
+python3 .ai-toolkit/runtime/cli.py config-audit --fail-on-review
+```
+
+By default, the audit is read-only. The optional saved report contains rule IDs, severity, ordinal source labels and a content fingerprint, not configuration values, command lines or server URLs. A high-risk finding or incomplete parse fails the gate; review findings remain visible and can also fail with `--fail-on-review`. The required GitHub validation now runs this audit on the source catalogue and the generated central installation. It complements SkillSpector, not replaces it. Effective permissions, personal/managed settings, plugins, external hook locations and runtime behavior are not resolved. See [configuration audit guide](docs/config-security.md) ([French version](docs/config-security.fr.md)).
+
 ## Git hosting and CI
 
 | Git host | Local toolkit | CI |
@@ -320,7 +335,7 @@ Updates replace unchanged managed files, preserve edited memory notes and report
 
 ### Migrate a legacy installation
 
-Migration is optional. Existing installations can keep receiving updates in legacy layout. V5.1.0 adds a separate assisted migration command in the toolkit source checkout for legacy manifests at 5.0.0, 5.0.1 or 5.1.0. Earlier installations must first be reviewed and updated in place. The normal install/update layout guard remains unchanged.
+Migration is optional. Existing installations can keep receiving updates in legacy layout. V5.1.0 adds a separate assisted migration command in the toolkit source checkout for legacy manifests at 5.0.0, 5.0.1, 5.1.0 or 5.2.0. Earlier installations must first be reviewed and updated in place. The normal install/update layout guard remains unchanged.
 
 ```bash
 python3 scripts/migrate.py /path/to/project migration-doctor
@@ -335,19 +350,20 @@ python3 scripts/migrate.py /path/to/project migration-apply --confirm-sha PLAN_S
 python3 scripts/migrate.py /path/to/project migration-verify --confirm-sha PLAN_SHA
 ```
 
-The migration preserves project-owned root instructions, copies identified unowned memory notes without deleting their originals, and blocks ambiguous managed customizations, missing managed files and destination conflicts. A nonempty selected skill payload must pass SkillSpector before project writes. Hooks and MCP settings are not automatically changed. Rollback is explicit and refuses to overwrite subsequent changes. See the [assisted migration guide](docs/migration.md) ([French version](docs/migration.fr.md)) for scope, prerequisites and recovery limits. The seven source-checkout migration commands are separate from the 53 installed runtime CLI commands.
+The migration preserves project-owned root instructions, copies identified unowned memory notes without deleting their originals, and blocks ambiguous managed customizations, missing managed files and destination conflicts. A nonempty selected skill payload must pass SkillSpector before project writes. Hooks and MCP settings are not automatically changed. Rollback is explicit and refuses to overwrite subsequent changes. See the [assisted migration guide](docs/migration.md) ([French version](docs/migration.fr.md)) for scope, prerequisites and recovery limits. The seven source-checkout migration commands are separate from the 55 installed runtime CLI commands.
 
 ## Documentation
 
 | Guide | Scope |
 | --- | --- |
-| [CLI reference](docs/cli-reference.md) | All 53 runtime commands |
+| [CLI reference](docs/cli-reference.md) | All 55 runtime commands |
 | [PHP guidance](docs/php-guidance.md) | Plain PHP, framework standards and version evidence |
 | [PHP runtimes](docs/php-runtime.md) | Explicit local, Docker and Compose execution |
 | [Adaptive quality](docs/adaptive-quality.md) | Version evidence, constraints and quality checks |
 | [Assisted migration](docs/migration.md) | SHA-bound plan, backup, application, verification and rollback |
 | [Modular layout](docs/modular-layout.md) | Central paths, selected agents/modules and migration limits |
 | [Skill selection](docs/skill-selection.md) | Local inventory, exclusions and collision rules |
+| [Configuration security](docs/config-security.md) | Static agent permissions, hooks and MCP audit |
 | [Skill security](docs/skill-security.md) | Scanner setup, audit, policy and CI |
 | [Security policy](SECURITY.md) | Vulnerability reporting |
 | [Multilanguage](docs/multilang.md) | Detection and automatic checks (FR) |

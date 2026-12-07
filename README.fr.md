@@ -2,9 +2,9 @@
 
 [English](README.md) | Français
 
-[![Version 5.1.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 5.2.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
-[![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![53 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
+[![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![55 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
 [![Node.js: supported](docs/badges/node.svg)](standards/javascript.md) [![TypeScript: supported](docs/badges/typescript.svg)](profiles/typescript.md) [![Docker: supported](docs/badges/docker.svg)](profiles/docker.md) [![Terraform: supported](docs/badges/terraform.svg)](profiles/terraform.md)
 
@@ -24,6 +24,8 @@
 
 [![Migration: assisted](docs/badges/migration.svg)](docs/migration.fr.md)
 
+[![Config audit: static](docs/badges/config-audit.svg)](docs/config-security.fr.md)
+
 [![CI](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml) · [Versions publiées](https://github.com/gabi77/ai-development-toolkit/releases) · [Changelog](CHANGELOG.md)
 
 Agents, skills et outils locaux de développement pour Claude Code et OpenAI Codex. Le projet est né autour de PHP/Symfony ; il prend aussi en charge Python, JavaScript/TypeScript et les projets d’infrastructure. Une seule installation suffit pour un projet hybride.
@@ -42,7 +44,7 @@ Le toolkit s’installe dans le dépôt cible. Il ne remplace ni le framework, n
 | Sécurité des skills | SkillSpector 2.13.9 épinglé, audit statique, intégrité des copies, rapport lié au SHA-256 et contrôle facultatif à l’installation |
 | Publication | Matrice PHP et audit obligatoires sur le même commit ; vérification exacte de l’exécution CI |
 | Intégrations | Catalogue de 25 extensions, ponts locaux Understand Anything et Design Extract, guides MCP et plugins facultatifs |
-| Portabilité | 53 commandes CLI, GitHub Actions, exemple Bitbucket, Git local et CI des autres hébergeurs |
+| Portabilité | 55 commandes CLI, GitHub Actions, exemple Bitbucket, Git local et CI des autres hébergeurs |
 
 ## Installation
 
@@ -234,7 +236,7 @@ Les agents peuvent proposer un patch. Son application exige une revue du diff et
 
 Les huit fichiers Markdown de `memory/` conservent le contexte, l’architecture, les décisions, les enseignements, les anomalies, l’avancement, le plan et les constats. SQLite indexe ces notes, sans collecter les transcriptions brutes des conversations. Les résumés sont soumis à approbation. Un hook Claude SessionStart facultatif charge un contexte limité ; la reprise Codex reste manuelle.
 
-Le tableau de bord hors ligne réunit l’avancement, les tokens déclarés, les diagnostics d’environnement enregistrés, les résultats qualité et le dernier rapport de sécurité des skills avec son état de validité et les synthèses des artefacts d’architecture et de design importés. Pour le générer :
+Le tableau de bord hors ligne réunit l’avancement, les tokens déclarés, les diagnostics d’environnement enregistrés, les résultats qualité et le dernier rapport de sécurité des skills avec son état de validité et les synthèses des artefacts d’architecture et de design importés, ainsi que l'état de l'audit des configurations. Pour le générer :
 
 ```bash
 python3 .ai-toolkit/runtime/cli.py dashboard-html
@@ -297,6 +299,19 @@ Depuis la v4.2.1, la CI du dépôt exige un audit SkillSpector réussi et la ré
 
 Ce contrôle concerne les releases du dépôt du toolkit. Un audit en échec, incomplet, ignoré ou annulé bloque la publication automatique. La protection des fusions manuelles nécessite une règle de dépôt distincte.
 
+### Audit des permissions, hooks et configurations MCP
+
+La V5.2.0 ajoute un audit statique distinct. Il examine les déclarations locales Claude et Codex, les agents natifs, les transports MCP et indices de versions de paquets, les champs sensibles, les hooks clients et les hooks Git conventionnels. Il n'exécute pas le code inspecté et ne se connecte à aucun serveur MCP.
+
+```bash
+python3 .ai-toolkit/runtime/cli.py config-audit
+python3 .ai-toolkit/runtime/cli.py config-audit --save
+python3 .ai-toolkit/runtime/cli.py config-audit-status
+python3 .ai-toolkit/runtime/cli.py config-audit --fail-on-review
+```
+
+L'audit est en lecture seule par défaut. Le rapport facultatif contient les identifiants de règles, gravités, sources ordinales et une empreinte de contenu, sans valeurs de configuration, commandes ni URL de serveurs. Un constat élevé ou une analyse incomplète bloque le contrôle ; les points à revoir restent visibles et peuvent également bloquer avec `--fail-on-review`. La CI GitHub obligatoire audite désormais le catalogue source et l'installation centralisée générée. Cet audit complète SkillSpector sans le remplacer. Les permissions effectives, réglages personnels ou administrés, plugins, hooks externes et comportements d'exécution ne sont pas résolus. Voir le [guide d'audit des configurations](docs/config-security.fr.md) ([version anglaise](docs/config-security.md)).
+
 ## Hébergement Git et CI
 
 | Hébergeur Git | Toolkit local | CI |
@@ -320,7 +335,7 @@ La mise à jour remplace les fichiers gérés restés inchangés, conserve les n
 
 ### Migrer une installation historique
 
-La migration est facultative. Les installations existantes peuvent continuer à recevoir les mises à jour en mode historique. La V5.1.0 ajoute une commande de migration assistée distincte, depuis la copie source du toolkit, pour les manifestes historiques 5.0.0, 5.0.1 ou 5.1.0. Les versions antérieures doivent d'abord être vérifiées et mises à jour sur place. La protection de l'installateur classique reste inchangée.
+La migration est facultative. Les installations existantes peuvent continuer à recevoir les mises à jour en mode historique. La V5.1.0 ajoute une commande de migration assistée distincte, depuis la copie source du toolkit, pour les manifestes historiques 5.0.0, 5.0.1, 5.1.0 ou 5.2.0. Les versions antérieures doivent d'abord être vérifiées et mises à jour sur place. La protection de l'installateur classique reste inchangée.
 
 ```bash
 python3 scripts/migrate.py /path/to/project migration-doctor
@@ -335,19 +350,20 @@ python3 scripts/migrate.py /path/to/project migration-apply --confirm-sha PLAN_S
 python3 scripts/migrate.py /path/to/project migration-verify --confirm-sha PLAN_SHA
 ```
 
-La migration préserve les consignes appartenant au projet, copie les notes de mémoire identifiées mais non gérées sans supprimer les originaux, et bloque les personnalisations gérées ambiguës, fichiers gérés manquants et conflits de destination. Les skills sélectionnés, si présents, doivent réussir l'audit SkillSpector avant les écritures applicatives. Les hooks et réglages MCP ne sont pas modifiés automatiquement. La restauration explicite refuse d'écraser les changements ultérieurs. Voir le [guide de migration assistée](docs/migration.fr.md) ([version anglaise](docs/migration.md)) pour le périmètre, les prérequis et les limites de récupération. Les sept sous-commandes de migration, exécutées depuis la copie source, s'ajoutent aux 53 commandes du runtime installé.
+La migration préserve les consignes appartenant au projet, copie les notes de mémoire identifiées mais non gérées sans supprimer les originaux, et bloque les personnalisations gérées ambiguës, fichiers gérés manquants et conflits de destination. Les skills sélectionnés, si présents, doivent réussir l'audit SkillSpector avant les écritures applicatives. Les hooks et réglages MCP ne sont pas modifiés automatiquement. La restauration explicite refuse d'écraser les changements ultérieurs. Voir le [guide de migration assistée](docs/migration.fr.md) ([version anglaise](docs/migration.md)) pour le périmètre, les prérequis et les limites de récupération. Les sept sous-commandes de migration, exécutées depuis la copie source, s'ajoutent aux 55 commandes du runtime installé.
 
 ## Documentation
 
 | Guide | Contenu |
 | --- | --- |
-| [Référence CLI](docs/cli-reference.fr.md) | Les 53 commandes du runtime |
+| [Référence CLI](docs/cli-reference.fr.md) | Les 55 commandes du runtime |
 | [Standards PHP adaptatifs](docs/php-guidance.md) | PHP natif, standards des frameworks et diagnostic de versions |
 | [Runtimes PHP](docs/php-runtime.md) | Exécution locale, Docker et Compose |
 | [Qualité adaptative](docs/adaptive-quality.md) | Détection des versions, contraintes et contrôles |
 | [Migration assistée](docs/migration.fr.md) | Plan lié au SHA-256, sauvegarde, application, vérification et restauration |
 | [Architecture modulaire](docs/modular-layout.md) | Chemins centralisés, agents/modules et limites de migration |
 | [Sélection des skills](docs/skill-selection.md) | Inventaire local, exclusions et règles de collision |
+| [Sécurité des configurations](docs/config-security.fr.md) | Audit statique des agents, hooks et MCP |
 | [Sécurité des skills](docs/skill-security.md) | Installation du scanner, audit, politique et CI |
 | [Politique de sécurité](SECURITY.md) | Signalement des vulnérabilités |
 | [Multilangage](docs/multilang.md) | Détection et contrôles automatiques |

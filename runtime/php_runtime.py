@@ -190,9 +190,9 @@ def lint(root,runtime,timeout=180,limit=1000):
             result["skipped"].append(name)
     return result
 
-def run_tool(root,runtime,name,timeout=180):
+def run_tool(root,runtime,name,timeout=180,command_override=None):
     # PHP vendor/bin may live exclusively inside the container, not on the host.
     if name in ("phpunit","phpstan","php-cs-fixer"):
         probe=_call(root,command(runtime,["php","-n","-r","exit(is_file($argv[1]) ? 0 : 1);","vendor/bin/"+name]),10)
         if probe.returncode:return None
-    return _call(root,tool_command(runtime,name),min(max(timeout,10),600))
+    return _call(root,command_override if command_override is not None else tool_command(runtime,name),min(max(timeout,10),600))

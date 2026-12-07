@@ -4,7 +4,7 @@
 
 ## Scope and safeguards
 
-Run scripts/migrate.py from a trusted separate source checkout. Legacy installations with manifest version 5.0.0, 5.0.1, 5.1.0, 5.2.0, 5.2.1, 5.2.2, 5.2.3 or 5.3.0 are supported; earlier versions must first be reviewed and updated in their current layout. The regular installer still rejects a layout switch. No automatic change of engine, profiles, agents, skills, integrations or modules is performed.
+Run scripts/migrate.py from a trusted separate source checkout. Legacy installations with manifest version 5.0.0, 5.0.1, 5.1.0, 5.2.0, 5.2.1, 5.2.2, 5.2.3, 5.3.0 or 5.3.1 are supported; earlier versions must first be reviewed and updated in their current layout. The regular installer still rejects a layout switch. No automatic change of engine, profiles, agents, skills, integrations or modules is performed.
 
 Use a non-production project and a dedicated branch; stop concurrent writers and keep a complete independent private backup, including untracked files, client settings and hooks. This migration journal backs up only files changed by the approved plan, not the whole project. Do not expose it through Git or a web server.
 

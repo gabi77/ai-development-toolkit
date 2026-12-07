@@ -4,7 +4,7 @@
 
 ## Périmètre et précautions
 
-Exécuter scripts/migrate.py depuis une copie source de confiance, distincte du projet cible. Les manifestes historiques 5.0.0, 5.0.1, 5.1.0, 5.2.0, 5.2.1, 5.2.2, 5.2.3 et 5.3.0 sont pris en charge ; les versions antérieures doivent d'abord être vérifiées et mises à jour dans leur disposition actuelle. L'installateur classique refuse toujours un changement de disposition. Les moteurs, profils, agents, skills, intégrations et modules sélectionnés sont conservés.
+Exécuter scripts/migrate.py depuis une copie source de confiance, distincte du projet cible. Les manifestes historiques 5.0.0, 5.0.1, 5.1.0, 5.2.0, 5.2.1, 5.2.2, 5.2.3, 5.3.0 et 5.3.1 sont pris en charge ; les versions antérieures doivent d'abord être vérifiées et mises à jour dans leur disposition actuelle. L'installateur classique refuse toujours un changement de disposition. Les moteurs, profils, agents, skills, intégrations et modules sélectionnés sont conservés.
 
 Utiliser un projet hors production et une branche dédiée, arrêter les écritures concurrentes et conserver une sauvegarde indépendante, complète et privée, y compris les fichiers non suivis, réglages clients et hooks. Le journal de migration ne sauvegarde que les fichiers modifiés par le plan, pas le projet entier. Ne pas l'exposer via Git ni le serveur web.
 

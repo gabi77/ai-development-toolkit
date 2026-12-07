@@ -3,7 +3,9 @@ import json
 import shutil
 import subprocess
 import time
-from common import safe
+from common import safe, git
+from pathlib import Path
+import os
 import quality
 import python_tools
 import js_tools
@@ -91,13 +93,48 @@ def process_result(name,proc):
         if proc.returncode:out["status"]="tool-error"
     return out
 
-def run(root,checks,execute=False,network=False,timeout=180,php_selection=None):
+def fixer_scope(root,scope):
+    if scope not in ("all","clean","changed"):raise ValueError("Invalid fixer scope")
+    # Include staged and unstaged modifications, plus untracked files.
+    def paths(*args):
+        return {os.fsdecode(p) for p in git(root,*args).split(b"\0") if p}
+    tracked=paths("ls-files","-z")
+    dirty=paths("diff","--name-only","-z","--no-renames","--") | paths("diff","--cached","--name-only","-z","--no-renames","--") | paths("ls-files","--others","--exclude-standard","-z")
+    candidates=tracked-dirty if scope=="clean" else dirty if scope=="changed" else set()
+    selected=[]
+    for name in sorted(candidates):
+        if Path(name).suffix.lower() not in (".php",".phtml"):continue
+        if set(Path(name).parts).intersection({"vendor","generated","var","node_modules",".ai-toolkit"}):continue
+        path=safe(root,name)
+        if path.is_file():selected.append("./"+name)
+    if len(selected)>1000 or sum(len(os.fsencode(p))+1 for p in selected)>65536:
+        raise ValueError("Fixer scope exceeds safe argument budget; narrow the project")
+    return {"scope":scope,"paths":selected,"dirty":sorted(dirty)}
+
+def run(root,checks,execute=False,network=False,timeout=180,php_selection=None,scope="all"):
     selected=quality_selection.expand(root,checks)
     if not selected or any(c not in CHECKS for c in selected):raise ValueError("Unknown quality check")
     if any(c in ("composer-audit","pip-audit","npm-audit") for c in selected) and not network:raise ValueError("Dependency audit requires explicit --allow-network")
     backend=php_runtime.select(root,php_selection,execute and any(c in php_runtime.PHP_CHECKS for c in selected))
     environment=environments.inspect(root,environments.relevant(selected),backend)
     items=plan(root,selected,network,environment,backend)
+    if scope!="all" and "php-cs-fixer" not in selected:raise ValueError("--scope applies to php-cs-fixer only")
+    for item in items:
+        if item["check"]!="php-cs-fixer":continue
+        try:
+            selection=fixer_scope(root,scope)
+        except subprocess.CalledProcessError:
+            if scope!="all":raise ValueError("Git repository required for restricted fixer scope")
+            selection={"scope":"all","paths":[],"dirty":[]}
+        item["scope"]=scope
+        item["modified_files"]=selection["dirty"][:100]
+        item["modified_count"]=len(selection["dirty"])
+        if scope!="all":
+            item["selected_count"]=len(selection["paths"])
+            if item["status"]=="ready" and not selection["paths"]:
+                item["status"]="skipped-empty-scope"
+            elif item["command"]:
+                item["command"]+=["--path-mode=intersection","--",*selection["paths"]]
     if not execute: return {"status":"preview","checks":items,"environment":environment,"passed":False}
     results=[]
     for item in items:
@@ -113,7 +150,7 @@ def run(root,checks,execute=False,network=False,timeout=180,php_selection=None):
                     ok=report["available"] and report["total"]>0 and not(report["failed"] or report["skipped"] or report["truncated"])
                     entry.update(status="passed" if ok else "failed",report=report)
                 else:
-                    proc=php_runtime.run_tool(root,backend,item["check"],timeout)
+                    proc=php_runtime.run_tool(root,backend,item["check"],timeout,command_override=item["command"])
                     if proc is None:entry.update(status="unavailable")
                     else:entry.update(process_result(item["check"],proc))
             elif item["check"]=="python-syntax":
@@ -135,6 +172,12 @@ def run(root,checks,execute=False,network=False,timeout=180,php_selection=None):
             entry["status"]="timeout"
         except (OSError,ValueError):
             entry["status"]="tool-error"
+        if item["check"]=="php-cs-fixer":
+            dirty=set(item.get("modified_files",[]))
+            for diagnostic in entry.get("diagnostics",[]):
+                path=diagnostic.get("file","")
+                if path.startswith("./"):path=path[2:]
+                diagnostic["modified"]=path in dirty
         entry["seconds"]=round(time.monotonic()-start,3)
         results.append(entry)
-    return {"status":"completed","checks":results,"environment":environment,"passed":all(r["status"]=="passed" for r in results)}
+    return {"status":"completed","checks":results,"environment":environment,"passed":all(r["status"] in ("passed","skipped-empty-scope") for r in results)}

@@ -7,7 +7,7 @@ import subprocess
 import sys
 import common, memory, pipeline, inventory, quality, review, configure
 import providers, automation, session_capture, reports, dashboard
-import workspace, quality_runner, patch_agent, catalog, mcp_probe, languages, quality_selection, environments, skill_security, extensions, extension_artifacts, php_runtime, skill_inventory, layout
+import workspace, quality_runner, patch_agent, catalog, mcp_probe, languages, quality_selection, environments, skill_security, extensions, extension_artifacts, php_runtime, skill_inventory, layout, config_security
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
@@ -39,6 +39,8 @@ def main(argv=None):
     q=s.add_parser("workspace-create"); q.add_argument("name"); q.add_argument("--base",default="HEAD"); q.add_argument("--apply",action="store_true")
     s.add_parser("installation-status")
     q=s.add_parser("skill-inventory"); q.add_argument("--skills"); q.add_argument("--exclude-skills"); q.add_argument("--known-skill-names",default=None)
+    q=s.add_parser("config-audit"); q.add_argument("--save",action="store_true"); q.add_argument("--fail-on-review",action="store_true")
+    s.add_parser("config-audit-status")
     s.add_parser("security-doctor")
     q=s.add_parser("security-scan"); q.add_argument("--execute",action="store_true"); q.add_argument("--osv-db"); q.add_argument("--allow-network",action="store_true")
     q=s.add_parser("skill-audit"); q.add_argument("--path",required=True); q.add_argument("--execute",action="store_true"); q.add_argument("--osv-db"); q.add_argument("--allow-network",action="store_true")
@@ -114,6 +116,8 @@ def main(argv=None):
             out=environments.compatibility(root,"php" if c=="php-compatibility" else a.language,a.target)
         elif c=="installation-status": out=layout.describe(root)
         elif c=="skill-inventory": out=skill_inventory.report(root,a.skills,a.exclude_skills,a.known_skill_names)
+        elif c=="config-audit": out=config_security.scan(root,a.save)
+        elif c=="config-audit-status": out=config_security.status(root)
         elif c=="security-doctor": out=skill_security.doctor()
         elif c=="security-scan": out=skill_security.scan(root,a.execute,a.osv_db,a.allow_network)
         elif c=="skill-audit": out=skill_security.candidate(root,a.path,a.execute,a.osv_db,a.allow_network)
@@ -155,6 +159,8 @@ def main(argv=None):
         if c in ("security-scan","skill-audit") and a.execute and not out["passed"]: return 1
         if c in ("php-detect","environment") and a.probe and backend["status"]!="ready": return 1
         if c=="skill-inventory" and not out["passed"]: return 1
+        if c=="config-audit" and (not out["gate_passed"] or a.fail_on_review and out["counts"]["review"]): return 1
+        if c=="config-audit-status" and (out["status"]!="current" or not out["current"]["gate_passed"]): return 1
         if c=="security-status" and not out["passed"]: return 1
         if c=="mcp-probe" and a.execute and out["status"]!="initialized":
             return 1

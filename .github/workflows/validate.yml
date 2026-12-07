@@ -34,6 +34,8 @@ jobs:
           php -r '$actual = PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION; if ($actual !== getenv("EXPECTED_PHP")) { fwrite(STDERR, "Unexpected PHP version: $actual\n"); exit(1); } echo PHP_VERSION, PHP_EOL;'
       - name: Check configurations
         run: python3 scripts/validate.py
+      - name: Required project configuration audit
+        run: python3 runtime/cli.py --project . config-audit
       - name: Test installation rules and metadata
         run: python3 -m unittest discover -s tests -v
 

@@ -34,6 +34,8 @@ Depuis le projet cible équipé du toolkit, préfixer les commandes par `python3
 | `php-compatibility --target VERSION` | Étude d'une version PHP candidate |
 | `installation-status` | Consulter la disposition, les rôles, skills et modules sélectionnés |
 | `skill-inventory` | Inventaire en lecture seule et collisions ; options --skills, --exclude-skills et --known-skill-names |
+| `config-audit` | Audit statique des configurations locales ; options --save ou --fail-on-review |
+| `config-audit-status` | Recalculer les constats et comparer le rapport enregistré |
 | `security-doctor` | Vérifier la disponibilité et la version attendue du scanner |
 | `security-scan --execute` | Analyser les skills sélectionnés du toolkit et vérifier les copies natives |
 | `skill-audit --path DIRECTORY --execute` | Auditer un skill local sans l'installer |

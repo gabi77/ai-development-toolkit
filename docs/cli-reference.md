@@ -34,6 +34,8 @@ Run commands from the installed target project, prefixed with `python3 .ai-toolk
 | `php-compatibility --target VERSION` | PHP candidate diagnostic |
 | `installation-status` | Read the installed layout, selected roles, skills and optional modules |
 | `skill-inventory` | Read-only skill inventory and collision preview; optional --skills, --exclude-skills and --known-skill-names |
+| `config-audit` | Static project configuration audit; optional --save or --fail-on-review |
+| `config-audit-status` | Recompute findings and compare saved configuration report |
 | `security-doctor` | Check scanner availability and expected version |
 | `security-scan --execute` | Scan the selected toolkit collection and verify native mirrors |
 | `skill-audit --path DIRECTORY --execute` | Audit a local candidate skill without installing it |

@@ -70,4 +70,4 @@ For GitHub merge protection, configure a repository ruleset or branch protection
 
 ## Scope
 
-This is defense in depth. Review agent permissions, MCP configuration, hooks, dependency provenance and actual runtime isolation separately. A passed scan is not proof of safety. See the [upstream trust model and CLI documentation](https://github.com/NVIDIA/SkillSpector#readme) and [security policy](../SECURITY.md).
+This is defense in depth. Use the separate [static configuration audit](config-security.md) ([French](config-security.fr.md)) to review local agent permissions, MCP configuration and hooks. Dependency provenance, effective permissions and runtime isolation still require separate review. A passed scan is not proof of safety. See the [upstream trust model and CLI documentation](https://github.com/NVIDIA/SkillSpector#readme) and [security policy](../SECURITY.md).

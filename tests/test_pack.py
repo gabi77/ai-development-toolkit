@@ -54,7 +54,7 @@ class PackTests(unittest.TestCase):
             (target / 'agents/reviewer.md').write_text('Local project settings\n', encoding='utf-8')
             conflict = subprocess.run([sys.executable, str(installer), str(target), '--apply'], capture_output=True, text=True)
             self.assertEqual(2, conflict.returncode)
-            self.assertEqual('Local project settings\n', (target / 'AGENTS.md').read_text('utf-8'))
+            self.assertEqual('Local project settings\n', (target / 'agents/reviewer.md').read_text('utf-8'))
 
     def test_missing_files_detected(self):
         with tempfile.TemporaryDirectory() as tmp:

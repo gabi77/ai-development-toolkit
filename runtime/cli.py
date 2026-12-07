@@ -6,7 +6,7 @@ import sqlite3
 import subprocess
 import sys
 sys.dont_write_bytecode = True
-import common, memory, pipeline, inventory, quality, review, configure, memory_import
+import common, memory, pipeline, inventory, quality, review, configure, memory_import, memory_audit
 import providers, automation, session_capture, reports, dashboard, observability
 import workspace, quality_runner, patch_agent, catalog, mcp_probe, languages, quality_selection, environments, skill_security, extensions, extension_artifacts, php_runtime, skill_inventory, layout, config_security
 
@@ -33,6 +33,7 @@ def main(argv=None):
     q=s.add_parser("health"); q.add_argument("--execute",action="store_true")
     q=s.add_parser("automate"); q.add_argument("brief"); q.add_argument("--provider",choices=("claude","codex"),default="claude"); q.add_argument("--execute",action="store_true"); q.add_argument("--confirm-sha"); q.add_argument("--timeout",type=int,default=90)
     s.add_parser("automation-status")
+    q=s.add_parser("memory-audit"); q.add_argument("--staged",action="store_true"); q.add_argument("--save",action="store_true"); q.add_argument("--fail-on-review",action="store_true")
     q=s.add_parser("memory-import"); q.add_argument("source"); q.add_argument("--note",choices=memory.NAMES,required=True); q.add_argument("--apply",action="store_true"); q.add_argument("--confirm-sha")
     q=s.add_parser("session-submit"); q.add_argument("note",choices=memory.NAMES); q.add_argument("text")
     s.add_parser("session-list")
@@ -82,6 +83,7 @@ def main(argv=None):
         elif c=="memory-search": out=memory.search(root,a.query)
         elif c=="resume": out=memory.resume(root,a.query,a.budget)
         elif c=="memory-add": out=memory.append(root,a.note,a.text) if a.apply else {"preview":True,"note":a.note}
+        elif c=="memory-audit": out=memory_audit.audit(root,a.staged,a.save)
         elif c=="memory-import": out=memory_import.run(root,a.source,a.note,a.apply,a.confirm_sha)
         elif c=="workflow-start": out=pipeline.start(root,a.task)
         elif c=="workflow-status": out=pipeline.describe(pipeline.status(root))
@@ -151,7 +153,7 @@ def main(argv=None):
         elif c=="plugin-lock": out=catalog.lock(root,a.name,a.version,a.apply)
         elif c=="mcp-probe": out=mcp_probe.probe(a.execute)
         elif c=="dashboard":
-            out={"quality_history":dashboard.history_data(root,a.history_limit),"workflow":pipeline.describe(pipeline.status(root)),"memory_notes":[name for name,_ in memory.notes(root)],"quality":common.load(root,".ai-toolkit/state/quality.json",None),"review":common.load(root,".ai-toolkit/state/review.json",None)}
+            out={"memory_governance":memory_audit.dashboard_status(root),"quality_history":dashboard.history_data(root,a.history_limit),"workflow":pipeline.describe(pipeline.status(root)),"memory_notes":[name for name,_ in memory.notes(root)],"quality":common.load(root,".ai-toolkit/state/quality.json",None),"review":common.load(root,".ai-toolkit/state/review.json",None)}
         common.emit(out)
         if c=="quality" and (not out["available"] or out["failed"] or out["skipped"] or out["truncated"]):
             return 1
@@ -167,6 +169,7 @@ def main(argv=None):
         if c in ("security-scan","skill-audit") and a.execute and not out["passed"]: return 1
         if c in ("php-detect","environment") and a.probe and backend["status"]!="ready": return 1
         if c=="skill-inventory" and not out["passed"]: return 1
+        if c=="memory-audit" and (not out["gate_passed"] or a.fail_on_review and out["counts"]["review"]): return 1
         if c=="config-audit" and (not out["gate_passed"] or a.fail_on_review and out["counts"]["review"]): return 1
         if c=="config-audit-status" and (out["status"]!="current" or not out["current"]["gate_passed"]): return 1
         if c=="security-status" and not out["passed"]: return 1

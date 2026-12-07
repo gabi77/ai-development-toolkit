@@ -7,6 +7,7 @@ from common import safe, atomic
 import layout
 import memory
 import memory_policy
+import memory_audit
 
 STAGING=".ai-toolkit/state/memory-import"
 MAX_SOURCE=15000
@@ -40,7 +41,7 @@ def prepare(root,source,note):
     except UnicodeError:raise ValueError("Use UTF-8 Markdown") from None
     if not body or any(ord(ch)<32 and ch not in "\n\t" for ch in body):
         raise ValueError("Empty or invalid Markdown")
-    if MARKER.search(body) or SENSITIVE.search(body):
+    if MARKER.search(body) or SENSITIVE.search(body) or memory_audit.high_risk(body):
         raise ValueError("Import contains a potential credential or reserved marker; review the staged note")
     identity=digest(body.encode("utf-8"))
     marker="<!-- toolkit-memory-import:"+identity+" -->"

@@ -19,7 +19,7 @@ class PackTests(unittest.TestCase):
     def test_php_84_plus_policy_is_consistent(self):
         readme = (ROOT / 'README.md').read_text('utf-8')
         common = (ROOT / 'AGENTS.md').read_text('utf-8')
-        standards = (ROOT / 'standards/php-symfony.md').read_text('utf-8')
+        standards = (ROOT / 'standards/php.md').read_text('utf-8')
         ci = (ROOT / '.github/workflows/validate.yml').read_text('utf-8')
         self.assertIn('PHP 8.4', readme)
         self.assertIn('PHP 8.4 minimum (8.4+)', common)

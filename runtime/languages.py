@@ -37,8 +37,8 @@ def php_framework_evidence(composer):
 
 def php_source_hint(root):
     # Bounded conventional entry-point hints, or tracked PHP sources; no code execution.
-    for name in ("index.php","public/index.php","src/index.php","app/index.php","bin/console"):
-        if name.endswith(".php") and local(root,name):
+    for name in ("index.php","public/index.php","src/index.php","app/index.php"):
+        if local(root,name):
             return True
     for folder in (root,root/"src",root/"app",root/"public",root/"lib"):
         if folder.is_symlink() or not folder.is_dir():

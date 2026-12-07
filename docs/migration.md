@@ -1,8 +1,60 @@
-# Migrate a legacy installation to the central layout
+# Assisted migration (V5.1.0)
+
+[Version française](migration.fr.md) · [Modular layout](modular-layout.md)
+
+## Scope and safeguards
+
+Run scripts/migrate.py from a trusted separate source checkout. Legacy installations with manifest version 5.0.0, 5.0.1 or 5.1.0 are supported; earlier versions must first be reviewed and updated in their current layout. The regular installer still rejects a layout switch. No automatic change of engine, profiles, agents, skills, integrations or modules is performed.
+
+Use a non-production project and a dedicated branch; stop concurrent writers and keep a complete independent private backup, including untracked files, client settings and hooks. This migration journal backs up only files changed by the approved plan, not the whole project. Do not expose it through Git or a web server.
+
+| Command | Purpose |
+| --- | --- |
+| migration-doctor | Read-only eligibility and ownership diagnosis |
+| migration-plan | Read-only deterministic plan and SHA-256 |
+| migration-backup | Explicit private backup of changed files |
+| migration-apply | Apply approved plan after backup and mandatory skill audit |
+| migration-verify | Verify recorded file integrity |
+| migration-rollback | Restore backed-up files if the migrated bytes still match |
+| migration-status | Inspect local journals |
+
+### Prepare, approve and migrate
+
+```bash
+python3 scripts/migrate.py /path/to/project migration-doctor
+python3 scripts/migrate.py /path/to/project migration-plan
+python3 scripts/migrate.py /path/to/project migration-backup --confirm-sha PLAN_SHA --apply
+python3 scripts/migrate.py /path/to/project migration-apply --confirm-sha PLAN_SHA --reviewed --apply
+python3 scripts/migrate.py /path/to/project migration-verify --confirm-sha PLAN_SHA
+```
+
+Replace PLAN_SHA with the exact returned digest. The first two commands are read-only and return a nonzero exit code when blocked. Review all path-level before/after evidence and blockers. The plan binds the project path, selection, source/target version, file hashes, sizes and permission bits, including unchanged observations. Backup and apply recompute the plan; a changed file or payload requires a new plan and backup. Explicit --apply and --confirm-sha are required for writes. --reviewed acknowledges that client settings, active Git hooks (including custom hooksPath/worktrees), references to old paths and external skills were reviewed separately. No hook or MCP configuration is automatically modified; a detected default legacy pre-commit reference blocks migration.
+
+Only recognized manifest-owned, unchanged stock files are replaced/removed. Customized non-memory managed files, unknown manifest entries, unresolved skill inventory, missing managed files and occupied unmanaged destinations block the operation. Root AGENTS.md and CLAUDE.md owned by the project are preserved with missing imports appended; detected legacy-looking path references require manual review, even if they are legitimate application references. The eight recognized memory note names are preserved byte-for-byte; if a note is no longer recorded as managed, it is copied and its original is left untouched. Other untracked notes and application files are not moved. Empty directories may remain. No automatic removal of directories, custom data or unrelated files.
+
+If skills are selected, the exact generated central payload must pass the pinned SkillSpector audit before application. Use --osv-db /path/to/reviewed-snapshot if needed. No live OSV access is enabled by this command. Zero selected skills means no skill scan is applicable, not a passing audit. The file plan is recomputed again after the scan. Separate external skill and client permission review remains necessary.
+
+### Verify and restore
+
+```bash
+python3 scripts/migrate.py /path/to/project migration-status
+python3 scripts/migrate.py /path/to/project migration-verify --confirm-sha PLAN_SHA
+python3 scripts/doctor.py /path/to/project
+python3 scripts/migrate.py /path/to/project migration-rollback --confirm-sha PLAN_SHA --apply
+```
+
+Rollback is an alternative to retaining a verified migration, not a required final step. Journals and original bytes are stored in .ai-toolkit/state/migrations/PLAN_SHA/ with private journal/blob permissions. Verification compares recorded file evidence and backup integrity, not application behavior. Rollback is allowed only for a completed migration whose affected files still match its recorded after-state; it refuses to overwrite subsequent edits. Backups are retained. Run project tests, review native discovery, rebuild memory-index if enabled, and regenerate security reports after migration. Old reports are not proof for the new layout.
+
+Writes are individually atomic. Ordinary errors attempt to restore completed writes. A killed process, concurrent writer, journal write failure, power loss or incomplete rollback may leave a recovery-required/applying/rolling-back journal. Inspect the preserved backups, use the independent backup and a reviewed recovery plan; automatic rollback is intentionally unavailable for uncertain partial migrations. No transaction or crash-safety guarantee. The migration does not inspect every application or plugin path, and the explicit confirmation is not a cryptographic signature.
+
+The required GitHub security workflow also exercises plan, backup, apply with the real scanner, verification and rollback on a synthetic single-skill installation. This does not certify every historical project.
+
+## Manual fallback: separate candidate
+
 
 [Version française](migration.fr.md) · [Modular layout](modular-layout.md) · [Safe installation](safe-install.md)
 
-This is a manual, reviewed migration procedure, not an automated migration command. V5.0.1 retains both layouts. An existing installation can continue receiving updates in its current layout; migration is optional. The installer deliberately refuses a layout change on an existing manifest.
+The following manual candidate procedure remains available for installations outside the assisted migration scope. Both layouts remain supported. An existing installation can continue receiving updates in its current layout; migration is optional. The installer deliberately refuses a layout change on an existing manifest.
 
 ## 1. Inventory and prerequisites
 
@@ -72,4 +124,4 @@ If memory is enabled, run memory-index and verify that the expected notes remain
 
 Only adopt the candidate after human review of the inventory, test evidence, preserved content, ownership decisions and security findings. Until then, keep the original installation usable. If validation fails, discard or quarantine the candidate and continue with the original verified backup/checkout. If changes have already been adopted, restore the separately verified backup with a reviewed file-by-file recovery plan, including client configuration and hooks. Do not run blanket deletion commands, reset an unrelated working tree, or restore stale security reports as current evidence. Re-run the diagnostics after restoration.
 
-This procedure does not provide automatic moves, a migration journal, crash-safe recovery or a rollback command. The proposed V5.1.0 migration engine is not available in V5.0.1.
+This manual fallback does not provide crash-safe recovery. For eligible installations, use the assisted workflow above.

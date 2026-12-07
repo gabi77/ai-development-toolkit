@@ -1,8 +1,60 @@
-# Migrer une installation historique vers la structure centralisée
+# Migration assistée (V5.1.0)
+
+[English version](migration.md) · [Architecture modulaire](modular-layout.md)
+
+## Périmètre et précautions
+
+Exécuter scripts/migrate.py depuis une copie source de confiance, distincte du projet cible. Les manifestes historiques 5.0.0, 5.0.1 et 5.1.0 sont pris en charge ; les versions antérieures doivent d'abord être vérifiées et mises à jour dans leur disposition actuelle. L'installateur classique refuse toujours un changement de disposition. Les moteurs, profils, agents, skills, intégrations et modules sélectionnés sont conservés.
+
+Utiliser un projet hors production et une branche dédiée, arrêter les écritures concurrentes et conserver une sauvegarde indépendante, complète et privée, y compris les fichiers non suivis, réglages clients et hooks. Le journal de migration ne sauvegarde que les fichiers modifiés par le plan, pas le projet entier. Ne pas l'exposer via Git ni le serveur web.
+
+| Commande | Fonction |
+| --- | --- |
+| migration-doctor | Diagnostic d’éligibilité et de propriété en lecture seule |
+| migration-plan | Plan déterministe en lecture seule et empreinte SHA-256 |
+| migration-backup | Sauvegarde privée explicite des fichiers concernés |
+| migration-apply | Appliquer le plan approuvé après sauvegarde et audit obligatoire des skills |
+| migration-verify | Vérifier l’intégrité des fichiers inventoriés |
+| migration-rollback | Restaurer les fichiers sauvegardés si les octets migrés correspondent encore |
+| migration-status | Consulter les journaux locaux |
+
+### Préparer, approuver et migrer
+
+```bash
+python3 scripts/migrate.py /path/to/project migration-doctor
+python3 scripts/migrate.py /path/to/project migration-plan
+python3 scripts/migrate.py /path/to/project migration-backup --confirm-sha PLAN_SHA --apply
+python3 scripts/migrate.py /path/to/project migration-apply --confirm-sha PLAN_SHA --reviewed --apply
+python3 scripts/migrate.py /path/to/project migration-verify --confirm-sha PLAN_SHA
+```
+
+Remplacer PLAN_SHA par l'empreinte exacte retournée. Les deux premières commandes sont en lecture seule ; un blocage entraîne un code de sortie non nul. Examiner les preuves avant/après et les blocages fichier par fichier. Le plan lie le chemin du projet, la sélection, les versions source/cible, les empreintes, tailles et permissions, y compris les observations inchangées. Sauvegarde et application recalculent le plan ; toute modification exige un nouveau plan et une nouvelle sauvegarde. --apply et --confirm-sha sont obligatoires pour les écritures. --reviewed confirme la revue séparée des réglages clients, hooks actifs (y compris hooksPath personnalisé et worktrees), anciennes références et skills externes. Aucune configuration hook/MCP n'est modifiée automatiquement ; une référence historique détectée dans le pre-commit par défaut bloque la migration.
+
+Seuls les fichiers standards reconnus, gérés et inchangés sont remplacés ou retirés. Les personnalisations gérées hors mémoire, entrées inconnues du manifeste, inventaires de skills non résolus, fichiers gérés manquants et destinations non gérées occupées bloquent l'opération. Les documents racine AGENTS.md et CLAUDE.md appartenant au projet sont préservés, complétés des imports manquants ; les références ressemblant aux anciens chemins exigent une revue manuelle, même lorsqu'elles concernent légitimement l'application. Les huit noms de notes de mémoire reconnus sont conservés à l'identique ; une note absente du manifeste est copiée en laissant son original intact. Les autres notes non suivies et fichiers applicatifs ne sont pas déplacés. Des dossiers vides peuvent subsister. Aucune suppression automatique de répertoires, données personnalisées ou fichiers sans rapport.
+
+Si des skills sont sélectionnés, le contenu central généré exact doit réussir l'audit SkillSpector épinglé avant l'application. Utiliser --osv-db /path/to/reviewed-snapshot si nécessaire. Aucun accès OSV distant n'est activé par cette commande. Une sélection vide rend l'audit non applicable, pas réussi. Le plan est recalculé après l'audit. La revue des skills externes et permissions clients reste distincte.
+
+### Vérifier et restaurer
+
+```bash
+python3 scripts/migrate.py /path/to/project migration-status
+python3 scripts/migrate.py /path/to/project migration-verify --confirm-sha PLAN_SHA
+python3 scripts/doctor.py /path/to/project
+python3 scripts/migrate.py /path/to/project migration-rollback --confirm-sha PLAN_SHA --apply
+```
+
+La restauration est une alternative à la conservation de la migration validée, non une étape finale obligatoire. Journaux et octets originaux sont conservés dans .ai-toolkit/state/migrations/PLAN_SHA/ avec des permissions privées. La vérification contrôle les preuves de fichiers et l'intégrité de la sauvegarde, non le comportement applicatif. La restauration n'est autorisée que pour une migration terminée dont les fichiers concernés correspondent encore à l'état enregistré après application ; elle refuse d'écraser les modifications ultérieures. Les sauvegardes sont conservées. Exécuter les tests du projet, contrôler la découverte native, reconstruire memory-index si activé et régénérer les rapports de sécurité. Les anciens rapports ne constituent pas une preuve pour la nouvelle disposition.
+
+Les écritures individuelles sont atomiques. En cas d'erreur ordinaire, le moteur tente de restaurer les écritures effectuées. Une interruption brutale, écriture concurrente, défaillance du journal, coupure électrique ou restauration incomplète peut laisser un journal recovery-required/applying/rolling-back. Examiner les sauvegardes conservées et utiliser la sauvegarde indépendante avec un plan de récupération revu ; la restauration automatique est volontairement indisponible pour les migrations partielles incertaines. Aucune garantie transactionnelle après interruption brutale. Le moteur n'inspecte pas tous les chemins applicatifs ou de plugins, et la confirmation explicite ne constitue pas une signature cryptographique.
+
+La CI de sécurité obligatoire vérifie également le plan, la sauvegarde, l'application avec le scanner réel, la vérification et la restauration sur une installation fictive avec un skill. Ce test ne certifie pas tous les projets historiques.
+
+## Solution manuelle : copie candidate distincte
+
 
 [English version](migration.md) · [Architecture modulaire](modular-layout.md) · [Installation non destructive](safe-install.md)
 
-Cette procédure est manuelle et soumise à une revue. La V5.0.1 conserve les deux dispositions : une installation existante peut continuer à recevoir les mises à jour sans migrer. L'installateur refuse volontairement tout changement de disposition sur un manifeste existant.
+La procédure manuelle sur une copie candidate reste disponible hors du périmètre de migration assistée. Les deux dispositions restent prises en charge : une installation existante peut continuer à recevoir les mises à jour sans migrer. L'installateur refuse volontairement tout changement de disposition sur un manifeste existant.
 
 ## 1. Diagnostic et préparation
 
@@ -72,4 +124,4 @@ Si la mémoire est activée, exécuter memory-index et vérifier que les notes a
 
 Adopter la copie candidate uniquement après revue humaine de l'inventaire, des résultats des contrôles, des contenus préservés, des décisions de propriété et des constats de sécurité. Conserver l'installation d'origine utilisable jusqu'à cette acceptation. En cas d'échec, abandonner ou isoler la copie candidate et continuer avec l'installation d'origine vérifiée. Si des changements ont déjà été adoptés, restaurer la sauvegarde indépendante selon un plan de récupération revu fichier par fichier, y compris les configurations clients et les hooks. Ne pas lancer de suppression globale, ni réinitialiser une autre copie de travail, ni réutiliser d'anciens rapports de sécurité comme preuve actuelle. Relancer les diagnostics après restauration.
 
-Cette procédure ne fournit ni déplacement automatique, ni journal transactionnel, ni récupération garantie après interruption brutale, ni commande de rollback. Le moteur de migration V5.1.0 est proposé mais n'est pas disponible dans la V5.0.1.
+Cette solution manuelle ne garantit pas la récupération après interruption brutale. Pour les installations éligibles, utiliser la procédure assistée ci-dessus.

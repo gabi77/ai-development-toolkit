@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.1.0
+- Add a separate source-checkout assisted migration engine for legacy 5.0.x/5.1.0 manifests; earlier installs require a reviewed legacy update first.
+- Seven migration subcommands: diagnosis, deterministic checksum-bound plan, private backup, explicit application, verification, guarded rollback and status. Retain the normal layout guard.
+- Preserve project instructions and recognized memory notes; refuse unknown managed paths, changed plans, customized managed files and occupied destinations. Copy unowned recognized notes without deleting their originals. Require a successful static central skill audit for nonempty selections.
+- Add regression tests for stale plans, backup tampering, conflict detection, ordinary write failures and rollback; update English/French README, guides, CLI reference and badges. Add a required CI migration round-trip using real SkillSpector on a synthetic single-skill project. No crash-safe transaction, automatic hook/MCP rewrite or full project backup.
+
 ## 5.0.1
 - Add complete English and French manual migration guides: ownership inventory, private backup, path mapping, separate central installation candidate, review, verification and recovery boundaries.
 - Link both guides from the bilingual READMEs and installation/layout documentation; add a manual migration badge and documentation consistency tests.

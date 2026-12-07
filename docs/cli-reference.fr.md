@@ -65,3 +65,17 @@ Voir le [guide des worktrees](v3.md) et le [guide du runtime](runtime.md) pour l
 Options PHP pour `quality-run`, `workspace-quality`, `environment` et `php-detect` : `--php-runtime auto|local|docker|compose`, `--php-container`, `--php-service`, `--php-workdir` et `--compose-file`. Les commandes de diagnostic acceptent `--probe`. Voir le [guide des runtimes PHP](php-runtime.md).
 
 Options de l'installateur (hors runtime) : `--layout central|legacy`, `--agents all|none|LIST`, `--components all|none|LIST`. Un changement de disposition d'une installation existante nécessite une migration distincte. Voir [architecture modulaire](modular-layout.md).
+
+## Commandes de migration depuis la copie source (distinctes du runtime installé)
+
+Voir [le guide de migration](migration.fr.md). Préfixer chaque sous-commande par `python3 scripts/migrate.py /path/to/project`.
+
+| Commande | Fonction |
+| --- | --- |
+| `migration-doctor` | Diagnostic d’éligibilité et de propriété en lecture seule |
+| `migration-plan` | Plan déterministe en lecture seule et empreinte SHA-256 |
+| `migration-backup` | Sauvegarde privée explicite des fichiers concernés |
+| `migration-apply` | Appliquer le plan approuvé après sauvegarde et audit obligatoire des skills |
+| `migration-verify` | Vérifier l’intégrité des fichiers inventoriés |
+| `migration-rollback` | Restaurer les fichiers sauvegardés si les octets migrés correspondent encore |
+| `migration-status` | Consulter les journaux locaux |

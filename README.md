@@ -2,7 +2,7 @@
 
 English | [Français](README.fr.md)
 
-[![Version 5.0.1](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 5.1.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![53 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -22,7 +22,7 @@ English | [Français](README.fr.md)
 
 [![Layout: modular / central](docs/badges/modular-layout.svg)](docs/modular-layout.md)
 
-[![Migration: manual guide](docs/badges/migration.svg)](docs/migration.md)
+[![Migration: assisted](docs/badges/migration.svg)](docs/migration.md)
 
 [![CI](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml) · [Releases](https://github.com/gabi77/ai-development-toolkit/releases) · [Changelog](CHANGELOG.md)
 
@@ -320,7 +320,22 @@ Updates replace unchanged managed files, preserve edited memory notes and report
 
 ### Migrate a legacy installation
 
-Migration is optional: existing installations can keep their original layout and receive updates. To move to the central layout, follow the [manual migration guide](docs/migration.md) ([French version](docs/migration.fr.md)). Inventory managed and customized files, back up the original project, prepare a separate application-only candidate, preview the central installation and verify it before adoption. Never remove the original manifest to bypass the layout guard. There is no automated migration or rollback command in V5.0.1; the V5.1.0 migration engine is planned.
+Migration is optional. Existing installations can keep receiving updates in legacy layout. V5.1.0 adds a separate assisted migration command in the toolkit source checkout for legacy manifests at 5.0.0, 5.0.1 or 5.1.0. Earlier installations must first be reviewed and updated in place. The normal install/update layout guard remains unchanged.
+
+```bash
+python3 scripts/migrate.py /path/to/project migration-doctor
+python3 scripts/migrate.py /path/to/project migration-plan
+```
+
+Review the returned plan and its exact SHA-256. Stop agent sessions and concurrent writes, keep an independent backup and reconcile client settings, hooks and external skills. Then, replacing PLAN_SHA with the reviewed digest:
+
+```bash
+python3 scripts/migrate.py /path/to/project migration-backup --confirm-sha PLAN_SHA --apply
+python3 scripts/migrate.py /path/to/project migration-apply --confirm-sha PLAN_SHA --reviewed --apply
+python3 scripts/migrate.py /path/to/project migration-verify --confirm-sha PLAN_SHA
+```
+
+The migration preserves project-owned root instructions, copies identified unowned memory notes without deleting their originals, and blocks ambiguous managed customizations, missing managed files and destination conflicts. A nonempty selected skill payload must pass SkillSpector before project writes. Hooks and MCP settings are not automatically changed. Rollback is explicit and refuses to overwrite subsequent changes. See the [assisted migration guide](docs/migration.md) ([French version](docs/migration.fr.md)) for scope, prerequisites and recovery limits. The seven source-checkout migration commands are separate from the 53 installed runtime CLI commands.
 
 ## Documentation
 
@@ -330,7 +345,7 @@ Migration is optional: existing installations can keep their original layout and
 | [PHP guidance](docs/php-guidance.md) | Plain PHP, framework standards and version evidence |
 | [PHP runtimes](docs/php-runtime.md) | Explicit local, Docker and Compose execution |
 | [Adaptive quality](docs/adaptive-quality.md) | Version evidence, constraints and quality checks |
-| [Manual migration](docs/migration.md) | Inventory, backup, central candidate, validation and recovery |
+| [Assisted migration](docs/migration.md) | SHA-bound plan, backup, application, verification and rollback |
 | [Modular layout](docs/modular-layout.md) | Central paths, selected agents/modules and migration limits |
 | [Skill selection](docs/skill-selection.md) | Local inventory, exclusions and collision rules |
 | [Skill security](docs/skill-security.md) | Scanner setup, audit, policy and CI |

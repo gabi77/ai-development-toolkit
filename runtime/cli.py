@@ -7,7 +7,7 @@ import subprocess
 import sys
 import common, memory, pipeline, inventory, quality, review, configure
 import providers, automation, session_capture, reports, dashboard
-import workspace, quality_runner, patch_agent, catalog, mcp_probe, languages, quality_selection, environments, skill_security, extensions, extension_artifacts
+import workspace, quality_runner, patch_agent, catalog, mcp_probe, languages, quality_selection, environments, skill_security, extensions, extension_artifacts, php_runtime
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
@@ -44,16 +44,16 @@ def main(argv=None):
     s.add_parser("security-status")
     s.add_parser("workspace-list")
     s.add_parser("stack")
-    q=s.add_parser("environment"); q.add_argument("--save",action="store_true")
+    q=s.add_parser("environment"); q.add_argument("--save",action="store_true"); php_runtime.arguments(q,probe=True)
     q=s.add_parser("compatibility"); q.add_argument("--language",required=True,choices=environments.FAMILIES); q.add_argument("--target")
-    q=s.add_parser("php-detect"); q.add_argument("--save",action="store_true")
+    q=s.add_parser("php-detect"); q.add_argument("--save",action="store_true"); php_runtime.arguments(q,probe=True)
     q=s.add_parser("php-compatibility"); q.add_argument("--target")
     q=s.add_parser("workspace-patch"); q.add_argument("name"); q.add_argument("patch"); q.add_argument("--apply",action="store_true"); q.add_argument("--confirm-sha")
-    q=s.add_parser("workspace-quality"); q.add_argument("name"); q.add_argument("--checks",default="auto"); q.add_argument("--execute",action="store_true"); q.add_argument("--allow-network",action="store_true")
+    q=s.add_parser("workspace-quality"); q.add_argument("name"); q.add_argument("--checks",default="auto"); q.add_argument("--execute",action="store_true"); q.add_argument("--allow-network",action="store_true"); php_runtime.arguments(q)
     q=s.add_parser("workspace-commit"); q.add_argument("name"); q.add_argument("--message",required=True); q.add_argument("--approve",action="store_true")
     q=s.add_parser("workspace-rollback"); q.add_argument("name"); q.add_argument("--approve",action="store_true")
     q=s.add_parser("workspace-remove"); q.add_argument("name"); q.add_argument("--approve",action="store_true")
-    q=s.add_parser("quality-run"); q.add_argument("--checks",default="auto"); q.add_argument("--execute",action="store_true"); q.add_argument("--allow-network",action="store_true")
+    q=s.add_parser("quality-run"); q.add_argument("--checks",default="auto"); q.add_argument("--execute",action="store_true"); q.add_argument("--allow-network",action="store_true"); php_runtime.arguments(q)
     q=s.add_parser("patch-propose"); q.add_argument("brief"); q.add_argument("--provider",choices=("claude","codex"),default="claude"); q.add_argument("--execute",action="store_true"); q.add_argument("--confirm-sha")
     s.add_parser("extension-list")
     q=s.add_parser("extension-plan"); q.add_argument("name",choices=tuple(extensions.REGISTRY))
@@ -99,7 +99,12 @@ def main(argv=None):
         elif c=="workspace-create": out=workspace.create(root,a.name,a.base,a.apply)
         elif c=="stack": out={**languages.describe(root),"quality_selection":quality_selection.recommend(root),"environment":environments.inspect(root)}
         elif c in ("environment","php-detect"):
-            out=environments.inspect(root,["php"] if c=="php-detect" else None)
+            backend=php_runtime.select(root,php_runtime.options(a),a.probe)
+            families=["php"] if c=="php-detect" or backend["mode"]!="local" else None
+            out=environments.inspect(root,families,backend)
+            if c=="environment" and families is not None:
+                other=environments.inspect(root)
+                other["languages"].update(out["languages"]);out=other
             if a.save: common.save(root,".ai-toolkit/state/environment.json",out)
         elif c in ("compatibility","php-compatibility"):
             out=environments.compatibility(root,"php" if c=="php-compatibility" else a.language,a.target)
@@ -110,12 +115,12 @@ def main(argv=None):
         elif c=="security-status": out=skill_security.status(root)
         elif c=="workspace-list": out=workspace.listing(root)
         elif c=="workspace-patch": out=workspace.apply_patch(root,a.name,a.patch,a.apply,a.confirm_sha)
-        elif c=="workspace-quality": out=workspace.gate(root,a.name,a.checks.split(","),a.execute,a.allow_network)
+        elif c=="workspace-quality": out=workspace.gate(root,a.name,a.checks.split(","),a.execute,a.allow_network,php_selection=php_runtime.options(a))
         elif c=="workspace-commit": out=workspace.commit(root,a.name,a.message,a.approve)
         elif c=="workspace-rollback": out=workspace.rollback(root,a.name,a.approve)
         elif c=="workspace-remove": out=workspace.remove(root,a.name,a.approve)
         elif c=="quality-run":
-            out=quality_runner.run(root,a.checks.split(","),a.execute,a.allow_network)
+            out=quality_runner.run(root,a.checks.split(","),a.execute,a.allow_network,php_selection=php_runtime.options(a))
             if a.execute: common.save(root,".ai-toolkit/state/executed-quality.json",out)
         elif c=="patch-propose": out=patch_agent.propose(root,a.brief,a.provider,a.execute,a.confirm_sha)
         elif c=="extension-list": out=extensions.listing(root)
@@ -142,6 +147,7 @@ def main(argv=None):
             return 1
         if c in ("compatibility","php-compatibility") and out.get("candidate",{}).get("status")=="conflict": return 1
         if c in ("security-scan","skill-audit") and a.execute and not out["passed"]: return 1
+        if c in ("php-detect","environment") and a.probe and backend["status"]!="ready": return 1
         if c=="security-status" and not out["passed"]: return 1
         if c=="mcp-probe" and a.execute and out["status"]!="initialized":
             return 1

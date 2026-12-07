@@ -319,7 +319,7 @@ def apply(root,kit,expected,reviewed=False,osv_db=None):
     if originals!={p:before[p] for p in changes}:raise ValueError("Backup does not match approved plan")
     if report["skills"]:
         audit=kit.skill_security.audit_payload(payload,osv_db,False)
-        if not audit.get("passed"):raise ValueError("Mandatory central skill audit failed or incomplete")
+        if audit.get("passed") is not True:raise ValueError("Mandatory central skill audit failed or incomplete")
     # Recheck after the audit, including unchanged observations.
     report_after,before_after,changes_after,_=approved(root,kit,expected)
     if report_after!=report or before_after!=before or changes_after!=changes:raise ValueError("Plan changed during audit")

@@ -32,3 +32,19 @@ jobs:
           target="$(mktemp -d "$RUNNER_TEMP/toolkit-central.XXXXXX")"
           python scripts/install.py "$target" --layout central --engines claude,codex --apply --require-skill-audit
           python "$target/.ai-toolkit/runtime/cli.py" --project "$target" skill-inventory
+
+      - name: Required assisted migration smoke test
+        run: |
+          set -euo pipefail
+          target="$(mktemp -d "$RUNNER_TEMP/toolkit-migration.XXXXXX")"
+          python scripts/install.py "$target" --layout legacy --engines claude --agents reviewer --skills unit-testing --components memory --apply
+          printf '\nSynthetic migration note.\n' >> "$target/memory/PROJECT.md"
+          sha="$(python scripts/migrate.py "$target" migration-plan | python -c 'import json,sys; p=json.load(sys.stdin); assert p["eligible"]; print(p["sha256"])')"
+          python scripts/migrate.py "$target" migration-backup --confirm-sha "$sha" --apply
+          python scripts/migrate.py "$target" migration-apply --confirm-sha "$sha" --reviewed --apply
+          python scripts/migrate.py "$target" migration-verify --confirm-sha "$sha"
+          grep -q 'Synthetic migration note' "$target/.ai-toolkit/memory/PROJECT.md"
+          test ! -f "$target/memory/PROJECT.md"
+          python scripts/migrate.py "$target" migration-rollback --confirm-sha "$sha" --apply
+          grep -q 'Synthetic migration note' "$target/memory/PROJECT.md"
+          test ! -f "$target/.ai-toolkit/memory/PROJECT.md"

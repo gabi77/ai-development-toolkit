@@ -47,6 +47,8 @@ Rollback is an alternative to retaining a verified migration, not a required fin
 
 Writes are individually atomic. Ordinary errors attempt to restore completed writes. A killed process, concurrent writer, journal write failure, power loss or incomplete rollback may leave a recovery-required/applying/rolling-back journal. Inspect the preserved backups, use the independent backup and a reviewed recovery plan; automatic rollback is intentionally unavailable for uncertain partial migrations. No transaction or crash-safety guarantee. The migration does not inspect every application or plugin path, and the explicit confirmation is not a cryptographic signature.
 
+The required GitHub security workflow also exercises plan, backup, apply with the real scanner, verification and rollback on a synthetic single-skill installation. This does not certify every historical project.
+
 ## Manual fallback: separate candidate
 
 

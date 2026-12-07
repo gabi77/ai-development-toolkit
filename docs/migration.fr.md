@@ -47,6 +47,8 @@ La restauration est une alternative à la conservation de la migration validée,
 
 Les écritures individuelles sont atomiques. En cas d'erreur ordinaire, le moteur tente de restaurer les écritures effectuées. Une interruption brutale, écriture concurrente, défaillance du journal, coupure électrique ou restauration incomplète peut laisser un journal recovery-required/applying/rolling-back. Examiner les sauvegardes conservées et utiliser la sauvegarde indépendante avec un plan de récupération revu ; la restauration automatique est volontairement indisponible pour les migrations partielles incertaines. Aucune garantie transactionnelle après interruption brutale. Le moteur n'inspecte pas tous les chemins applicatifs ou de plugins, et la confirmation explicite ne constitue pas une signature cryptographique.
 
+La CI de sécurité obligatoire vérifie également le plan, la sauvegarde, l'application avec le scanner réel, la vérification et la restauration sur une installation fictive avec un skill. Ce test ne certifie pas tous les projets historiques.
+
 ## Solution manuelle : copie candidate distincte
 
 

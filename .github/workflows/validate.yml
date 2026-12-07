@@ -70,6 +70,10 @@ jobs:
           docker compose version
           python3 -m unittest discover -s tests -p test_php_integration.py -v
 
+      - name: Required synthetic repository benchmark smoke
+        if: matrix.php == '8.5'
+        run: python3 scripts/benchmark.py --sizes 1000 --repeats 1
+
   python-compatibility:
     runs-on: ubuntu-latest
     strategy:

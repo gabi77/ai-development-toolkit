@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 import os
+import stat
 from pathlib import Path
 import tempfile
 import sys
@@ -90,16 +91,125 @@ def payload(profiles, integrations, engines):
     out[".ai-toolkit/profile.md"] = ("# Active profiles\n\n" + "".join(f"- {p}: profiles/{p}.md\n" for p in profiles)).encode()
     return out
 
-def write_atomic(path, data):
+def write_atomic(path, data, mode=None):
+    """Replace bytes atomically; preserve existing permission bits when requested."""
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, name = tempfile.mkstemp(prefix=".toolkit-", dir=path.parent)
     try:
         with os.fdopen(fd, "wb") as file:
             file.write(data)
+            if mode is not None:
+                os.fchmod(file.fileno(), mode)
         os.replace(name, path)
     finally:
         if os.path.exists(name):
             os.unlink(name)
+
+
+def snapshot(path):
+    if not path.exists():
+        return None
+    if not path.is_file() or not stat.S_ISREG(path.stat().st_mode):
+        raise ValueError(f"Not a regular file: {path}")
+    return path.read_bytes(), stat.S_IMODE(path.stat().st_mode)
+
+
+def has_import(original, directive):
+    """Recognize standalone Markdown imports outside fenced code blocks."""
+    original.decode("utf-8-sig")
+    fence = None
+    for line in original.splitlines():
+        stripped = line.strip()
+        if stripped.startswith(b"\x60\x60\x60") or stripped.startswith(b"~~~"):
+            char = stripped[:1]
+            length = len(stripped) - len(stripped.lstrip(char))
+            if fence is None:
+                fence = (char, length)
+            elif char == fence[0] and length >= fence[1] and not stripped[length:].strip():
+                fence = None
+            continue
+        if fence is None and stripped == directive:
+            return True
+    if fence is not None:
+        raise ValueError("Unclosed Markdown code fence; reconcile instruction file manually")
+    return False
+
+
+def append_import(original, directive, guidance=b""):
+    if has_import(original, directive):
+        return original
+    newline = b"\r\n" if b"\r\n" in original else b"\n"
+    prefix = original
+    if prefix and not prefix.endswith(b"\n"):
+        prefix += newline
+    if prefix:
+        prefix += newline
+    if guidance:
+        prefix += guidance + newline + newline
+    return prefix + directive + newline
+
+
+def plan_backup(root, rel, original, planned):
+    backup = ".ai-toolkit/state/backups/" + rel + "." + digest(original)
+    path = safe_path(root, backup)
+    if path.exists():
+        if not path.is_file() or path.read_bytes() != original:
+            raise ValueError("Invalid existing instruction backup: " + rel)
+        if stat.S_IMODE(path.stat().st_mode) & 0o077:
+            raise ValueError("Instruction backup is not private: " + rel)
+    else:
+        planned.append((backup, original))
+
+
+def apply_transaction(root, writes, expected):
+    """Best-effort rollback on ordinary write errors; not crash-atomic or concurrent-safe."""
+    before = {}
+    created_dirs = set()
+    for rel, content in writes:
+        path = safe_path(root, rel)
+        before[rel] = snapshot(path)
+        if before[rel] != expected[rel]:
+            raise ValueError("File changed during planning: " + rel)
+        for parent in path.parents:
+            if parent == root:
+                break
+            if parent.exists() and not parent.is_dir():
+                raise ValueError(f"Parent is not a directory: {parent}")
+            if not parent.exists():
+                created_dirs.add(parent)
+    applied = []
+    try:
+        for rel, content in writes:
+            path = safe_path(root, rel)
+            previous = before[rel]
+            if snapshot(path) != previous:
+                raise ValueError("File changed during installation: " + rel)
+            mode = previous[1] if previous is not None else 0o600
+            write_atomic(path, content, mode)
+            applied.append((rel, content, mode))
+    except (OSError, ValueError, TypeError, KeyboardInterrupt) as exc:
+        failures = []
+        for rel, content, mode in reversed(applied):
+            try:
+                path = safe_path(root, rel)
+                if snapshot(path) != (content, mode):
+                    raise ValueError("File changed after installation write")
+                previous = before[rel]
+                if previous is None:
+                    path.unlink()
+                else:
+                    write_atomic(path, previous[0], previous[1])
+            except (OSError, ValueError, TypeError) as rollback_error:
+                failures.append(rel + ": " + str(rollback_error))
+        for path in sorted(created_dirs, key=lambda p: len(p.parts), reverse=True):
+            try:
+                path.rmdir()
+            except OSError:
+                pass
+        if failures:
+            raise OSError("Installation failed; rollback incomplete: " + "; ".join(failures)) from exc
+        raise OSError("Installation failed; completed writes rolled back: " + str(exc)) from exc
+
 
 def main(mode="install", argv=None):
     parser = argparse.ArgumentParser(description=f"{mode} AI toolkit {VERSION}; preview by default")
@@ -111,7 +221,7 @@ def main(mode="install", argv=None):
     parser.add_argument("--require-skill-audit",action="store_true",help="Require a complete static audit of the proposed managed skills before writing")
     parser.add_argument("--osv-db",help="Local OSV snapshot directory for the optional audit")
     parser.add_argument("--allow-audit-network",action="store_true",help="Allow dependency coordinates to be sent to OSV during the optional audit")
-    parser.add_argument("--force", action="store_true", help="overwrite conflicts except memory; requires --apply")
+    parser.add_argument("--force", action="store_true", help="overwrite only previously managed conflicts; never project instructions or memory; requires --apply")
     args = parser.parse_args(argv)
     try:
         root = args.target.expanduser().resolve(strict=True)
@@ -138,55 +248,60 @@ def main(mode="install", argv=None):
         data = payload(profiles, integrations, engines)
         previous = old.get("files", {})
         planned, conflicts, managed = [], [], {}
+        expected = {}
+        # Separate project-owned AGENTS.md from updatable toolkit guidance.
+        root_agents = safe_path(root, "AGENTS.md")
+        agents_before = snapshot(root_agents)
+        if agents_before is not None and digest(agents_before[0]) != previous.get("AGENTS.md"):
+            if agents_before[0] != data["AGENTS.md"] or has_import(agents_before[0], b"@.ai-toolkit/AGENTS.md"):
+                data[".ai-toolkit/AGENTS.md"] = data["AGENTS.md"]
         for rel, content in sorted(data.items()):
             dest = safe_path(root, rel)
-            expected = digest(content)
-            if dest.exists() and not dest.is_file():
-                raise ValueError(f"Not a regular file: {rel}")
-            if not dest.exists():
+            observed = snapshot(dest)
+            expected[rel] = observed
+            checksum = digest(content)
+            if observed is None:
                 print("ADD      ", rel)
                 planned.append((rel, content))
             else:
-                actual = digest(dest.read_bytes())
-                if actual == expected:
-                    print("UNCHANGED", rel)
-                elif rel == "CLAUDE.md" and content == b"@AGENTS.md\n":
-                    original = dest.read_bytes()
-                    # Never replace project-specific Claude instructions, even with --force.
-                    original.decode("utf-8")
-                    if b"@AGENTS.md" in original.splitlines():
-                        print("PRESERVE ", rel)
-                        continue
-                    newline = b"\r\n" if b"\r\n" in original else b"\n"
-                    merged = original + (newline if original and not original.endswith(b"\n") else b"") + newline + b"@AGENTS.md" + newline
-                    backup = ".ai-toolkit/state/backups/CLAUDE.md." + actual
-                    backup_path = safe_path(root, backup)
-                    if backup_path.exists():
-                        if not backup_path.is_file() or backup_path.read_bytes() != original:
-                            raise ValueError("Invalid existing CLAUDE.md backup")
+                original = observed[0]
+                actual = digest(original)
+                if rel in ("AGENTS.md", "CLAUDE.md") and actual != previous.get(rel):
+                    # An edited managed document or a pre-existing project document is project-owned.
+                    if rel == "CLAUDE.md":
+                        merged = append_import(original, b"@AGENTS.md")
+                    elif ".ai-toolkit/AGENTS.md" in data:
+                        merged = append_import(original, b"@.ai-toolkit/AGENTS.md",
+                            b"Read the referenced toolkit guidance when relevant. Project-specific constraints take precedence over generic recommendations.")
                     else:
-                        planned.append((backup, original))
-                    print("MERGE    ", rel)
-                    planned.append((rel, merged))
-                    # The merged document belongs to the project, not the toolkit.
+                        merged = original
+                    if merged != original:
+                        plan_backup(root, rel, original, planned)
+                        print("MERGE    ", rel)
+                        planned.append((rel, merged))
+                    else:
+                        print("PRESERVE ", rel)
+                    # No managed checksum for project-owned root instruction files.
                     continue
+                elif actual == checksum:
+                    print("UNCHANGED", rel)
                 elif rel.startswith("memory/"):
                     print("PRESERVE ", rel)
                     continue
-                elif actual == previous.get(rel) and mode == "update":
+                elif actual == previous.get(rel) and (mode == "update" or rel in ("AGENTS.md", "CLAUDE.md")):
                     print("UPDATE   ", rel)
                     planned.append((rel, content))
                 else:
                     print("CONFLICT ", rel)
                     conflicts.append((rel, content))
-            managed[rel] = expected
+            managed[rel] = checksum
         for rel in sorted(set(previous) - set(data)):
             print("RETAIN   ", rel, "(not removed; review manually)")
         if not args.apply:
             print("PREVIEW ONLY. No files were changed.")
             return 0
-        if conflicts and not args.force:
-            print("ABORTED: resolve conflicts before applying.")
+        if conflicts and (not args.force or any(rel not in previous for rel, _ in conflicts)):
+            print("ABORTED: resolve conflicts before applying; --force cannot overwrite unmanaged files.")
             return 2
         # Resolve all paths and parent directories before making any change.
         for rel, _ in planned + conflicts + [(MANIFEST, b"")]:
@@ -202,10 +317,18 @@ def main(mode="install", argv=None):
             if not audit["passed"]:
                 print("ABORTED: proposed managed skill audit failed or was incomplete.")
                 return 2
-        for rel, content in planned + (conflicts if args.force else []):
-            write_atomic(safe_path(root, rel), content)
         record = {"version": VERSION, "profiles": profiles, "integrations": integrations, "engines": engines, "files": managed}
-        write_atomic(safe_path(root, MANIFEST), (json.dumps(record, indent=2, sort_keys=True) + "\n").encode())
+        writes = planned + (conflicts if args.force else [])
+        # Establish the ignored state directory before writing private backups,
+        # and write backups before merging root instruction files.
+        writes.sort(key=lambda item: (0 if item[0] == ".ai-toolkit/state/.gitignore" else
+                                     1 if item[0].startswith(".ai-toolkit/state/backups/") else
+                                     3 if item[0] in ("AGENTS.md", "CLAUDE.md") else 2, item[0]))
+        writes.append((MANIFEST, (json.dumps(record, indent=2, sort_keys=True) + "\n").encode()))
+        for rel, _ in writes:
+            if rel not in expected:
+                expected[rel] = snapshot(safe_path(root, rel))
+        apply_transaction(root, writes, expected)
         print(f"INSTALLED {VERSION}: {len(planned)} changed; {len(conflicts)} overwritten.")
         return 0
     except (OSError, ValueError, TypeError) as exc:

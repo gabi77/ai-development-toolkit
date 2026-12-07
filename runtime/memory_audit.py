@@ -86,7 +86,9 @@ def staged(root,entries,rel):
 
 def chunks(text):
     # Lexical hints, not semantic equivalence. Ignore headings and import markers.
+    boilerplate={part.strip() for template in TEMPLATES.values() for part in re.split(r"\n\s*\n",template) if part.strip()}
     for block in re.split(r"\n\s*\n",text):
+        if block.strip() in boilerplate:continue
         lines=[l for l in block.splitlines() if not l.lstrip().startswith(("#","<!--"))]
         tokens=re.findall(r"\w+"," ".join(lines).casefold())
         if 8<=len(tokens)<=1024:yield tuple(tokens)

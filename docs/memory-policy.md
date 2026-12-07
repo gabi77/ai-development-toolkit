@@ -26,3 +26,5 @@ English: stage a manually sanitized Markdown copy under the ignored state direct
 English: local known-note audit, optional Git index inspection and strict review gate; saved dashboards are historical, not current attestations. No automatic hook or native-memory access. Findings are redacted; lexical overlaps are hints only.
 
 La détection des modèles inutilisés compare exactement les octets aux modèles canoniques de la 6.3.0 (avec adaptation central). Un modèle ancien différent n'est pas déclaré vierge. Les indications de doublons portent sur des paragraphes de 8 à 1 024 tokens lexicaux, au plus 128 paragraphes et 100 résultats ; ces limites n'invalident pas à elles seules le contrôle des secrets. Une note inchangée selon le manifeste n'est pas nécessairement vierge. Aucun retrait automatique.
+
+Les paragraphes standards des modèles sont exclus des comparaisons de doublons, afin de ne pas signaler les consignes communes comme des connaissances redondantes.

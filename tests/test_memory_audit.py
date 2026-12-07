@@ -82,3 +82,13 @@ class MemoryAuditTests(unittest.TestCase):
             self.assertEqual(report["unused_templates"],0)
             note.write_text("password:\n  synthetic-fixture")
             self.assertFalse(audit.audit(root)["gate_passed"])
+
+    def test_template_boilerplate_is_not_a_duplicate_hint(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            note=self.fixture(root)
+            for name in ("PROJECT","DECISIONS"):
+                (note.parent/(name+".md")).write_bytes((ROOT/"memory"/(name+".md")).read_bytes())
+            result=audit.audit(root)
+            self.assertEqual(result["unused_templates"],2)
+            self.assertEqual(result["duplicate_hints"],[])

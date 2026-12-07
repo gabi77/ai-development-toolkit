@@ -1,12 +1,17 @@
 name: Repository performance benchmarks
 on:
   workflow_dispatch:
+    inputs:
+      max_regression_percent:
+        description: Optional maximum increase per metric (blank for advisory)
+        required: false
+        type: string
 permissions:
   contents: read
 jobs:
   benchmark:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -14,10 +19,30 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
-      - name: Measure synthetic repositories
-        run: python3 scripts/benchmark.py --sizes 1000 10000 50000 > benchmark.json
+      - name: Checkout fixed reference
+        uses: actions/checkout@v4
+        with:
+          ref: 340009d42e5c83838d1ecbacc2df9a5dfc9ff9bc
+          path: .benchmark-baseline
+          persist-credentials: false
+      - name: Measure reference and current revision on the same runner
+        run: |
+          python3 .benchmark-baseline/scripts/benchmark.py --sizes 1000 10000 50000 --repeats 3 > baseline.json
+          python3 scripts/benchmark.py --sizes 1000 10000 50000 --repeats 3 > benchmark.json
+      - name: Compare measurements
+        env:
+          MAX_REGRESSION: ${{ inputs.max_regression_percent }}
+        shell: bash
+        run: |
+          args=()
+          if [[ -n "$MAX_REGRESSION" ]]; then args+=(--max-regression-percent="$MAX_REGRESSION"); fi
+          python3 scripts/compare_benchmarks.py baseline.json benchmark.json "${args[@]}" > comparison.json
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: toolkit-performance
-          path: benchmark.json
+          path: |
+            baseline.json
+            benchmark.json
+            comparison.json
           retention-days: 30

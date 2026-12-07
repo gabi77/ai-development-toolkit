@@ -2,7 +2,7 @@
 
 English | [Français](README.fr.md)
 
-[![Version 5.7.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 6.0.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![55 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -423,3 +423,7 @@ Run `python3 scripts/benchmark.py --sizes 1000 10000 50000` on Linux to measure 
 ### Local quality observability (5.7.0)
 
 Opt in with `quality-run --checks auto --execute --record-history` or the corresponding workspace command. SQLite retains at most 200 completed runs, including failures, with check/status/duration/blocking metrics only. `dashboard --history-limit 20` and `dashboard-html --history-limit 20` show recent outcomes and per-check timing. No telemetry leaves the project; preview never records history. Existing latest-run reports remain unchanged. History is local evidence, not tamper-proof audit proof.
+
+### 6.0.0 — Industrialization
+
+The release gate includes real update tests from pinned 5.5.0 and 5.7.0 commits in both layouts. The manual benchmark workflow compares the current revision with fixed 5.7.0 on the same runner, using 1k/10k/50k fixtures and three repeats. Use `python3 scripts/compare_benchmarks.py baseline.json benchmark.json` for an advisory comparison or add `--max-regression-percent 25` to explicitly fail on a chosen tolerance. No default threshold is claimed to be calibrated. See [6.0 release criteria](docs/stability-6.md).

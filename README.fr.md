@@ -2,7 +2,7 @@
 
 [English](README.md) | Français
 
-[![Version 5.7.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 6.0.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![55 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -423,3 +423,7 @@ Lancer `python3 scripts/benchmark.py --sizes 1000 10000 50000` sous Linux pour m
 ### Observabilité locale (5.7.0)
 
 Activer explicitement `quality-run --checks auto --execute --record-history` ou la commande workspace correspondante. SQLite conserve au plus 200 exécutions terminées, échecs compris, avec uniquement le contrôle, statut, durée et caractère bloquant. `dashboard --history-limit 20` et `dashboard-html --history-limit 20` affichent les résultats récents et les durées par contrôle. Aucune télémétrie externe ; la prévisualisation ne conserve rien. Les rapports existants restent inchangés. L'historique local n'est pas une preuve d'audit infalsifiable.
+
+### 6.0.0 — Industrialisation
+
+Le release gate comprend des tests réels de mise à jour depuis les commits figés 5.5.0 et 5.7.0, dans les deux layouts. Le workflow manuel compare la révision actuelle à la 5.7.0 sur le même runner, avec des fixtures de 1 000, 10 000 et 50 000 fichiers et trois répétitions. Utiliser `python3 scripts/compare_benchmarks.py baseline.json benchmark.json` pour une comparaison indicative, ou ajouter `--max-regression-percent 25` pour imposer explicitement une tolérance choisie. Aucun seuil par défaut n'est présenté comme calibré. Voir les [critères de stabilité 6.0](docs/stability-6.md).

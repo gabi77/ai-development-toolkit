@@ -74,6 +74,24 @@ jobs:
         if: matrix.php == '8.5'
         run: python3 scripts/benchmark.py --sizes 1000 --repeats 1
 
+      - name: Checkout trusted 5.5.0 historical source
+        if: matrix.php == '8.5'
+        uses: actions/checkout@v4
+        with:
+          ref: 9182a79dd7815b8008b1dcdc04cb45e8e1ba3a1e
+          path: .historical-55
+          persist-credentials: false
+      - name: Checkout trusted 5.7.0 historical source
+        if: matrix.php == '8.5'
+        uses: actions/checkout@v4
+        with:
+          ref: 340009d42e5c83838d1ecbacc2df9a5dfc9ff9bc
+          path: .historical-57
+          persist-credentials: false
+      - name: Required historical update compatibility
+        if: matrix.php == '8.5'
+        run: python3 scripts/verify_upgrade.py .historical-55 .historical-57
+
   python-compatibility:
     runs-on: ubuntu-latest
     strategy:

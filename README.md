@@ -2,7 +2,7 @@
 
 English | [Français](README.fr.md)
 
-[![Version 5.0.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 5.0.1](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![53 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -21,6 +21,8 @@ English | [Français](README.fr.md)
 [![Skills: selectable](docs/badges/skill-selection.svg)](docs/skill-selection.md)
 
 [![Layout: modular / central](docs/badges/modular-layout.svg)](docs/modular-layout.md)
+
+[![Migration: manual guide](docs/badges/migration.svg)](docs/migration.md)
 
 [![CI](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml) · [Releases](https://github.com/gabi77/ai-development-toolkit/releases) · [Changelog](CHANGELOG.md)
 
@@ -316,6 +318,10 @@ python3 scripts/update.py /path/to/project --apply
 
 Updates replace unchanged managed files, preserve edited memory notes and report conflicts. Existing project-owned instruction documents are preserved; the installer adds missing imports and stores private backups. `--force` cannot overwrite unrelated project files. Ordinary write errors trigger best-effort rollback; a crash, concurrent edits or rollback failures still require manual recovery. Review the preview first. V1 installations without a manifest require manual reconciliation. See [safe installation and recovery](docs/safe-install.md).
 
+### Migrate a legacy installation
+
+Migration is optional: existing installations can keep their original layout and receive updates. To move to the central layout, follow the [manual migration guide](docs/migration.md) ([French version](docs/migration.fr.md)). Inventory managed and customized files, back up the original project, prepare a separate application-only candidate, preview the central installation and verify it before adoption. Never remove the original manifest to bypass the layout guard. There is no automated migration or rollback command in V5.0.1; the V5.1.0 migration engine is planned.
+
 ## Documentation
 
 | Guide | Scope |
@@ -324,6 +330,7 @@ Updates replace unchanged managed files, preserve edited memory notes and report
 | [PHP guidance](docs/php-guidance.md) | Plain PHP, framework standards and version evidence |
 | [PHP runtimes](docs/php-runtime.md) | Explicit local, Docker and Compose execution |
 | [Adaptive quality](docs/adaptive-quality.md) | Version evidence, constraints and quality checks |
+| [Manual migration](docs/migration.md) | Inventory, backup, central candidate, validation and recovery |
 | [Modular layout](docs/modular-layout.md) | Central paths, selected agents/modules and migration limits |
 | [Skill selection](docs/skill-selection.md) | Local inventory, exclusions and collision rules |
 | [Skill security](docs/skill-security.md) | Scanner setup, audit, policy and CI |

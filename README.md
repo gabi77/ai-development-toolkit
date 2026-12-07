@@ -2,9 +2,9 @@
 
 English | [Français](README.fr.md)
 
-[![Version 4.6.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 5.0.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
-[![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![52 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
+[![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![53 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
 [![Node.js: supported](docs/badges/node.svg)](standards/javascript.md) [![TypeScript: supported](docs/badges/typescript.svg)](profiles/typescript.md) [![Docker: supported](docs/badges/docker.svg)](profiles/docker.md) [![Terraform: supported](docs/badges/terraform.svg)](profiles/terraform.md)
 
@@ -19,6 +19,8 @@ English | [Français](README.fr.md)
 [![PHP guidance: framework-aware](docs/badges/php-guidance.svg)](docs/php-guidance.md)
 
 [![Skills: selectable](docs/badges/skill-selection.svg)](docs/skill-selection.md)
+
+[![Layout: modular / central](docs/badges/modular-layout.svg)](docs/modular-layout.md)
 
 [![CI](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml) · [Releases](https://github.com/gabi77/ai-development-toolkit/releases) · [Changelog](CHANGELOG.md)
 
@@ -38,7 +40,7 @@ The toolkit lives in the target repository. It does not replace your framework, 
 | Skill security | Pinned SkillSpector 2.13.9, static audit, mirror integrity, SHA-256 report binding and optional install/update gate |
 | Release automation | Required PHP matrix and skill audit on the same commit; exact-run release verification |
 | Integrations | 25-extension catalogue, local Understand Anything graph and Design Extract token bridges, optional MCP and host-plugin setup guides |
-| Portability | 52 CLI commands, GitHub Actions, Bitbucket example, local Git and other hosts with their own CI |
+| Portability | 53 CLI commands, GitHub Actions, Bitbucket example, local Git and other hosts with their own CI |
 
 ## Quick start
 
@@ -47,11 +49,47 @@ Requires Git and Python 3.11+ (with SQLite FTS5 for memory search). Install your
 ```bash
 git clone https://github.com/gabi77/ai-development-toolkit.git ai-development-toolkit
 cd ai-development-toolkit
-python3 scripts/install.py /path/to/project --profile auto
-python3 scripts/install.py /path/to/project --profile auto --apply
+python3 scripts/install.py /path/to/project --layout central --profile auto
+python3 scripts/install.py /path/to/project --layout central --profile auto --apply
 ```
 
 The first command previews the changes; the second writes them. Existing project-owned `CLAUDE.md` and `AGENTS.md` are merged non-destructively; use `--engines claude` for a Claude-only project. See [safe installation](docs/safe-install.md). Run the desired AI client from the target project. The installed agents read the active profiles from `.ai-toolkit/profile.md`.
+
+### Compact and modular installation
+
+For a new project, use `--layout central`. Existing installations keep their layout; the historical layout remains the CLI default for backward compatibility. The repository still contains the full catalogue, but the installer can select individual agents, skills and optional modules.
+
+```bash
+python3 scripts/install.py /path/to/project \
+  --layout central --profile auto --engines claude \
+  --agents reviewer,security-auditor,performance-auditor \
+  --skills project-discovery,dependency-audit,unit-testing \
+  --components none
+```
+
+This previews a compact review-oriented installation without memory, template or hook files. Add `--apply` after inspecting the plan. Use `--components memory,templates,hooks` to choose optional modules; all are selected by default. Use `--agents all` or `--agents none` for the whole role catalogue or no native agents.
+
+```text
+project/
+├── AGENTS.md                   # Root guidance / project instructions
+├── CLAUDE.md                   # Only for Claude
+├── .claude/agents/             # Selected Claude agents
+├── .claude/skills/             # Selected Claude skills
+├── .ai-toolkit/
+│   ├── AGENTS.md               # Toolkit-specific guidance
+│   ├── agents/                 # Selected canonical contracts
+│   ├── skills/                 # Selected canonical skills
+│   ├── standards/
+│   ├── profiles/
+│   ├── workflows/
+│   ├── runtime/
+│   ├── profile.md
+│   ├── manifest.json
+│   └── state/                  # Local ignored reports / backups
+└── templates/                  # Existing application directory, untouched
+```
+
+Codex installations additionally use the selected native `.codex/agents/` and `.agents/skills/` paths. The optional module directories and selected integration guides live under `.ai-toolkit/` in central mode. No hook or MCP activation is automatic. Check the selection with `installation-status` or `doctor.py`. Layout changes on an existing manifest are refused rather than silently moving project files. See [central layout and migration boundaries](docs/modular-layout.md).
 
 ## Supported stacks
 
@@ -70,7 +108,7 @@ Examples:
 ```bash
 python3 scripts/install.py /path/to/project --profile python-core,fastapi --apply
 python3 scripts/install.py /path/to/project --profile magento,typescript,aws --apply
-python3 scripts/install.py /path/to/project --profile auto --engines codex --apply
+python3 scripts/install.py /path/to/project --layout central --profile auto --engines codex --apply
 ```
 
 ### Framework-aware PHP guidance
@@ -124,7 +162,7 @@ Writes require approval where specified by the role. Actual permissions depend o
 | [release-management](skills/release-management/SKILL.md) | Prepare versions and release checks |
 | [seo-geo-audit](skills/seo-geo-audit/SKILL.md) | Review indexability and structured data |
 
-The canonical files are in `skills/`, with native copies for Claude and Codex. The skills are instructions, not executable programs.
+Canonical source files are in `skills/` in this repository. Central installations place selected canonical skills in `.ai-toolkit/skills/`; native client copies stay in their required discovery paths. The skills are instructions, not executable programs.
 
 ### Select skills and preserve existing extensions
 
@@ -136,7 +174,7 @@ python3 scripts/install.py /path/to/project --engines claude --skills project-di
 python3 .ai-toolkit/runtime/cli.py skill-inventory
 ```
 
-Add --apply after reviewing the preview. The selection is recorded in the manifest and retained by updates. Existing third-party skills remain untouched. Use --known-skill-names to declare names from personal or plugin scopes without reading those directories. For an existing installation, move or remove deselected managed skill files yourself after review; nothing is automatically deleted. See [skill selection and collisions](docs/skill-selection.md). The repository release audit still scans all 18 skills.
+Add --apply after reviewing the preview. The selection is recorded in the manifest and retained by updates. Existing third-party skills remain untouched. Use --known-skill-names to declare names from personal or plugin scopes without reading those directories. For an existing installation, move or remove deselected managed skill files yourself after review; nothing is automatically deleted. See [skill selection and collisions](docs/skill-selection.md). The repository release audit still scans all 18 source skills and additionally audits the complete transformed central installation payload.
 
 ## Run checks
 
@@ -282,10 +320,11 @@ Updates replace unchanged managed files, preserve edited memory notes and report
 
 | Guide | Scope |
 | --- | --- |
-| [CLI reference](docs/cli-reference.md) | All 52 runtime commands |
+| [CLI reference](docs/cli-reference.md) | All 53 runtime commands |
 | [PHP guidance](docs/php-guidance.md) | Plain PHP, framework standards and version evidence |
 | [PHP runtimes](docs/php-runtime.md) | Explicit local, Docker and Compose execution |
 | [Adaptive quality](docs/adaptive-quality.md) | Version evidence, constraints and quality checks |
+| [Modular layout](docs/modular-layout.md) | Central paths, selected agents/modules and migration limits |
 | [Skill selection](docs/skill-selection.md) | Local inventory, exclusions and collision rules |
 | [Skill security](docs/skill-security.md) | Scanner setup, audit, policy and CI |
 | [Security policy](SECURITY.md) | Vulnerability reporting |

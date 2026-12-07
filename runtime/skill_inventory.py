@@ -4,6 +4,7 @@ import os
 import stat
 from pathlib import Path
 from common import safe,load
+import layout
 
 NAMES=("api-design","architecture-mapping","browser-testing","clean-code","context-management",
        "cross-review","dependency-audit","jira-ticket","php-upgrade","project-discovery",
@@ -43,8 +44,8 @@ def selection(value=None,exclude=None,old=None):
     excluded=parse_names(exclude or "",NAMES)
     return [n for n in NAMES if n in selected and n not in excluded]
 
-def roots(engines):
-    return ["skills"]+[p for e,p in (("claude",".claude/skills"),("codex",".agents/skills")) if e in engines]
+def roots(engines,installation_layout="legacy"):
+    return [layout.path("skills",installation_layout)]+[p for e,p in (("claude",".claude/skills"),("codex",".agents/skills")) if e in engines]
 
 def header(path):
     if path.is_symlink() or not path.is_file() or not stat.S_ISREG(path.stat().st_mode):
@@ -73,14 +74,14 @@ def selected_from_manifest(record):
     if not record:return None
     return [n for n in NAMES if "skills/"+n+"/SKILL.md" in record.get("files",{})]
 
-def inventory(root,engines,selected,previous,known=()):
+def inventory(root,engines,selected,previous,known=(),installation_layout="legacy"):
     """Project roots only. Personal/plugin/built-in names can be supplied explicitly."""
     selected=set(selected)
     entries=[]
     unknown=[]
     blockers=[]
     hints=[]
-    active=roots(engines)
+    active=roots(engines,installation_layout)
     limit=0
     for prefix in active:
         path=safe(root,prefix)
@@ -156,4 +157,4 @@ def report(root,requested=None,exclude=None,known=None):
     selected=selection(requested,exclude,selected_from_manifest(record))
     saved=record.get("known_skill_names",[])
     if not isinstance(saved,list) or any(not isinstance(n,str) or not NAME.fullmatch(n) for n in saved):raise ValueError("Invalid manifest external skill names")
-    return inventory(root,engines,selected,record.get("files",{}),parse_names(known if known is not None else ",".join(saved)))
+    return inventory(root,engines,selected,record.get("files",{}),parse_names(known if known is not None else ",".join(saved)),layout.name(record))

@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.0.0
+- Add an explicit central layout for new projects, keeping source catalogue and native discovery paths unchanged. Legacy installations retain their layout; no automatic migration.
+- Select native/canonical agents and optional memory, templates and hooks modules. Persist selections, refuse destructive deselection, route memory and hooks through installed paths and block incomplete advisory role chains.
+- Add installation-status CLI and dashboard/doctor diagnostics, eight modular-layout regression tests and real central payload audit in the existing mandatory release workflow.
+- Refresh bilingual README examples, 53-command badge, layout badge, CLI reference and migration boundaries. No automatic external plugin, hook or MCP activation.
+
 ## 4.6.0
 - Add bounded project skill inventory, explicit allowlist/exclusions and user-declared external names. Refuse collisions and extra unmanaged skill content even with --force.
 - Preserve selection in the manifest; refuse deselection of still-present managed skill files rather than automatically deleting or renaming them.

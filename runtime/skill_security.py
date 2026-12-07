@@ -11,6 +11,7 @@ import tempfile
 import time
 from common import safe,save,load
 import skill_inventory
+import layout
 
 VERSION="2.13.9"
 UPSTREAM="9af01233e8f77a83c230829787e243e56d5c24e7"
@@ -70,7 +71,8 @@ def managed_collection(root,record):
     if not names or not isinstance(engines,list) or not engines or any(e not in ("claude","codex") for e in engines) or not isinstance(owned,dict):
         raise ValueError("No valid selected toolkit skill scope")
     copies={}
-    for prefix in skill_inventory.roots(engines):
+    canonical_prefix=layout.path("skills",layout.name(record))
+    for prefix in skill_inventory.roots(engines,layout.name(record)):
         files={}
         for name in names:
             relative=prefix+"/"+name
@@ -82,7 +84,7 @@ def managed_collection(root,record):
             files.update({name+"/"+p:v for p,v in actual.items()})
         if len(files)>MAX_FILES or sum(map(len,files.values()))>MAX_BYTES:raise ValueError("Skill collection limit exceeded")
         copies[prefix]=files
-    canonical=copies["skills"]
+    canonical=copies[canonical_prefix]
     if any(v!=canonical for v in copies.values()):raise ValueError("Selected skill mirrors differ")
     return canonical,copies,sorted(names)
 
@@ -204,10 +206,12 @@ def status(root):
 def audit_payload(payload,osv_db=None,allow_network=False):
     # Scan exactly the bytes to be installed, including matching native mirrors.
     copies={}
-    for prefix in ROOTS:
+    canonical_prefix=".ai-toolkit/skills" if any(p.startswith(".ai-toolkit/skills/") for p in payload) else "skills"
+    if canonical_prefix!="skills" and any(p.startswith("skills/") for p in payload):raise ValueError("Mixed canonical skill layouts")
+    for prefix in (canonical_prefix,*ROOTS[1:]):
         files={p[len(prefix)+1:]:v for p,v in payload.items() if p.startswith(prefix+"/")}
         if files:copies[prefix]=files
-    canonical=copies.get("skills",{})
+    canonical=copies.get(canonical_prefix,{})
     names=sorted({p.split("/")[0] for p in canonical if p.count("/")==1 and p.endswith("/SKILL.md")})
     if not names or len(names)>32 or any(not NAME.fullmatch(n) for n in names) or any("/" not in p or p.split("/")[0] not in names for p in canonical) or any(v!=canonical for v in copies.values()):
         raise ValueError("Invalid proposed skill payload")

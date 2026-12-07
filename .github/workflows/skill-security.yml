@@ -25,3 +25,10 @@ jobs:
           echo "$RUNNER_TEMP/skillspector/bin" >> "$GITHUB_PATH"
       - name: Required static skill security audit
         run: python scripts/security-scan.py --execute
+
+      - name: Required central layout payload audit
+        run: |
+          set -euo pipefail
+          target="$(mktemp -d "$RUNNER_TEMP/toolkit-central.XXXXXX")"
+          python scripts/install.py "$target" --layout central --engines claude,codex --apply --require-skill-audit
+          python "$target/.ai-toolkit/runtime/cli.py" --project "$target" skill-inventory

@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 import shutil
 from toolkit import manifest, detect, safe_path, digest, VERSION
-import environments, php_runtime, skill_inventory
+import environments, php_runtime, skill_inventory, layout
 import json
 
 def main():
@@ -32,6 +32,7 @@ def main():
             print("No toolkit manifest")
             return 1
         print("Installed version:", data.get("version"))
+        print("Installation selection:",json.dumps(layout.describe(root),ensure_ascii=True))
         problems = 0
         for name, expected in sorted(data["files"].items()):
             path = safe_path(root, name)

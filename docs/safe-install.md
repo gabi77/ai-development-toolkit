@@ -40,4 +40,4 @@ Les documents CLAUDE.md et AGENTS.md propres au projet ne sont jamais remplacés
 
 --force est limité aux conflits sur les fichiers déjà gérés, hors documents d’instructions personnalisés et notes de mémoire. En cas de conflit avec un fichier du projet, rapprocher les contenus manuellement. En cas d'erreur d'écriture, le retour arrière est effectué dans la mesure du possible ; aucune garantie de restauration après un arrêt brutal ou en présence d'écritures concurrentes.
 
-La disposition historique des composants reste inchangée. Depuis la v4.6.0, la sélection des skills et les collisions sont contrôlées avant écriture ; voir [le guide de sélection](skill-selection.md).
+Depuis la v5.0.0, une nouvelle installation peut centraliser ses composants avec --layout central ; les installations existantes conservent leur disposition. Voir [architecture modulaire](modular-layout.md). Depuis la v4.6.0, la sélection des skills et les collisions sont contrôlées avant écriture ; voir [le guide de sélection](skill-selection.md).

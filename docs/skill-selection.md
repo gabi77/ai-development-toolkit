@@ -10,7 +10,7 @@ python3 scripts/install.py /path/to/project --engines claude --exclude-skills se
 python3 scripts/install.py /path/to/project --engines claude --skills none
 ```
 
-The commands preview only. Add --apply after reviewing the inventory and the proposed writes. Use --skills all to reselect all available skills. --skills none explicitly selects zero skills; agents and other legacy components remain installed. The manifest retains the selected names and any user-declared external names on update. Exclusions apply to the current selection. The layout and agent/memory/template selection are unchanged.
+The commands preview only. Add --apply after reviewing the inventory and the proposed writes. Use --skills all to reselect all available skills. --skills none explicitly selects zero skills; agents and other legacy components remain installed. The manifest retains the selected names and any user-declared external names on update. Exclusions apply to the current selection. Since v5.0.0, use the [modular layout](modular-layout.md) guide for central paths and independent agent/module selection.
 
 ## Inspect collisions
 

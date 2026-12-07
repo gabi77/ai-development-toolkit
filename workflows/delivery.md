@@ -1,8 +1,8 @@
-# Workflow d'intervention sur un projet PHP/Symfony
+# Workflow d'intervention sur un projet logiciel
 
 ## 1. Qualification
 
-Confirmer le comportement attendu, la branche et le diff, la version PHP/Symfony, les interfaces exposées et les tests. Identifier si l'opération est à comportement constant, un changement de contrat ou une nouvelle fonctionnalité.
+Confirmer le comportement attendu, la branche et le diff, les versions et frameworks pertinents, les interfaces exposées et les tests. Identifier si l'opération est à comportement constant, un changement de contrat ou une nouvelle fonctionnalité.
 
 ## 2. Attribution claire
 
@@ -15,7 +15,7 @@ Confirmer le comportement attendu, la branche et le diff, la version PHP/Symfony
 
 ## 3. Conditions d'arrêt et approbation
 
-Demander une décision avant de modifier : contrat HTTP ou JSON, schéma Doctrine ou migration, fichier généré utilisé par un tiers, interface partagée, route publique, identifiant externe, permissions et authentification, dépendance majeure, suppression de code ou changement susceptible de modifier un comportement métier. Expliquer le coût de compatibilité, la solution alternative, la migration éventuelle et le plan de retour arrière.
+Demander une décision avant de modifier : contrat HTTP ou JSON, schéma de données ou migration, fichier généré utilisé par un tiers, interface partagée, route publique, identifiant externe, permissions et authentification, dépendance majeure, suppression de code ou changement susceptible de modifier un comportement métier. Expliquer le coût de compatibilité, la solution alternative, la migration éventuelle et le plan de retour arrière.
 
 Pour un renommage, séparer les **identifiants internes** (autorisés après analyse de tous les usages) des **identifiants contractuels** (pas de modification par défaut). Une conversion français → anglais ne justifie jamais à elle seule une rupture de contrat.
 
@@ -42,4 +42,4 @@ Documenter l'objectif, les changements exacts, les vérifications réellement ex
 
 ## 8. V2 orchestration
 
-For complex work: project-discovery → planner → architect → human approval when required → existing implementer/refactorer/naming-psr → test-engineer → reviewer and relevant security/performance auditors → documentation-engineer → human release decision. Small changes may use the shorter original flow. Read active profiles from .ai-toolkit/profile.md and memory selectively. Reuse the skills by name; never invoke all agents by default. Independent reviews use the same frozen diff; cross-provider review is opt-in. Preserve actual test evidence and update memory only with permission.
+For complex work: project-discovery → planner → architect → human approval when required → existing implementer/refactorer/naming-psr → test-engineer → reviewer and relevant security/performance auditors → documentation-engineer → human release decision. Small changes may use the shorter original flow. Read active profiles and the installed role/module selection from .ai-toolkit/profile.md. Use memory only if installed and relevant. If a suggested role is unavailable, assign an authorized human review instead of inventing an available agent. Reuse the skills by name; never invoke all agents by default. Independent reviews use the same frozen diff; cross-provider review is opt-in. Preserve actual test evidence and update memory only with permission.

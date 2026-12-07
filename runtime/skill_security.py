@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 import time
 from common import safe,save,load
+import skill_inventory
 
 VERSION="2.13.9"
 UPSTREAM="9af01233e8f77a83c230829787e243e56d5c24e7"
@@ -43,6 +44,9 @@ def read_tree(path):
 def collection(root,require_all=False):
     """All regular files, including hidden files, must match across installed mirrors."""
     root=Path(root).resolve()
+    record=load(root,skill_inventory.MANIFEST,{}) if not require_all else {}
+    if isinstance(record,dict) and "skills" in record:
+        return managed_collection(root,record)
     canonical=read_tree(safe(root,"skills"))
     names={p.split("/")[0] for p in canonical if p.endswith("/SKILL.md") and p.count("/")==1}
     if not names or len(names)>32 or any(not NAME.fullmatch(n) for n in names):
@@ -56,6 +60,30 @@ def collection(root,require_all=False):
             mirror=read_tree(path)
             if mirror!=canonical:raise ValueError("Skill mirror differs: "+prefix)
             copies[prefix]=mirror
+    return canonical,copies,sorted(names)
+
+def managed_collection(root,record):
+    """Scan selected managed skill directories, not unrelated project/plugin skills."""
+    names=skill_inventory.selected_from_manifest(record)
+    engines=record.get("engines")
+    owned=record.get("files")
+    if not names or not isinstance(engines,list) or not engines or any(e not in ("claude","codex") for e in engines) or not isinstance(owned,dict):
+        raise ValueError("No valid selected toolkit skill scope")
+    copies={}
+    for prefix in skill_inventory.roots(engines):
+        files={}
+        for name in names:
+            relative=prefix+"/"+name
+            actual=read_tree(safe(root,relative))
+            if "SKILL.md" not in actual or any(relative+"/"+p not in owned for p in actual):
+                raise ValueError("Unmanaged or missing file inside selected skill: "+relative)
+            expected={p[len(relative)+1:] for p in owned if p.startswith(relative+"/")}
+            if set(actual)!=expected:raise ValueError("Missing managed skill file: "+relative)
+            files.update({name+"/"+p:v for p,v in actual.items()})
+        if len(files)>MAX_FILES or sum(map(len,files.values()))>MAX_BYTES:raise ValueError("Skill collection limit exceeded")
+        copies[prefix]=files
+    canonical=copies["skills"]
+    if any(v!=canonical for v in copies.values()):raise ValueError("Selected skill mirrors differ")
     return canonical,copies,sorted(names)
 
 def fingerprint(copies):
@@ -140,7 +168,7 @@ def scan(root,execute=False,osv_db=None,allow_network=False,require_all=False):
     canonical,copies,names=collection(root,require_all)
     digest=fingerprint(copies)
     result=run_snapshot(canonical,names,execute,osv_db,allow_network)
-    result.update(sha256=digest,mirrors=list(copies))
+    result.update(sha256=digest,mirrors=list(copies),scope="selected toolkit skills only" if not require_all and "skills" in load(root,skill_inventory.MANIFEST,{}) else "full collection",external_skills_audited=False)
     if execute:
         try: unchanged=fingerprint(collection(root,require_all)[1])==digest
         except (OSError,ValueError):unchanged=False

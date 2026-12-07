@@ -12,6 +12,7 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1] / 'runtime'))
 from languages import PROFILES, detect, expand, standard_paths
 import skill_security
+import skill_inventory
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = (ROOT / "VERSION").read_text().strip()
@@ -61,8 +62,9 @@ def manifest(root):
             raise ValueError(f"Invalid checksum: {name}")
     return data
 
-def payload(profiles, integrations, engines):
+def payload(profiles, integrations, engines, skills=None):
     out = {}
+    selected = set(skill_inventory.NAMES if skills is None else skills)
     def include(relative):
         p = safe_path(ROOT, relative)
         paths = sorted(p.rglob("*")) if p.is_dir() else [p]
@@ -70,7 +72,10 @@ def payload(profiles, integrations, engines):
             if f.is_symlink():
                 raise ValueError(f"Source symlink: {f}")
             if f.is_file() and "__pycache__" not in f.parts and f.suffix != ".pyc":
-                out[f.relative_to(ROOT).as_posix()] = f.read_bytes()
+                rel=f.relative_to(ROOT).as_posix()
+                if any(rel.startswith(p+"/") and rel[len(p)+1:].split("/")[0] not in selected for p in skill_inventory.ROOTS):
+                    continue
+                out[rel] = f.read_bytes()
     for name in ("AGENTS.md", "agents", "standards", "workflows", "skills", "templates", "hooks", "memory"):
         include(name)
     for file in sorted((ROOT / "runtime").glob("*.py")):
@@ -218,6 +223,9 @@ def main(mode="install", argv=None):
     parser.add_argument("--profile", default=None, help="auto or comma-separated profile names")
     parser.add_argument("--integrations", default=None, help="comma-separated opt-in configuration examples")
     parser.add_argument("--engines", default=None, help="claude,codex")
+    parser.add_argument("--skills",default=None,help="all, none, or comma-separated canonical skill names")
+    parser.add_argument("--exclude-skills",default=None,help="comma-separated toolkit skills to omit")
+    parser.add_argument("--known-skill-names",default="",help="external personal/plugin/built-in skill names to check without reading home directories")
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--require-skill-audit",action="store_true",help="Require a complete static audit of the proposed managed skills before writing")
     parser.add_argument("--osv-db",help="Local OSV snapshot directory for the optional audit")
@@ -249,8 +257,14 @@ def main(mode="install", argv=None):
         engines = choices(args.engines if args.engines is not None else ",".join(old.get("engines", ["claude", "codex"])), ("claude", "codex"))
         if not engines:
             raise ValueError("Select at least one engine")
-        data = payload(profiles, integrations, engines)
         previous = old.get("files", {})
+        selected_skills=skill_inventory.selection(args.skills,args.exclude_skills,skill_inventory.selected_from_manifest(old))
+        inventory=skill_inventory.inventory(root,engines,selected_skills,previous,skill_inventory.parse_names(args.known_skill_names))
+        print("SKILL INVENTORY:",json.dumps(inventory,ensure_ascii=True))
+        data = payload(profiles, integrations, engines, selected_skills)
+        retained_skills=[rel for rel in previous if any(rel.startswith(p+"/") for p in skill_inventory.ROOTS) and rel not in data and safe_path(root,rel).exists()]
+        if retained_skills:
+            print("REVIEW REQUIRED: move or remove deselected managed skill files manually before applying:",json.dumps(retained_skills))
         planned, conflicts, managed = [], [], {}
         expected = {MANIFEST: manifest_before}
         # Separate project-owned AGENTS.md from updatable toolkit guidance.
@@ -307,6 +321,9 @@ def main(mode="install", argv=None):
         if not args.apply:
             print("PREVIEW ONLY. No files were changed.")
             return 0
+        if not inventory["passed"] or retained_skills:
+            print("ABORTED: resolve skill collisions or retained deselected files before applying; --force cannot bypass this check.")
+            return 2
         if conflicts and (not args.force or any(rel not in previous for rel, _ in conflicts)):
             print("ABORTED: resolve conflicts before applying; --force cannot overwrite unmanaged files.")
             return 2
@@ -324,7 +341,7 @@ def main(mode="install", argv=None):
             if not audit["passed"]:
                 print("ABORTED: proposed managed skill audit failed or was incomplete.")
                 return 2
-        record = {"version": VERSION, "profiles": profiles, "integrations": integrations, "engines": engines, "files": managed}
+        record = {"version": VERSION, "profiles": profiles, "integrations": integrations, "engines": engines, "skills": selected_skills, "files": managed}
         writes = planned + (conflicts if args.force else [])
         # Establish the ignored state directory before writing private backups,
         # and write backups before merging root instruction files.

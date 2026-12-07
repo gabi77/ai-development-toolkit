@@ -44,4 +44,4 @@ Depuis la v5.0.0, une nouvelle installation peut centraliser ses composants avec
 
 ## Layout migration / Migration de disposition
 
-See the [manual migration guide](migration.md) / [guide de migration en français](migration.fr.md). The existing layout guard remains unchanged; do not use --force or remove a manifest to bypass it.
+See the [assisted migration guide](migration.md) / [guide de migration en français](migration.fr.md). The existing layout guard remains unchanged; do not use --force or remove a manifest to bypass it.

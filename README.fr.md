@@ -2,7 +2,7 @@
 
 [English](README.md) | Français
 
-[![Version 5.0.1](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 5.1.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![53 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -22,7 +22,7 @@
 
 [![Layout: modular / central](docs/badges/modular-layout.svg)](docs/modular-layout.md)
 
-[![Migration: manual guide](docs/badges/migration.svg)](docs/migration.fr.md)
+[![Migration: assisted](docs/badges/migration.svg)](docs/migration.fr.md)
 
 [![CI](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml) · [Versions publiées](https://github.com/gabi77/ai-development-toolkit/releases) · [Changelog](CHANGELOG.md)
 
@@ -320,7 +320,22 @@ La mise à jour remplace les fichiers gérés restés inchangés, conserve les n
 
 ### Migrer une installation historique
 
-La migration est facultative : les installations existantes peuvent conserver leur disposition et recevoir les mises à jour. Pour passer à la structure centralisée, suivre le [guide de migration manuelle](docs/migration.fr.md) ([version anglaise](docs/migration.md)). Inventorier les fichiers gérés et personnalisés, sauvegarder le projet d'origine, préparer une copie candidate applicative distincte, prévisualiser l'installation centralisée et la valider avant adoption. Ne jamais supprimer le manifeste original pour contourner la protection. La V5.0.1 ne propose aucune commande automatique de migration ou de restauration ; le moteur V5.1.0 est prévu.
+La migration est facultative. Les installations existantes peuvent continuer à recevoir les mises à jour en mode historique. La V5.1.0 ajoute une commande de migration assistée distincte, depuis la copie source du toolkit, pour les manifestes historiques 5.0.0, 5.0.1 ou 5.1.0. Les versions antérieures doivent d'abord être vérifiées et mises à jour sur place. La protection de l'installateur classique reste inchangée.
+
+```bash
+python3 scripts/migrate.py /path/to/project migration-doctor
+python3 scripts/migrate.py /path/to/project migration-plan
+```
+
+Examiner le plan et son empreinte SHA-256 exacte. Arrêter les sessions d'agents et écritures concurrentes, conserver une sauvegarde indépendante et réconcilier les réglages clients, hooks et skills externes. Ensuite, remplacer PLAN_SHA par l'empreinte approuvée :
+
+```bash
+python3 scripts/migrate.py /path/to/project migration-backup --confirm-sha PLAN_SHA --apply
+python3 scripts/migrate.py /path/to/project migration-apply --confirm-sha PLAN_SHA --reviewed --apply
+python3 scripts/migrate.py /path/to/project migration-verify --confirm-sha PLAN_SHA
+```
+
+La migration préserve les consignes appartenant au projet, copie les notes de mémoire identifiées mais non gérées sans supprimer les originaux, et bloque les personnalisations gérées ambiguës, fichiers gérés manquants et conflits de destination. Les skills sélectionnés, si présents, doivent réussir l'audit SkillSpector avant les écritures applicatives. Les hooks et réglages MCP ne sont pas modifiés automatiquement. La restauration explicite refuse d'écraser les changements ultérieurs. Voir le [guide de migration assistée](docs/migration.fr.md) ([version anglaise](docs/migration.md)) pour le périmètre, les prérequis et les limites de récupération. Les sept sous-commandes de migration, exécutées depuis la copie source, s'ajoutent aux 53 commandes du runtime installé.
 
 ## Documentation
 
@@ -330,7 +345,7 @@ La migration est facultative : les installations existantes peuvent conserver le
 | [Standards PHP adaptatifs](docs/php-guidance.md) | PHP natif, standards des frameworks et diagnostic de versions |
 | [Runtimes PHP](docs/php-runtime.md) | Exécution locale, Docker et Compose |
 | [Qualité adaptative](docs/adaptive-quality.md) | Détection des versions, contraintes et contrôles |
-| [Migration manuelle](docs/migration.fr.md) | Inventaire, sauvegarde, copie centralisée, validation et restauration |
+| [Migration assistée](docs/migration.fr.md) | Plan lié au SHA-256, sauvegarde, application, vérification et restauration |
 | [Architecture modulaire](docs/modular-layout.md) | Chemins centralisés, agents/modules et limites de migration |
 | [Sélection des skills](docs/skill-selection.md) | Inventaire local, exclusions et règles de collision |
 | [Sécurité des skills](docs/skill-security.md) | Installation du scanner, audit, politique et CI |

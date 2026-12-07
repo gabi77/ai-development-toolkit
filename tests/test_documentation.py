@@ -59,8 +59,9 @@ class DocumentationTests(unittest.TestCase):
             content = (ROOT / readme).read_text(encoding="utf-8")
             self.assertIn("docs/" + guide, content)
             self.assertIn("V5.1.0", content)
+            self.assertIn("migration-plan", content)
             text = (ROOT / "docs" / guide).read_text(encoding="utf-8")
-            for key in ("--layout central", "--require-skill-audit", "manifest.json", "installation-status", "skill-inventory", "quality-run", "security-scan", "security-status", "CLAUDE.md", "AGENTS.md", "templates/"):
+            for key in ("--layout central", "--require-skill-audit", "migration-plan", "migration-backup", "migration-apply", "migration-verify", "migration-rollback", "migration-status", "migration-doctor", "manifest.json", "installation-status", "skill-inventory", "quality-run", "security-scan", "security-status", "CLAUDE.md", "AGENTS.md", "templates/"):
                 self.assertIn(key, text)
             for target in re.findall(r"\]\(([^)]+)\)", text):
                 if not target.startswith(("https://", "http://", "#")):

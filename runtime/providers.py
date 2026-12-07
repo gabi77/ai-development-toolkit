@@ -1,5 +1,6 @@
 """Opt-in headless provider adapters and reported usage; no automatic credentials."""
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -66,13 +67,25 @@ def invoke(root,provider,prompt,label="probe",timeout=120):
     if len(prompt.encode())>MAX_PROMPT: raise ValueError("Prompt exceeds 120 KB")
     binary=shutil.which(provider)
     if not binary: return {"status":"unavailable","provider":provider}
-    args=([binary,"-p","--output-format","json","--tools","","--permission-mode","plan","--max-turns","1"]
-          if provider=="claude" else [binary,"--ask-for-approval","never","exec","--json","--sandbox","read-only","--skip-git-repo-check","-"])
+    # A read-only Codex sandbox is not a confidentiality boundary.
+    # Do not submit any prompt until a tool-free or isolated adapter exists.
+    if provider=="codex":
+        return {"status":"blocked-security","provider":provider,
+                "reason":"Codex execution requires verified tool isolation"}
+    args=[binary,"-p","--output-format","json","--tools","",
+          "--permission-mode","plan","--max-turns","1",
+          "--strict-mcp-config","--mcp-config",'{"mcpServers":{}}',
+          "--setting-sources","","--disable-slash-commands"]
+    # Preserve basic runtime and local authentication discovery, not arbitrary
+    # project credentials or client configuration overrides.
+    env={key:os.environ[key] for key in
+         ("PATH","HOME","USERPROFILE","SYSTEMROOT","WINDIR","LANG","LC_ALL",
+          "TMPDIR","TMP","TEMP") if key in os.environ}
     start=time.monotonic()
     try:
-        # Temporary working directory; global client configuration still applies.
+        # Temporary working directory; managed client policies may still apply.
         with tempfile.TemporaryDirectory() as tmp:
-            proc=subprocess.run(args,input=prompt,text=True,cwd=tmp,capture_output=True,timeout=min(max(timeout,10),300))
+            proc=subprocess.run(args,input=prompt,text=True,cwd=tmp,env=env,capture_output=True,timeout=min(max(timeout,10),300))
         if proc.returncode:
             return {"status":"error","provider":provider,"exit":proc.returncode}
         if len(proc.stdout.encode())>4*1024*1024:

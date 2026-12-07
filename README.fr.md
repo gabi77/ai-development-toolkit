@@ -2,7 +2,7 @@
 
 [English](README.md) | Français
 
-[![Version 5.2.1](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 5.2.2](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![55 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -389,3 +389,7 @@ La CI du dépôt vérifie les configurations, l’installation, les scénarios l
 ## Licence
 
 [MIT](LICENSE).
+
+### Sécurité des providers (5.2.2)
+
+L'exécution headless de Codex (sondes comprises) est temporairement bloquée avec `blocked-security` lorsque le client est installé : la lecture seule ne protège pas la confidentialité des fichiers. Les prévisualisations, la détection de version et l'analyse des métriques restent disponibles. Claude utilise une liste vide d'outils, une configuration MCP stricte et vide, aucune source de paramètres ordinaire et une liste minimale de variables d'environnement. L'authentification locale via le dossier personnel reste possible ; celle fondée exclusivement sur les variables d'environnement peut ne plus fonctionner. Les politiques administrées et le client lui-même restent de confiance : ce n'est pas un sandbox système. Une option CLI non prise en charge entraîne un échec sans repli permissif. Vérifier également que le diff lui-même ne contient aucun secret avant son envoi.

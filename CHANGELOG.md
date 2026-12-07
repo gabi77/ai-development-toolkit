@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.2.2
+
+- Fail closed for Codex headless execution until verified tool isolation is available; preserve previews and version detection.
+- Harden Claude headless calls with strict empty MCP configuration, restricted settings sources and a minimal environment. No permissive fallback.
+- Add offline provider security regression tests and document compatibility limits.
+
 ## 5.2.1
 - Fix false blocking findings for group-writable configurations (including .git/config mode 0664 under Linux umask 002). Group write is now review-only by default; world write remains high-risk and blocking. Strict review mode still fails for group write. Do not infer group trust from its name.
 - Bump the audit policy to project-config-v2 so older saved reports become stale. No automatic permission changes or weakening of unrelated checks.

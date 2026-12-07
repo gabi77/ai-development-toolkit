@@ -14,7 +14,7 @@ ROLES = ("implementer", "refactorer", "naming-psr", "reviewer", "security-audito
 
 def check(root: Path = ROOT) -> list[str]:
     errors = []
-    for path in ["AGENTS.md", "CLAUDE.md", "standards/php-symfony.md", "workflows/delivery.md"]:
+    for path in ["AGENTS.md", "CLAUDE.md", "standards/php.md", "standards/php-symfony.md", "standards/symfony.md", "standards/magento.md", "standards/laravel.md", "workflows/delivery.md"]:
         if not (root / path).is_file():
             errors.append(f"Missing required file: {path}")
     try:
@@ -80,7 +80,7 @@ def check(root: Path = ROOT) -> list[str]:
     for name in ("PROJECT", "ARCHITECTURE", "DECISIONS", "LESSONS_LEARNED", "KNOWN_ISSUES", "PROGRESS", "TASK_PLAN", "FINDINGS"):
         if not (root / "memory" / (name + ".md")).is_file():
             errors.append(f"Missing memory template: {name}")
-    if not (root / "VERSION").is_file() or (root / "VERSION").read_text().strip() != "4.4.0":
+    if not (root / "VERSION").is_file() or (root / "VERSION").read_text().strip() != "4.5.0":
         errors.append("Missing or unexpected VERSION")
     return errors
 

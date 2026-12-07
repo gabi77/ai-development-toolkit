@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.5.0
+- Shorten common AGENTS.md and separate framework-neutral PHP from Symfony, Magento and Laravel guidance. Keep the legacy standard path as a compatibility pointer.
+- Detect recognized direct production framework requirements; distinguish components and dev-only frameworks; recognize bounded PHP source hints without Composer.
+- Report locked framework and selected tool requirements, applicable standards, declared lower bound and observed PHP separately. Block a known incompatible locked PHP tool without rewriting target configuration.
+- Route canonical, Claude and Codex agents and active profile through applicable standards. Add eight regression tests and bilingual documentation/badge. No native PHPCompatibility/Rector execution or modular filesystem migration in this release.
+
 ## 4.4.0
 - Add an explicit PHP backend for existing local Docker containers and Docker Compose services; no host PHP required in container mode.
 - Verify exact project bind mount, single running container and observed PHP version before checks. Keep default host execution and reject silent fallback.

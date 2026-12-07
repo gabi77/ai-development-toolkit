@@ -2,7 +2,7 @@
 
 [English](README.md) | Français
 
-[![Version 4.4.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 4.5.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![51 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -15,6 +15,8 @@
 [![Extension catalogue: 25](docs/badges/extensions.svg)](docs/extensions.md) [![Architecture graph: import](docs/badges/graph.svg)](integrations/understand-anything/README.md) [![Design tokens: import / diff](docs/badges/design.svg)](integrations/design-extract/README.md)
 
 [![PHP runtime: local / Docker](docs/badges/php-runtime.svg)](docs/php-runtime.md)
+
+[![PHP guidance: framework-aware](docs/badges/php-guidance.svg)](docs/php-guidance.md)
 
 [![CI](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml) · [Versions publiées](https://github.com/gabi77/ai-development-toolkit/releases) · [Changelog](CHANGELOG.md)
 
@@ -59,7 +61,7 @@ La première commande prévisualise les changements, la seconde les applique. La
 | Infrastructure | [docker](profiles/docker.md), [terraform](profiles/terraform.md) | `hadolint`, `compose-config`, `terraform-fmt`, `terraform-validate` |
 | Transverse | [aws](profiles/aws.md), [api-rest](profiles/api-rest.md), [seo-geo](profiles/seo-geo.md) | — |
 
-La détection repose sur les métadonnées et dépendances à la racine du projet. Pour un monorepo imbriqué, choisir les profils explicitement ou installer le toolkit par sous-projet. AWS, API REST et SEO/GEO sont des profils documentaires, sans audit cloud ou réseau automatique. Pour les nouveaux projets PHP, le socle recommandé est **PHP 8.4+**. PHP 8.5, 8.6 et les versions stables ultérieures peuvent être proposées selon les compatibilités. Les projets existants conservent leur version minimale déclarée jusqu’à validation d’une migration. Voir le [calendrier officiel PHP](https://www.php.net/supported-versions.php). La matrice CI du toolkit cible PHP 8.4, 8.5 et 8.6 ; elle ne certifie pas toutes les applications ni tous les frameworks.
+La détection repose sur les métadonnées racine, les dépendances et des indices bornés de sources PHP. Pour un monorepo imbriqué, choisir les profils explicitement ou installer le toolkit par sous-projet. AWS, API REST et SEO/GEO sont des profils documentaires, sans audit cloud ou réseau automatique. Pour les nouveaux projets PHP, le socle recommandé est **PHP 8.4+**. PHP 8.5, 8.6 et les versions stables ultérieures peuvent être proposées selon les compatibilités. Les projets existants conservent leur version minimale déclarée jusqu’à validation d’une migration. Voir le [calendrier officiel PHP](https://www.php.net/supported-versions.php). La matrice CI du toolkit cible PHP 8.4, 8.5 et 8.6 ; elle ne certifie pas toutes les applications ni tous les frameworks.
 
 Exemples :
 
@@ -68,6 +70,17 @@ python3 scripts/install.py /path/to/project --profile python-core,fastapi --appl
 python3 scripts/install.py /path/to/project --profile magento,typescript,aws --apply
 python3 scripts/install.py /path/to/project --profile auto --engines codex --apply
 ```
+
+### Standards PHP adaptés au framework
+
+`AGENTS.md` devient un contrat commun concis. Les projets PHP utilisent [le standard PHP commun](standards/php.md) ; les règles de framework sont séparées : [Symfony](standards/symfony.md), [Magento](standards/magento.md), [Laravel](standards/laravel.md). Le profil actif installé indique les standards pertinents. Une bibliothèque Symfony ou Magento isolée, ou un framework déclaré uniquement en dépendance de développement, ne déclenche pas automatiquement un profil d'application complet.
+
+```bash
+python3 .ai-toolkit/runtime/cli.py php-detect
+python3 .ai-toolkit/runtime/cli.py php-compatibility --target 8.5.0
+```
+
+Le diagnostic distingue les contraintes déclarées, PHP observé, les versions verrouillées des frameworks/composants et les exigences PHP des outils sélectionnés. PHP 8.5 observé avec un minimum déclaré de 8.2 n'est pas une incompatibilité en soi ; le support du minimum doit encore être testé. Une incompatibilité avérée avec les exigences verrouillées de PHPStan, PHPUnit ou PHP-CS-Fixer bloque l'outil concerné, sans bloquer le lint indépendant. Aucune réécriture des versions cibles ni installation de framework. Voir le [guide des standards PHP adaptatifs](docs/php-guidance.md).
 
 ## Agents
 
@@ -256,6 +269,7 @@ La mise à jour remplace les fichiers gérés restés inchangés, conserve les n
 | Guide | Contenu |
 | --- | --- |
 | [Référence CLI](docs/cli-reference.fr.md) | Les 51 commandes du runtime |
+| [Standards PHP adaptatifs](docs/php-guidance.md) | PHP natif, standards des frameworks et diagnostic de versions |
 | [Runtimes PHP](docs/php-runtime.md) | Exécution locale, Docker et Compose |
 | [Qualité adaptative](docs/adaptive-quality.md) | Détection des versions, contraintes et contrôles |
 | [Sécurité des skills](docs/skill-security.md) | Installation du scanner, audit, politique et CI |

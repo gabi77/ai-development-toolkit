@@ -26,7 +26,7 @@ SOURCES={
     "typescript":["https://www.typescriptlang.org/tsconfig/"],
     "terraform":["https://developer.hashicorp.com/terraform/language/expressions/version-constraints","https://developer.hashicorp.com/terraform/language/style"],
     "docker":["https://docs.docker.com/build/building/best-practices/"]}
-FRAMEWORKS=("magento/product-community-edition","magento/product-enterprise-edition","symfony/framework-bundle","laravel/framework","phpunit/phpunit","phpstan/phpstan","squizlabs/php_codesniffer","phpcompatibility/php-compatibility","friendsofphp/php-cs-fixer")
+FRAMEWORKS=tuple(dict.fromkeys([p for group in languages.PHP_FRAMEWORKS.values() for p in group]+list(languages.PHP_COMPONENTS)+list(languages.PHP_TOOLS.values())+["squizlabs/php_codesniffer","phpcompatibility/php-compatibility"]))
 VERSION_VALUE=re.compile(r"[vV]?\d+(?:\.\d+){0,2}(?:[-+][A-Za-z0-9.-]+)?")
 CONSTRAINT_VALUE=re.compile(r"[A-Za-z0-9 .,*<>=!~^|+-]{1,160}")
 
@@ -123,7 +123,7 @@ def inspect(root,families=None,php_backend=None):
                         versions[entry["name"]]={"version":clean(entry.get("version"),VERSION_VALUE),"php":clean(mapping(entry.get("require")).get("php"))}
             platform=clean(mapping(config.get("platform")).get("php"),VERSION_VALUE)
             actual=probe(name) if php_backend is None or php_backend["mode"]=="local" else php_backend.get("version")
-            out[name]=row(name,actual,{"composer.json require.php":clean(requires.get("php"))},pin(root,(".php-version",)),{"composer_platform":platform,"locked_packages":versions,"standards":["standards/php-symfony.md","profiles/php-core.md"],"guidance":"Keep Composer minimum, review platform differences, use PHPStan and installed framework standards; do not infer production from CLI."})
+            out[name]=row(name,actual,{"composer.json require.php":clean(requires.get("php"))},pin(root,(".php-version",)),{"composer_platform":platform,"locked_packages":versions,"profile_context":languages.php_profile_context(root,obj,lock),"guidance":"Respect the declared minimum; read only applicable PHP/framework guidance and native tool configuration. Do not infer production from CLI."})
         elif name=="python":
             obj,_=data(root,"pyproject.toml",tomllib.loads)
             project=mapping(obj.get("project"));tool=mapping(obj.get("tool"));poetry=mapping(mapping(tool.get("poetry")).get("dependencies"))
@@ -155,6 +155,12 @@ def inspect(root,families=None,php_backend=None):
                 if re.fullmatch(r"[A-Za-z0-9._/:@-]{1,150}",value):images.append(value)
             out[name]=row(name,probe(name),{}, {},{"base_image_hints":images,"standards":["standards/infrastructure.md"],"guidance":"Image tags are declarations, not observed container runtime; no daemon, pull or build."})
     php=out.get("php")
+    if php:
+        php["standards"]=php["profile_context"]["standards"]
+        php["locked_php_results"]={k:vc.evaluate(v["php"],php["runtime"],"php") for k,v in php["locked_packages"].items() if v.get("php")}
+        if "mismatch" in php["locked_php_results"].values():php["warnings"].append("Selected locked package PHP requirements conflict with observed runtime; inspect the package-specific results and run Composer platform checks.")
+        php["minimum_coverage_verified"]=False
+        php["minimum_coverage_note"]="A newer runtime satisfying require.php is not evidence that the lower bound is tested; do not raise that bound without separate approval."
     if php and php_backend is not None:
         php["backend"]={k:v for k,v in php_backend.items() if k not in ("binary","id")}
         if php_backend["mode"]!="local":

@@ -1,6 +1,6 @@
 # Matrice de spécialisation des agents
 
-Les dix identifiants historiques sont conservés pour ne pas casser les appels Claude/Codex. Les agents choisissent les standards actifs ; ils ne changent pas de permissions.
+Les dix identifiants historiques sont conservés pour ne pas casser les appels Claude/Codex. Les agents choisissent les standards actifs ; ils ne changent pas de permissions. Pour PHP, le standard commun est indépendant des standards Symfony, Magento et Laravel, chargés seulement si pertinents. Voir [le routage PHP](php-guidance.md).
 
 | Agent | PHP | Python | JS/TS | IaC |
 |---|---|---|---|---|

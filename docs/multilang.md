@@ -1,6 +1,6 @@
 # V4 — AI Development Toolkit multilangage
 
-Le nom historique du dépôt GitHub est conservé pour ne pas casser les URLs existantes. Les profils actifs et les métadonnées du projet déterminent les conventions. PHP 8.4+ est le socle recommandé pour les nouveaux projets PHP ; proposer 8.5, 8.6 ou une version stable ultérieure selon les compatibilités. Les contraintes des projets existants restent prioritaires.
+Le dépôt se nomme désormais ai-development-toolkit. Les profils actifs et les métadonnées du projet déterminent les conventions. PHP 8.4+ est le socle recommandé pour les nouveaux projets PHP ; proposer 8.5, 8.6 ou une version stable ultérieure selon les compatibilités. Les contraintes des projets existants restent prioritaires.
 
 | Famille | Profils | Contrôles |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ Le nom historique du dépôt GitHub est conservé pour ne pas casser les URLs ex
 
 ## Projet hybride
 
-Installer avec --profile auto, ou sélectionner explicitement plusieurs profils. La détection des frameworks s'appuie sur les métadonnées racine ; les monorepos nécessitent une installation ou sélection par sous-projet. La commande stack expose la détection et les contrôles recommandés. Le mode auto choisit des contrôles de syntaxe et ceux dont les configurations ou dépendances indiquent la pertinence. Les outils absents sont bloquants, les audits réseau sont opt-in ; aucune installation ni exécution de scripts automatiques.
+Installer avec --profile auto, ou sélectionner explicitement plusieurs profils. La détection des frameworks s'appuie sur les métadonnées racine et, pour PHP, les dépendances directes de production reconnues ; les composants isolés ne déclenchent pas de profil complet. Voir [standards PHP adaptatifs](php-guidance.md). Pour les sous-projets, les monorepos nécessitent une installation ou sélection par sous-projet. La commande stack expose la détection et les contrôles recommandés. Le mode auto choisit des contrôles de syntaxe et ceux dont les configurations ou dépendances indiquent la pertinence. Les outils absents sont bloquants, les audits réseau sont opt-in ; aucune installation ni exécution de scripts automatiques.
 
 `quality-run --checks auto` est une prévisualisation. Ajouter `--execute` uniquement après inspection des outils et dans un environnement de test de confiance. Pour ajouter un audit, utiliser par exemple `--checks auto,pip-audit --allow-network --execute`. Les résultats portent seulement sur les contrôles réellement choisis et exécutés. Une sélection automatique ne prouve pas une couverture complète.
 

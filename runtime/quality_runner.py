@@ -10,6 +10,7 @@ import infra_tools
 import quality_selection
 import environments
 import php_runtime
+import languages
 
 CHECKS=("lint","phpunit","phpstan","php-cs-fixer","composer-audit","composer-platform")+python_tools.CHECKS+js_tools.CHECKS+infra_tools.CHECKS
 
@@ -47,8 +48,10 @@ def plan(root,checks,network=False,environment=None,backend=None):
                 if name=="phpstan": cmd+=["analyse","--no-progress","--error-format=json"]
                 if name=="php-cs-fixer": cmd+=["fix","--dry-run","--diff","--using-cache=no","--format=json"]
         conflicts=environments.blockers(environment,name)
-        status="blocked-version-mismatch" if conflicts else "ready" if cmd else "probe-required" if name in php_runtime.PHP_CHECKS and backend["status"]=="probe-required" else "unavailable"
-        items.append({"check":name,"command":cmd,"status":status,"version_conflicts":conflicts})
+        package=languages.PHP_TOOLS.get(name)
+        tool_conflict=bool(package and environment["languages"].get("php",{}).get("locked_php_results",{}).get(package)=="mismatch")
+        status="blocked-version-mismatch" if conflicts else "blocked-tool-version-mismatch" if tool_conflict else "ready" if cmd else "probe-required" if name in php_runtime.PHP_CHECKS and backend["status"]=="probe-required" else "unavailable"
+        items.append({"check":name,"command":cmd,"status":status,"version_conflicts":conflicts,"locked_tool_conflict":package if tool_conflict else None})
     return items
 
 def run(root,checks,execute=False,network=False,timeout=180,php_selection=None):

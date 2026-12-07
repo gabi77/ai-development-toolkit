@@ -337,7 +337,7 @@ La mise à jour remplace les fichiers gérés restés inchangés, conserve les n
 
 ### Migrer une installation historique
 
-La migration est facultative. Les installations existantes peuvent continuer à recevoir les mises à jour en mode historique. La V5.1.0 ajoute une commande de migration assistée distincte, depuis la copie source du toolkit, pour les manifestes historiques 5.0.0, 5.0.1, 5.1.0, 5.2.0 ou 5.2.1. Les versions antérieures doivent d'abord être vérifiées et mises à jour sur place. La protection de l'installateur classique reste inchangée.
+La migration est facultative. Les installations existantes peuvent continuer à recevoir les mises à jour en mode historique. La V5.1.0 ajoute une commande de migration assistée distincte, depuis la copie source du toolkit, pour les manifestes historiques 5.0.0, 5.0.1, 5.1.0, 5.2.0, 5.2.1 ou 5.2.2. Les versions antérieures doivent d'abord être vérifiées et mises à jour sur place. La protection de l'installateur classique reste inchangée.
 
 ```bash
 python3 scripts/migrate.py /path/to/project migration-doctor

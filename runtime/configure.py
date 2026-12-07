@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 from common import safe, atomic, git
+import layout
 
 def mcp(root, client, integration, version=None, apply=False, binary=None):
     if binary and integration!="design-extract":raise ValueError("--binary is only for design-extract")
@@ -49,6 +50,7 @@ def mcp(root, client, integration, version=None, apply=False, binary=None):
     return {"client":client,"integration":integration,"applied":apply,"configuration":config}
 
 def hook(root,apply=False):
+    layout.require(root,"hooks")
     # Only conventional, local .git/hooks; never change core.hooksPath or overwrite.
     if not (root/".git").is_dir():
         raise ValueError("Conventional Git repository required; worktrees require manual setup")
@@ -58,10 +60,11 @@ def hook(root,apply=False):
     if result.returncode!=1:
         raise ValueError("Unable to read Git hook configuration")
     path=safe(root,".git/hooks/pre-commit")
-    script='#!/bin/sh\nexec python3 hooks/check.py\n'
+    hook_file=layout.path("hooks/check.py",layout.name(layout.record(root)))
+    script='#!/bin/sh\nexec python3 '+hook_file+'\n'
     if path.exists() and path.read_text()!=script:
         raise ValueError("Existing pre-commit hook; merge manually")
-    if not safe(root,"hooks/check.py").is_file():
+    if not safe(root,hook_file).is_file():
         raise ValueError("Install toolkit first")
     if apply:
         atomic(path,script)
@@ -70,6 +73,7 @@ def hook(root,apply=False):
 
 def session_hook(root, apply=False):
     """Add an opt-in Claude SessionStart hook without replacing existing hooks."""
+    layout.require(root,"memory")
     path=safe(root,".claude/settings.local.json")
     data=json.loads(path.read_text()) if path.is_file() else {}
     if not isinstance(data,dict):

@@ -7,7 +7,7 @@ import subprocess
 import sys
 import common, memory, pipeline, inventory, quality, review, configure
 import providers, automation, session_capture, reports, dashboard
-import workspace, quality_runner, patch_agent, catalog, mcp_probe, languages, quality_selection, environments, skill_security, extensions, extension_artifacts, php_runtime, skill_inventory
+import workspace, quality_runner, patch_agent, catalog, mcp_probe, languages, quality_selection, environments, skill_security, extensions, extension_artifacts, php_runtime, skill_inventory, layout
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
@@ -37,6 +37,7 @@ def main(argv=None):
     q=s.add_parser("session-decide"); q.add_argument("id"); g=q.add_mutually_exclusive_group(required=True); g.add_argument("--approve",action="store_true"); g.add_argument("--reject",action="store_true")
     q=s.add_parser("quality-import"); q.add_argument("kind",choices=("phpunit","phpstan","composer")); q.add_argument("source"); q.add_argument("--apply",action="store_true")
     q=s.add_parser("workspace-create"); q.add_argument("name"); q.add_argument("--base",default="HEAD"); q.add_argument("--apply",action="store_true")
+    s.add_parser("installation-status")
     q=s.add_parser("skill-inventory"); q.add_argument("--skills"); q.add_argument("--exclude-skills"); q.add_argument("--known-skill-names",default=None)
     s.add_parser("security-doctor")
     q=s.add_parser("security-scan"); q.add_argument("--execute",action="store_true"); q.add_argument("--osv-db"); q.add_argument("--allow-network",action="store_true")
@@ -71,6 +72,8 @@ def main(argv=None):
         if not root.is_dir():
             raise ValueError("Project must be a directory")
         c=a.command
+        if c in ("memory-index","memory-search","resume","memory-add","session-submit","session-hook"):
+            layout.require(root,"memory")
         if c=="memory-index": out={"indexed":memory.index(root)}
         elif c=="memory-search": out=memory.search(root,a.query)
         elif c=="resume": out=memory.resume(root,a.query,a.budget)
@@ -109,6 +112,7 @@ def main(argv=None):
             if a.save: common.save(root,".ai-toolkit/state/environment.json",out)
         elif c in ("compatibility","php-compatibility"):
             out=environments.compatibility(root,"php" if c=="php-compatibility" else a.language,a.target)
+        elif c=="installation-status": out=layout.describe(root)
         elif c=="skill-inventory": out=skill_inventory.report(root,a.skills,a.exclude_skills,a.known_skill_names)
         elif c=="security-doctor": out=skill_security.doctor()
         elif c=="security-scan": out=skill_security.scan(root,a.execute,a.osv_db,a.allow_network)

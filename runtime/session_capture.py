@@ -3,10 +3,12 @@ import hashlib
 from datetime import datetime,timezone
 from common import safe,load,save
 from memory import append,NAMES
+import layout
 
 PATH=".ai-toolkit/state/session-candidates.json"
 
 def submit(root, note, text):
+    layout.require(root,"memory")
     if note not in NAMES or not text.strip() or len(text.encode())>4000:
         raise ValueError("Use a known note and a concise summary (1–4000 bytes)")
     # This is not a DLP guarantee. Keep raw transcripts and secrets out of summaries.
@@ -25,8 +27,9 @@ def decide(root,key,approve):
     if key not in rows or rows[key]["status"]!="pending": raise ValueError("Unknown or resolved summary")
     row=rows[key]
     if approve:
+        layout.require(root,"memory")
         marker=f"[session-summary:{key}]"
-        path=safe(root,"memory/"+row["note"]+".md")
+        path=layout.local(root,"memory/"+row["note"]+".md")
         if not path.is_file() or marker not in path.read_text(encoding="utf-8"):
             append(root,row["note"],marker+"\n"+row["text"])
     row["status"]="accepted" if approve else "rejected"

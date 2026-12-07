@@ -60,5 +60,6 @@ def describe(root):
     data=record(root)
     return {"layout":name(data),"installed":bool(data),"agents":selected(data,"agents",ROLES),
             "components":selected(data,"components",COMPONENTS),
+            "engines":data.get("engines"),"skills":data.get("skills"),
             "canonical_root":".ai-toolkit/" if name(data)=="central" else "./",
             "note":"Manifest selection, not evidence that every file exists. Use doctor.py for integrity."}

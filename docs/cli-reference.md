@@ -32,6 +32,7 @@ Run commands from the installed target project, prefixed with `python3 .ai-toolk
 | `compatibility --language LANG --target VERSION` | Screen a numeric version candidate |
 | `php-detect` | PHP version evidence only |
 | `php-compatibility --target VERSION` | PHP candidate diagnostic |
+| `installation-status` | Read the installed layout, selected roles, skills and optional modules |
 | `skill-inventory` | Read-only skill inventory and collision preview; optional --skills, --exclude-skills and --known-skill-names |
 | `security-doctor` | Check scanner availability and expected version |
 | `security-scan --execute` | Scan the selected toolkit collection and verify native mirrors |
@@ -62,3 +63,5 @@ Run commands from the installed target project, prefixed with `python3 .ai-toolk
 See the [worktree guide](v3.md) and [runtime guide](runtime.md) for confirmation flags, network authorization and test-environment requirements.
 
 PHP runtime options for `quality-run`, `workspace-quality`, `environment` and `php-detect`: `--php-runtime auto|local|docker|compose`, `--php-container`, `--php-service`, `--php-workdir` and `--compose-file`. Diagnostic commands support explicit `--probe`. See [PHP runtime guide](php-runtime.md).
+
+Installer options (not runtime commands): `--layout central|legacy`, `--agents all|none|LIST`, `--components all|none|LIST`. Existing manifest layout changes require a separate reviewed migration. See [modular layout](modular-layout.md).

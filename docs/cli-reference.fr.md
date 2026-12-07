@@ -32,6 +32,7 @@ Depuis le projet cible équipé du toolkit, préfixer les commandes par `python3
 | `compatibility --language LANG --target VERSION` | Examiner une version candidate |
 | `php-detect` | Diagnostic des versions PHP |
 | `php-compatibility --target VERSION` | Étude d'une version PHP candidate |
+| `installation-status` | Consulter la disposition, les rôles, skills et modules sélectionnés |
 | `skill-inventory` | Inventaire en lecture seule et collisions ; options --skills, --exclude-skills et --known-skill-names |
 | `security-doctor` | Vérifier la disponibilité et la version attendue du scanner |
 | `security-scan --execute` | Analyser les skills sélectionnés du toolkit et vérifier les copies natives |
@@ -62,3 +63,5 @@ Depuis le projet cible équipé du toolkit, préfixer les commandes par `python3
 Voir le [guide des worktrees](v3.md) et le [guide du runtime](runtime.md) pour les confirmations, autorisations réseau et prérequis de test.
 
 Options PHP pour `quality-run`, `workspace-quality`, `environment` et `php-detect` : `--php-runtime auto|local|docker|compose`, `--php-container`, `--php-service`, `--php-workdir` et `--compose-file`. Les commandes de diagnostic acceptent `--probe`. Voir le [guide des runtimes PHP](php-runtime.md).
+
+Options de l'installateur (hors runtime) : `--layout central|legacy`, `--agents all|none|LIST`, `--components all|none|LIST`. Un changement de disposition d'une installation existante nécessite une migration distincte. Voir [architecture modulaire](modular-layout.md).

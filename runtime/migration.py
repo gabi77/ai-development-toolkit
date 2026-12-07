@@ -19,7 +19,7 @@ MEMORY_NAMES=("PROJECT","ARCHITECTURE","DECISIONS","LESSONS_LEARNED","KNOWN_ISSU
 MAX_FILE=8*1024*1024
 MAX_TOTAL=64*1024*1024
 MAX_FILES=1024
-SUPPORTED=("5.0.0","5.0.1","5.1.0","5.2.0","5.2.1","5.2.2","5.2.3","5.3.0","5.3.1","5.4.0","5.4.1","5.5.0","5.5.1")
+SUPPORTED=("5.0.0","5.0.1","5.1.0","5.2.0","5.2.1","5.2.2","5.2.3","5.3.0","5.3.1","5.4.0","5.4.1","5.5.0","5.5.1","5.6.0")
 
 def sha(raw):
     return hashlib.sha256(raw).hexdigest()

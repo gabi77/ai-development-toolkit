@@ -12,8 +12,14 @@ def evidence(root):
     try: paths=tracked(root)
     except (OSError,ValueError,subprocess.SubprocessError): paths=[]
     excluded={"vendor","node_modules",".ai-toolkit",".venv","venv",".terraform","generated","var","dist","build"}
-    paths=[p for p in paths if not excluded.intersection(Path(p).parts)]
-    exts={Path(p).suffix.lower() for p in paths}
+    # One traversal, one Path per entry, no second list of filtered paths.
+    exts=set()
+    count=0
+    for name in paths:
+        path=Path(name)
+        if excluded.intersection(path.parts):continue
+        count+=1
+        exts.add(path.suffix.lower())
     result=list(detected)
     for profile,extensions in (
         ("php-core",{".php",".phtml"}),
@@ -25,7 +31,7 @@ def evidence(root):
     # The installer fallback is historical, not evidence of PHP.
     if detected==["php-core"] and not languages.local(root,"composer.json") and not exts.intersection({".php",".phtml"}) and len(result)>1:
         result.remove("php-core")
-    return {"profiles":languages.expand(result),"extensions":sorted(exts),"tracked_files":len(paths)}
+    return {"profiles":languages.expand(result),"extensions":sorted(exts),"tracked_files":count}
 
 def recommend(root):
     ev=evidence(root);profiles=ev["profiles"];exts=set(ev["extensions"]);checks=[]

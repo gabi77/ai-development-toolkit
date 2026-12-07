@@ -2,7 +2,7 @@
 
 [English](README.md) | Français
 
-[![Version 5.5.1](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 5.6.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![55 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -337,7 +337,7 @@ La mise à jour remplace les fichiers gérés restés inchangés, conserve les n
 
 ### Migrer une installation historique
 
-La migration est facultative. Les installations existantes peuvent continuer à recevoir les mises à jour en mode historique. La V5.1.0 ajoute une commande de migration assistée distincte, depuis la copie source du toolkit, pour les manifestes historiques 5.0.0, 5.0.1, 5.1.0, 5.2.0, 5.2.1, 5.2.2, 5.2.3, 5.3.0, 5.3.1, 5.4.0, 5.4.1, 5.5.0 ou 5.5.1. Les versions antérieures doivent d'abord être vérifiées et mises à jour sur place. La protection de l'installateur classique reste inchangée.
+La migration est facultative. Les installations existantes peuvent continuer à recevoir les mises à jour en mode historique. La V5.1.0 ajoute une commande de migration assistée distincte, depuis la copie source du toolkit, pour les manifestes historiques 5.0.0, 5.0.1, 5.1.0, 5.2.0, 5.2.1, 5.2.2, 5.2.3, 5.3.0, 5.3.1, 5.4.0, 5.4.1, 5.5.0, 5.5.1 ou 5.6.0. Les versions antérieures doivent d'abord être vérifiées et mises à jour sur place. La protection de l'installateur classique reste inchangée.
 
 ```bash
 python3 scripts/migrate.py /path/to/project migration-doctor
@@ -415,3 +415,7 @@ La CI exige Python 3.11 à 3.14 (PHP 8.5 pour les jobs Python supplémentaires),
 ### Intégrité des publications (5.5.1)
 
 Les nouvelles releases stables comprennent une archive du commit, SHA256SUMS et release-provenance.json. Les assets sont téléchargés et vérifiés avant publication du brouillon. Les anciennes releases ne sont pas réécrites ; un brouillon incomplet nécessite une intervention. Voir la [documentation](docs/releases.md).
+
+### Benchmarks de performance (5.6.0)
+
+Lancer `python3 scripts/benchmark.py --sizes 1000 10000 50000` sous Linux pour mesurer des projets Git synthétiques isolés. Le JSON contient le temps médian et le pic d'allocations Python de l'inventaire, les temps d'installation/mise à jour et le pic RSS des processus enfants. La CI exécute un smoke test à 1000 fichiers ; le workflow manuel conserve les rapports complets. Aucun seuil de temps arbitraire n'est imposé pour l'instant. L'inventaire effectue un seul parcours et évite une seconde liste filtrée.

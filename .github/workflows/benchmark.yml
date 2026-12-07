@@ -1,0 +1,23 @@
+name: Repository performance benchmarks
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Measure synthetic repositories
+        run: python3 scripts/benchmark.py --sizes 1000 10000 50000 > benchmark.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toolkit-performance
+          path: benchmark.json
+          retention-days: 30

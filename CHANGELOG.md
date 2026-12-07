@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.6.0
+
+- Add isolated synthetic Git repository benchmarks at 1k, 10k and 50k files with timing and memory metrics.
+- Require benchmark smoke coverage in PHP 8.5 CI and retain full reports from a manual workflow.
+- Reduce quality inventory traversal allocations without changing file exclusions or extension semantics.
+
 ## 5.5.1
 
 - Publish commit-specific source archives, SHA-256 checksums and validation provenance through a draft release.

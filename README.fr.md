@@ -2,7 +2,7 @@
 
 [English](README.md) | Français
 
-[![Version 4.3.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 4.3.1](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![51 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -14,7 +14,7 @@
 
 [![Extension catalogue: 25](docs/badges/extensions.svg)](docs/extensions.md) [![Architecture graph: import](docs/badges/graph.svg)](integrations/understand-anything/README.md) [![Design tokens: import / diff](docs/badges/design.svg)](integrations/design-extract/README.md)
 
-[![CI](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml) · [Versions publiées](https://github.com/gabi77/IA-agent-project-php/releases) · [Changelog](CHANGELOG.md)
+[![CI](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml) · [Versions publiées](https://github.com/gabi77/ai-development-toolkit/releases) · [Changelog](CHANGELOG.md)
 
 Agents, skills et outils locaux de développement pour Claude Code et OpenAI Codex. Le projet est né autour de PHP/Symfony ; il prend aussi en charge Python, JavaScript/TypeScript et les projets d’infrastructure. Une seule installation suffit pour un projet hybride.
 
@@ -39,7 +39,7 @@ Le toolkit s’installe dans le dépôt cible. Il ne remplace ni le framework, n
 Prérequis : Git et Python 3.11+ (avec SQLite FTS5 pour la recherche dans la mémoire). Installer séparément le client IA et les outils du projet. Pour figer la version, sélectionner un tag publié avant l’installation.
 
 ```bash
-git clone https://github.com/gabi77/IA-agent-project-php.git ai-development-toolkit
+git clone https://github.com/gabi77/ai-development-toolkit.git ai-development-toolkit
 cd ai-development-toolkit
 python3 scripts/install.py /path/to/project --profile auto
 python3 scripts/install.py /path/to/project --profile auto --apply
@@ -235,7 +235,7 @@ python3 scripts/update.py /path/to/project
 python3 scripts/update.py /path/to/project --apply
 ```
 
-La mise à jour remplace les fichiers gérés restés inchangés, conserve les notes de mémoire modifiées et signale les conflits. Examiner la prévisualisation. Les installations V1 sans manifeste exigent une fusion manuelle. L’opération n’est pas transactionnelle.
+La mise à jour remplace les fichiers gérés restés inchangés, conserve les notes de mémoire modifiées et signale les conflits. Les documents d’instructions propres au projet sont préservés, complétés par les imports manquants et sauvegardés dans l’état local privé. `--force` ne peut pas écraser un fichier applicatif non géré. En cas d’erreur d’écriture ordinaire, le retour arrière restaure les écritures effectuées dans la mesure du possible ; un arrêt brutal, des modifications concurrentes ou un échec de restauration exigent une intervention manuelle. Examiner la prévisualisation. Les installations V1 sans manifeste exigent une fusion manuelle. Voir le [guide d’installation et de restauration](docs/safe-install.md).
 
 ## Documentation
 

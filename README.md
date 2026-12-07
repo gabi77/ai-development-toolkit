@@ -2,7 +2,7 @@
 
 English | [Français](README.fr.md)
 
-[![Version 4.3.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 4.3.1](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![51 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -14,7 +14,7 @@ English | [Français](README.fr.md)
 
 [![Extension catalogue: 25](docs/badges/extensions.svg)](docs/extensions.md) [![Architecture graph: import](docs/badges/graph.svg)](integrations/understand-anything/README.md) [![Design tokens: import / diff](docs/badges/design.svg)](integrations/design-extract/README.md)
 
-[![CI](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/gabi77/IA-agent-project-php/actions/workflows/validate.yml) · [Releases](https://github.com/gabi77/IA-agent-project-php/releases) · [Changelog](CHANGELOG.md)
+[![CI](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml) · [Releases](https://github.com/gabi77/ai-development-toolkit/releases) · [Changelog](CHANGELOG.md)
 
 Reusable agents, skills and local development tools for Claude Code and OpenAI Codex. The project started with PHP/Symfony; it now supports Python, JavaScript/TypeScript and infrastructure projects as well. The same installation works for mixed stacks.
 
@@ -39,13 +39,13 @@ The toolkit lives in the target repository. It does not replace your framework, 
 Requires Git and Python 3.11+ (with SQLite FTS5 for memory search). Install your AI client and project-specific tools separately. A released tag can be checked out before installation if you need a pinned version.
 
 ```bash
-git clone https://github.com/gabi77/IA-agent-project-php.git ai-development-toolkit
+git clone https://github.com/gabi77/ai-development-toolkit.git ai-development-toolkit
 cd ai-development-toolkit
 python3 scripts/install.py /path/to/project --profile auto
 python3 scripts/install.py /path/to/project --profile auto --apply
 ```
 
-The first command previews the changes; the second writes them. Run the desired AI client from the target project. The installed agents read the active profiles from `.ai-toolkit/profile.md`.
+The first command previews the changes; the second writes them. Existing project-owned `CLAUDE.md` and `AGENTS.md` are merged non-destructively; use `--engines claude` for a Claude-only project. See [safe installation](docs/safe-install.md). Run the desired AI client from the target project. The installed agents read the active profiles from `.ai-toolkit/profile.md`.
 
 ## Supported stacks
 
@@ -235,7 +235,7 @@ python3 scripts/update.py /path/to/project
 python3 scripts/update.py /path/to/project --apply
 ```
 
-Updates replace unchanged managed files, preserve edited memory notes and report conflicts. Review the preview first. V1 installations without a manifest require manual reconciliation. Multi-file updates are not transactional.
+Updates replace unchanged managed files, preserve edited memory notes and report conflicts. Existing project-owned instruction documents are preserved; the installer adds missing imports and stores private backups. `--force` cannot overwrite unrelated project files. Ordinary write errors trigger best-effort rollback; a crash, concurrent edits or rollback failures still require manual recovery. Review the preview first. V1 installations without a manifest require manual reconciliation. See [safe installation and recovery](docs/safe-install.md).
 
 ## Documentation
 

@@ -51,7 +51,7 @@ class PackTests(unittest.TestCase):
             again = subprocess.run([sys.executable, str(installer), str(target), '--apply'], capture_output=True, text=True)
             self.assertEqual(0, again.returncode, again.stderr)
             self.assertIn('UNCHANGED', again.stdout)
-            (target / 'AGENTS.md').write_text('Local project settings\n', encoding='utf-8')
+            (target / 'agents/reviewer.md').write_text('Local project settings\n', encoding='utf-8')
             conflict = subprocess.run([sys.executable, str(installer), str(target), '--apply'], capture_output=True, text=True)
             self.assertEqual(2, conflict.returncode)
             self.assertEqual('Local project settings\n', (target / 'AGENTS.md').read_text('utf-8'))

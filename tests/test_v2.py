@@ -32,9 +32,9 @@ class V2Tests(unittest.TestCase):
             note.write_text("Local notes")
             self.assertEqual(self.run_tool("update", target, "--apply").returncode, 0)
             self.assertEqual(note.read_text(), "Local notes")
-            (target / "AGENTS.md").write_text("Local rules")
+            (target / "agents/reviewer.md").write_text("Local rules")
             self.assertEqual(self.run_tool("update", target, "--apply").returncode, 2)
-            self.assertEqual((target / "AGENTS.md").read_text(), "Local rules")
+            self.assertEqual((target / "agents/reviewer.md").read_text(), "Local rules")
 
     def test_symlink_rejected(self):
         with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as outside:

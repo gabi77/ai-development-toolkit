@@ -149,7 +149,7 @@ def append_import(original, directive, guidance=b""):
     return prefix + directive + newline
 
 
-def plan_backup(root, rel, original, planned):
+def plan_backup(root, rel, original, planned, expected):
     backup = ".ai-toolkit/state/backups/" + rel + "." + digest(original)
     path = safe_path(root, backup)
     if path.exists():
@@ -159,6 +159,7 @@ def plan_backup(root, rel, original, planned):
             raise ValueError("Instruction backup is not private: " + rel)
     else:
         planned.append((backup, original))
+        expected[backup] = None
 
 
 def apply_transaction(root, writes, expected):
@@ -233,7 +234,10 @@ def main(mode="install", argv=None):
             raise ValueError("Choose local OSV or explicitly authorized live OSV")
         if args.force and not args.apply:
             raise ValueError("--force requires --apply")
+        manifest_before = snapshot(safe_path(root, MANIFEST))
         old = manifest(root)
+        if snapshot(safe_path(root, MANIFEST)) != manifest_before:
+            raise ValueError("Manifest changed during planning")
         if mode == "update" and not old:
             raise ValueError("No V2 manifest; review v1 collisions and install manually first")
         if args.profile == "auto" or (args.profile is None and not old):
@@ -248,7 +252,7 @@ def main(mode="install", argv=None):
         data = payload(profiles, integrations, engines)
         previous = old.get("files", {})
         planned, conflicts, managed = [], [], {}
-        expected = {}
+        expected = {MANIFEST: manifest_before}
         # Separate project-owned AGENTS.md from updatable toolkit guidance.
         root_agents = safe_path(root, "AGENTS.md")
         agents_before = snapshot(root_agents)
@@ -276,7 +280,7 @@ def main(mode="install", argv=None):
                     else:
                         merged = original
                     if merged != original:
-                        plan_backup(root, rel, original, planned)
+                        plan_backup(root, rel, original, planned, expected)
                         print("MERGE    ", rel)
                         planned.append((rel, merged))
                     else:
@@ -285,6 +289,9 @@ def main(mode="install", argv=None):
                     continue
                 elif actual == checksum:
                     print("UNCHANGED", rel)
+                    if rel not in previous:
+                        # Identical pre-existing files are not silently claimed.
+                        continue
                 elif rel.startswith("memory/"):
                     print("PRESERVE ", rel)
                     continue

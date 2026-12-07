@@ -27,6 +27,13 @@ jobs:
           php-version: ${{ matrix.php }}
           tools: none
           coverage: none
+      - name: Provision real PHP-CS-Fixer regression runtime
+        if: matrix.php == '8.5'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          tools: php-cs-fixer:3.93.0
+          coverage: none
       - name: Confirm selected PHP runtime
         env:
           EXPECTED_PHP: ${{ matrix.php }}
@@ -44,6 +51,14 @@ jobs:
         run: |
           umask 002
           python3 -m unittest discover -s tests -v
+
+      - name: Required real PHP-CS-Fixer scope regression
+        if: matrix.php == '8.5'
+        env:
+          TOOLKIT_REAL_FIXER: '1'
+        run: |
+          php-cs-fixer --version
+          python3 -m unittest discover -s tests -p test_fixer_integration.py -v
 
   skill-audit:
     uses: ./.github/workflows/skill-security.yml

@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.2.3
+
+- Ignore installed runtime bytecode in both layouts and disable bytecode generation in the runtime CLI.
+- Stabilize configuration audit fixture permissions independently of the caller umask; retain conservative group-write review.
+- Extend migration compatibility and add cache regression tests.
+
 ## 5.2.2
 
 - Fail closed for Codex headless execution until verified tool isolation is available; preserve previews and version detection.

@@ -53,6 +53,23 @@ class SafeInstallTests(unittest.TestCase):
         self.assertEqual((self.root/"CLAUDE.md").read_bytes(),c)
         self.assertEqual((self.root/"AGENTS.md").read_bytes(),a)
         self.assertEqual(self.run_tool("doctor").returncode,0)
+    def test_runtime_cache_is_ignored_in_both_layouts(self):
+        for layout in ("legacy","central"):
+            with self.subTest(layout=layout), tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp)
+                p=subprocess.run([sys.executable,str(ROOT/"scripts/install.py"),str(root),"--layout",layout,"--apply"],capture_output=True,text=True)
+                self.assertEqual(p.returncode,0,p.stdout+p.stderr)
+                subprocess.run(["git","init","-q",str(root)],check=True)
+                runtime=root/".ai-toolkit/runtime"
+                cache=runtime/"__pycache__"
+                cache.mkdir(exist_ok=True)
+                (cache/"fixture.pyc").write_bytes(b"fixture")
+                p=subprocess.run(["git","-C",str(root),"check-ignore",".ai-toolkit/runtime/__pycache__/fixture.pyc"],capture_output=True)
+                self.assertEqual(p.returncode,0)
+                p=subprocess.run([sys.executable,str(runtime/"cli.py"),"--project",str(root),"dashboard"],capture_output=True,text=True)
+                self.assertEqual(p.returncode,0,p.stderr)
+                self.assertEqual(sorted(x.name for x in cache.iterdir()),["fixture.pyc"])
+
     def test_existing_imports_are_not_duplicated(self):
         c=b"# Local\n @AGENTS.md \n"
         a=b"# Local agents\n@.ai-toolkit/AGENTS.md\n"

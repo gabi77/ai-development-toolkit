@@ -14,6 +14,8 @@ import config_security as audit
 
 class ConfigurationSecurityTests(unittest.TestCase):
     def setUp(self):
+        previous=os.umask(0o022)
+        self.addCleanup(os.umask,previous)
         tmp=tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root=Path(tmp.name)

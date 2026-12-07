@@ -18,7 +18,7 @@ A saved environment report is displayed by dashboard-html. The quality-run repor
 
 | Family | Evidence sources | Behaviour |
 | --- | --- | --- |
-| PHP | PHP CLI, composer.json require.php and config.platform.php, selected composer.lock packages, .php-version | Explicit constraint mismatch blocks checks; composer-platform uses Composer check-platform-reqs when selected. |
+| PHP | PHP CLI, composer.json require.php and config.platform.php, selected composer.lock packages, .php-version | Explicit constraint mismatch blocks checks; known locked PHP tool requirements block affected tools. Composer-platform uses Composer check-platform-reqs when selected. See [framework guidance](php-guidance.md). |
 | Python | Toolkit interpreter, requires-python, Poetry Python declaration, .python-version, Ruff/Mypy settings | Known mismatch blocks checks. When a minimum can be inferred, AST uses that grammar in addition to the interpreter grammar. |
 | Node | Node CLI, engines.node, .nvmrc, .node-version, declared framework dependencies | Known mismatch blocks Node tools and tsc. |
 | TypeScript | Installed package metadata, package.json, JSON tsconfig target/module | Known compiler mismatch blocks tsc; use native configuration for JSONC and inherited settings. |

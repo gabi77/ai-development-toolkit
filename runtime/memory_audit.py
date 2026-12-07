@@ -13,6 +13,17 @@ REPORT=".ai-toolkit/state/memory-audit.json"
 POLICY="memory-governance-v1"
 LIMIT=128*1024
 MAX_CHUNKS=128
+# Canonical 6.3.0 source templates, used for exact-match hints only.
+TEMPLATES={
+    "PROJECT": "# PROJECT\n\nPurpose, scope, runtime versions, verified commands and project constraints.\n\n> Project-local template. Record only verified facts and approved decisions. No secrets, personal data or raw production logs. Preserve local changes.\n",
+    "ARCHITECTURE": "# ARCHITECTURE\n\nComponent map, ownership, interfaces and evidence.\n\n> Project-local template. Record only verified facts and approved decisions. No secrets, personal data or raw production logs. Preserve local changes.\n",
+    "DECISIONS": "# DECISIONS\n\nDate, status (proposed/accepted/superseded), decision, rationale and link.\n\n> Project-local template. Record only verified facts and approved decisions. No secrets, personal data or raw production logs. Preserve local changes.\n",
+    "LESSONS_LEARNED": "# LESSONS LEARNED\n\nDate, symptom, verified cause, correction and reusable lesson.\n\n> Project-local template. Record only verified facts and approved decisions. No secrets, personal data or raw production logs. Preserve local changes.\n",
+    "KNOWN_ISSUES": "# KNOWN ISSUES\n\nIssue, severity, reproduction, workaround and status.\n\n> Project-local template. Record only verified facts and approved decisions. No secrets, personal data or raw production logs. Preserve local changes.\n",
+    "PROGRESS": "# PROGRESS\n\nDate, completed tasks, actual verification, blockers and next action.\n\n> Project-local template. Record only verified facts and approved decisions. No secrets, personal data or raw production logs. Preserve local changes.\n",
+    "TASK_PLAN": "# TASK PLAN\n\nObjective, acceptance criteria, ordered tasks, risks, rollback and status.\n\n> Project-local template. Record only verified facts and approved decisions. No secrets, personal data or raw production logs. Preserve local changes.\n",
+    "FINDINGS": "# FINDINGS\n\nEvidence, source paths, confidence, impact and open questions.\n\n> Project-local template. Record only verified facts and approved decisions. No secrets, personal data or raw production logs. Preserve local changes.\n"
+}
 RULES=(
     ("high","private-key",re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----",re.I)),
     ("high","credential-assignment",re.compile(r'\b(?:password|passwd|api[_-]?key|access[_-]?token|client[_-]?secret|secret[_-]?key)\b["\x27]?\s*[:=]\s*["\x27]?[^\s"\x27]+',re.I)),
@@ -24,12 +35,11 @@ RULES=(
 )
 def findings(text):
     result=[]
-    for number,line in enumerate(text.splitlines(),1):
-        for level,rule,pattern in RULES:
-            if pattern.search(line):
-                result.append({"level":level,"rule":rule,"line":number})
-                if len(result)>=100:return result,True
-    return result,False
+    for level,rule,pattern in RULES:
+        for match in pattern.finditer(text):
+            result.append({"level":level,"rule":rule,"line":text.count("\n",0,match.start())+1})
+            if len(result)>=100:return result,True
+    return sorted(result,key=lambda hit:(hit["line"],hit["rule"])),False
 
 def high_risk(text):
     return any(pattern.search(text) for level,_,pattern in RULES if level=="high")
@@ -79,13 +89,13 @@ def chunks(text):
     for block in re.split(r"\n\s*\n",text):
         lines=[l for l in block.splitlines() if not l.lstrip().startswith(("#","<!--"))]
         tokens=re.findall(r"\w+"," ".join(lines).casefold())
-        if len(tokens)>=8:yield tuple(tokens)
+        if 8<=len(tokens)<=1024:yield tuple(tokens)
 
 def duplicates(items):
     result=[]
-    for (p,a),(q,b) in itertools.combinations(items,2):
+    prepared=[(path,tokens,set(tokens)) for path,tokens in items]
+    for (p,a,sa),(q,b,sb) in itertools.combinations(prepared,2):
         if p==q:continue
-        sa,sb=set(a),set(b)
         if not sa or not sb:continue
         similarity=len(sa&sb)/len(sa|sb)
         if a==b or (len(sa)>=6 and len(sb)>=6 and similarity>=0.85):
@@ -102,6 +112,7 @@ def audit(root,index=False,persist=False):
     rows=[]
     blocks=[]
     incomplete=False
+    duplicate_limited=False
     owned=record.get("files",{})
     for rel in paths():
         try:
@@ -113,22 +124,27 @@ def audit(root,index=False,persist=False):
             incomplete|=truncated
             # Matching a manifest proves unchanged ownership, not that a note is empty.
             unchanged=isinstance(owned,dict) and owned.get(rel)==hashlib.sha256(raw).hexdigest()
-            rows.append({"path":rel,"status":"scanned","unchanged_managed":unchanged,"findings":hits})
+            name=rel.rsplit("/",1)[1][:-3]
+            template=TEMPLATES[name].encode("utf-8")
+            canonical=layout.rewrite(template) if rel.startswith(".ai-toolkit/") else template
+            unused=raw==canonical
+            rows.append({"path":rel,"status":"scanned","unchanged_managed":unchanged,"unused_template":unused,"findings":hits})
             for chunk in chunks(text):
                 if len(blocks)>=MAX_CHUNKS:
-                    incomplete=True
+                    duplicate_limited=True
                     break
                 blocks.append((rel,chunk))
         except (OSError,ValueError,TypeError,subprocess.SubprocessError):
             rows.append({"path":rel,"status":"unreadable","unchanged_managed":False,"findings":[]})
             incomplete=True
     pairs,truncated=duplicates(blocks)
-    incomplete|=truncated
+    duplicate_limited|=truncated
     counts={level:sum(hit["level"]==level for row in rows for hit in row["findings"]) for level in ("high","review")}
     result={"schema":1,"policy":POLICY,"scope":"git-index" if index else "working-tree","memory_mode":mode,
             "created":datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
             "scanned":sum(row["status"]=="scanned" for row in rows),"counts":counts,
             "unchanged_managed_notes":sum(row["unchanged_managed"] for row in rows),
+            "unused_templates":sum(row.get("unused_template",False) for row in rows),"duplicate_hints_limited":duplicate_limited,
             "complete":not incomplete,"gate_passed":not incomplete and counts["high"]==0,
             "notes":rows,"duplicate_hints":pairs,
             "warning":"Known shared note paths only, including retained disabled notes. No native memory, arbitrary files or Git history scanned. Heuristic findings and lexical hints require human review."}
@@ -149,5 +165,6 @@ def dashboard_status(root):
         if any(type(v)!=int or not 0<=v<=1600 for v in values.values()):raise ValueError("Invalid counts")
         return {"status":"saved-snapshot","scope":scope,"counts":values,"complete":report.get("complete") is True,
                 "gate_passed":report.get("gate_passed") is True and report.get("complete") is True and values["high"]==0,
+                "unused_templates":report.get("unused_templates") if type(report.get("unused_templates")) is int and 0<=report["unused_templates"]<=16 else None,
                 "note":"Historical snapshot; rerun memory-audit before sharing."}
     except (OSError,ValueError,TypeError):return {"status":"unavailable"}

@@ -439,3 +439,5 @@ En mode shared ou hybrid, déposer manuellement un Markdown UTF-8 expurgé dans 
 ### Gouvernance mémoire (6.3.0)
 
 `memory-audit` examine localement les notes partagées connues, y compris les notes conservées après désactivation ; `--staged` examine l'index Git, `--fail-on-review` rend les alertes de revue bloquantes, `--save` conserve un rapport historique expurgé pour le dashboard. Les risques élevés et audits incomplets bloquent le contrôle. Les doublons lexicaux ne prouvent pas une équivalence sémantique. Aucune mémoire native ni historique Git n'est parcouru. Voir la [politique mémoire](docs/memory-policy.md).
+
+Exact canonical template matches are reported separately from manifest ownership; no automatic deletion. / Les modèles canoniques strictement identiques sont distingués des notes inchangées selon le manifeste ; aucune suppression automatique.

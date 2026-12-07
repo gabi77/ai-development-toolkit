@@ -4,6 +4,7 @@
 
 - Add redacted local memory audits of working-tree and Git-index shared notes, including retained disabled notes.
 - Detect high-risk credential markers, review signals and indicative lexical duplicate paragraphs; fail closed on incomplete scans.
+- Distinguish exact unused canonical templates from unchanged managed notes.
 - Expose optional saved historical summaries in dashboards and reuse high-risk rules in selective imports.
 
 ## 6.2.0

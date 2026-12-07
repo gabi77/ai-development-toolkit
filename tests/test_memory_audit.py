@@ -64,3 +64,21 @@ class MemoryAuditTests(unittest.TestCase):
             self.assertEqual(p.returncode,0,p.stdout+p.stderr)
             p=subprocess.run(args+["--fail-on-review"],capture_output=True,text=True)
             self.assertEqual(p.returncode,1,p.stdout+p.stderr)
+
+    def test_exact_template_not_manifest_alone_and_multiline_secret(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            note=self.fixture(root)
+            note.write_bytes((ROOT/"memory/PROJECT.md").read_bytes())
+            self.assertEqual(audit.audit(root)["unused_templates"],1)
+            note.write_text("A custom project note")
+            manifest=root/".ai-toolkit/manifest.json"
+            record=json.loads(manifest.read_text())
+            record["files"]={".ai-toolkit/memory/PROJECT.md":hashlib.sha256(note.read_bytes()).hexdigest()}
+            manifest.write_text(json.dumps(record))
+            report=audit.audit(root)
+            self.assertEqual(report["unchanged_managed_notes"],1)
+            self.assertEqual(report["unused_templates"],0)
+            note.write_text("password:\n  synthetic-fixture")
+            self.assertFalse(audit.audit(root)["gate_passed"])

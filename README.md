@@ -439,3 +439,5 @@ In shared or hybrid mode, manually stage a sanitized UTF-8 Markdown file in `.ai
 ### Memory governance (6.3.0)
 
 `memory-audit` inspects known shared notes locally, including retained disabled notes; `--staged` inspects Git index blobs, `--fail-on-review` makes review findings blocking, and `--save` stores a redacted historical report for the dashboard. High-risk findings and incomplete scans fail the gate. Lexical duplicate hints are not semantic equivalence. No native assistant memory or Git history is scanned. See [memory policy](docs/memory-policy.md).
+
+Exact canonical template matches are reported separately from manifest ownership; no automatic deletion. / Les modèles canoniques strictement identiques sont distingués des notes inchangées selon le manifeste ; aucune suppression automatique.

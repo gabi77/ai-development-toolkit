@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.6.0
+- Add bounded project skill inventory, explicit allowlist/exclusions and user-declared external names. Refuse collisions and extra unmanaged skill content even with --force.
+- Preserve selection in the manifest; refuse deselection of still-present managed skill files rather than automatically deleting or renaming them.
+- Scope installed-project audits to selected managed skills and mirrors while keeping strict full-repository CI unchanged. External skills require separate review.
+- Add skill-inventory CLI, doctor diagnostics, nine regression tests, bilingual docs and selection badge. Layout and other component selection remain separate work.
+
 ## 4.5.0
 - Shorten common AGENTS.md and separate framework-neutral PHP from Symfony, Magento and Laravel guidance. Keep the legacy standard path as a compatibility pointer.
 - Detect recognized direct production framework requirements; distinguish components and dev-only frameworks; recognize bounded PHP source hints without Composer.

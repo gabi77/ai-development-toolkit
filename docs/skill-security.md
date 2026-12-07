@@ -50,7 +50,7 @@ python3 scripts/install.py /path/to/project --profile auto --apply --require-ski
 python3 scripts/update.py /path/to/project --apply --require-skill-audit
 ```
 
-The optional installation gate covers the toolkit payload, not all unrelated existing project skills. An explicit scan of an installed project rejects differing or extra files in existing native mirror collections. A failed or unavailable scanner aborts a required audit, even with --force.
+The optional installation gate covers the toolkit payload, not all unrelated existing project skills. From v4.6.0, an installed project with a selection-aware manifest scans only selected toolkit directories and selected engine mirrors, rejecting missing or extra files inside that scope. Unrelated external skills are not audited. An empty selection cannot pass a required audit. Repository CI retains the complete strict collection scope; see [skill selection](skill-selection.md). A failed or unavailable scanner aborts a required audit, even with --force.
 
 ## Policy and confidentiality
 

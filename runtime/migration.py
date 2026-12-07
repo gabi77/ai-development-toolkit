@@ -19,7 +19,7 @@ MEMORY_NAMES=("PROJECT","ARCHITECTURE","DECISIONS","LESSONS_LEARNED","KNOWN_ISSU
 MAX_FILE=8*1024*1024
 MAX_TOTAL=64*1024*1024
 MAX_FILES=1024
-SUPPORTED=("5.0.0","5.0.1","5.1.0")
+SUPPORTED=("5.0.0","5.0.1","5.1.0","5.2.0")
 
 def sha(raw):
     return hashlib.sha256(raw).hexdigest()
@@ -52,7 +52,7 @@ def read_record(root):
     if not isinstance(data,dict) or not isinstance(data.get("files"),dict):raise ValueError("Invalid manifest")
     if len(data["files"])>MAX_FILES:raise ValueError("Manifest too large")
     if layout.name(data)!="legacy":raise ValueError("Only legacy installations can migrate")
-    if data.get("version") not in SUPPORTED:raise ValueError("Update the legacy installation to 5.0.x or 5.1.0 first")
+    if data.get("version") not in SUPPORTED:raise ValueError("Update the legacy installation to a supported version first")
     for p,h in data["files"].items():
         if not isinstance(p,str) or not isinstance(h,str) or not DIGEST.fullmatch(h):raise ValueError("Invalid manifest entry")
     return data,snap

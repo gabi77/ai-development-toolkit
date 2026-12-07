@@ -4,13 +4,14 @@ import argparse
 from pathlib import Path
 import shutil
 from toolkit import manifest, detect, safe_path, digest, VERSION
-import environments, php_runtime, skill_inventory, layout
+import environments, php_runtime, skill_inventory, layout, config_security
 import json
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", type=Path)
     php_runtime.arguments(parser,probe=True)
+    parser.add_argument("--config-audit",action="store_true",help="Include static local configuration audit")
     args = parser.parse_args()
     try:
         root = args.target.resolve(strict=True)
@@ -47,6 +48,10 @@ def main():
             skills=skill_inventory.report(root)
             print("Skill inventory:",json.dumps(skills,ensure_ascii=True))
             problems+=len(skills["collisions"])
+        if args.config_audit:
+            audit=config_security.scan(root)
+            print("Configuration audit:",json.dumps(audit,ensure_ascii=True))
+            if not audit["gate_passed"]:problems+=1
         return int(bool(problems))
     except (OSError, ValueError, TypeError) as exc:
         print("ERROR:", exc)

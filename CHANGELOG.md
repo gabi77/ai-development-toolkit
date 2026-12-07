@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.1.0
+
+- Add explicit memory policy and incremental optional component selection.
+- Allow opt-in pruning of exact owned unused memory templates and skill mirrors while preserving custom notes.
+- Report memory policy in installation status; disable context injection when shared memory is disabled.
+- Add preview and preservation regression tests and bilingual guidance.
+
 ## 6.0.0
 
 - Add historical update integration checks from pinned 5.5.0 and 5.7.0 sources in both layouts.

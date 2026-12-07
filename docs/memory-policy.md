@@ -1,0 +1,14 @@
+# Politique mémoire / Memory policy
+
+- none : pas de mémoire partagée du toolkit, aucune action sur la mémoire native.
+- native : privilégier la mémoire native du moteur ; le toolkit ne vérifie ni n'active cette fonction.
+- shared : notes Markdown partagées dans le dépôt ; lecture explicite.
+- hybrid : notes partagées et mémoire native sous responsabilité de l'utilisateur ; aucune synchronisation.
+
+Les installations existantes conservent leurs composants. La recommandation (native pour un moteur, shared pour plusieurs) est indicative et ne modifie pas les réglages. Pour une nouvelle installation choisir explicitement un mode. Les anciens usages de --components restent possibles. Pour ajouter un composant sans en retirer d'autres, utiliser --enable-components memory. Pour retirer la mémoire, utiliser --memory-mode native --prune-unused-memory, d'abord sans --apply, puis après revue avec --apply. Les notes personnalisées restent à leur emplacement, ne sont plus gérées et ne sont pas chargées lorsque le module est désactivé. Les fichiers d'état, y compris les index antérieurs, restent sur disque. Un hook SessionStart déjà installé ne charge plus les notes quand le module est désactivé ; sa configuration n'est pas modifiée. Le skill project-memory est exclu de la sélection lors d'une désactivation explicite ; les copies gérées modifiées nécessitent une revue manuelle. Les copies externes ne sont jamais retirées. Réactiver le skill explicitement avec une sélection complète --skills si souhaité. Les modes ne désactivent pas les fonctions natives de Claude ou Codex.
+
+Ne jamais enregistrer de secrets, accès ou données personnelles dans une mémoire partagée. Une note conservée localement peut rester versionnée ; contrôler Git avant publication. Le toolkit ne lit pas le dossier personnel de Claude, ne synchronise pas les mémoires et ne garantit pas la détection des secrets. Le budget de resume est en caractères, avec estimation de tokens.
+
+English: explicit modes affect toolkit-managed shared memory only. Preview changes first. Incremental component selection preserves other modules. Pruning requires explicit disabling and exact ownership and canonical content; modified notes survive, modified managed skills block apply. Native assistant settings, local caches and existing state are not deleted. Re-enable project-memory via an explicit skill selection if needed. No automatic import, synchronization or secret detection guarantee.
+
+Les répertoires de skills ne sont retirés que s'ils sont vides après retrait explicite de leur fichier géré ; la présence de contenu supplémentaire bloque le retrait. Les modes apparaissent dans `installation-status` et dans la rubrique installation du dashboard HTML. Les options n'activent aucun hook. Les modèles anciens qui diffèrent des modèles actuels ne sont pas retirés automatiquement, même s'ils semblent vides.

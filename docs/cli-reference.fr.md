@@ -83,3 +83,5 @@ Voir [le guide de migration](migration.fr.md). Préfixer chaque sous-commande pa
 | `migration-status` | Consulter les journaux locaux |
 
 `quality-run`, `workspace-quality` : `--record-history` exige `--execute`. `dashboard`, `dashboard-html` : `--history-limit` (1–200, 20 par défaut).
+
+Installation/mise à jour : `--memory-mode none|native|shared|hybrid`, `--enable-components`, `--disable-components`, `--prune-unused-memory`. `installation-status` affiche la politique déclarée et la recommandation indicative. Voir la [politique mémoire](memory-policy.md).

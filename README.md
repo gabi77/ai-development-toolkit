@@ -2,7 +2,7 @@
 
 English | [Français](README.fr.md)
 
-[![Version 6.0.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 6.1.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![55 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -427,3 +427,7 @@ Opt in with `quality-run --checks auto --execute --record-history` or the corres
 ### 6.0.0 — Industrialization
 
 The release gate includes real update tests from pinned 5.5.0 and 5.7.0 commits in both layouts. The manual benchmark workflow compares the current revision with fixed 5.7.0 on the same runner, using 1k/10k/50k fixtures and three repeats. Use `python3 scripts/compare_benchmarks.py baseline.json benchmark.json` for an advisory comparison or add `--max-regression-percent 25` to explicitly fail on a chosen tolerance. No default threshold is claimed to be calibrated. See [6.0 release criteria](docs/stability-6.md).
+
+### Adaptive memory (6.1.0)
+
+Choose `--memory-mode none|native|shared|hybrid`. Existing installations keep their selection unless explicitly changed. `--enable-components` and `--disable-components` amend the selection without replacing it. When explicitly disabling shared memory, `--prune-unused-memory` removes only unchanged owned templates and skill mirrors; custom notes are preserved and custom managed skills require manual review. Native assistant memory is never inspected or changed. See [memory policy](docs/memory-policy.md).

@@ -14,6 +14,7 @@ from languages import PROFILES, detect, expand, standard_paths
 import skill_security
 import skill_inventory
 import layout
+import memory_policy
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = (ROOT / "VERSION").read_text().strip()
@@ -205,14 +206,17 @@ def apply_transaction(root, writes, expected):
             if snapshot(path) != previous:
                 raise ValueError("File changed during installation: " + rel)
             mode = previous[1] if previous is not None else 0o600
-            write_atomic(path, content, mode)
+            if content is None:
+                if previous is None:raise ValueError("Removal target missing: "+rel)
+                path.unlink()
+            else:write_atomic(path, content, mode)
             applied.append((rel, content, mode))
     except (OSError, ValueError, TypeError, KeyboardInterrupt) as exc:
         failures = []
         for rel, content, mode in reversed(applied):
             try:
                 path = safe_path(root, rel)
-                if snapshot(path) != (content, mode):
+                if snapshot(path) != (None if content is None else (content, mode)):
                     raise ValueError("File changed after installation write")
                 previous = before[rel]
                 if previous is None:
@@ -240,6 +244,10 @@ def main(mode="install", argv=None):
     parser.add_argument("--layout",choices=layout.LAYOUTS,default=None,help="central for a new compact installation; legacy for historical paths")
     parser.add_argument("--agents",default=None,help="all, none, or comma-separated role names")
     parser.add_argument("--components",default=None,help="all, none, or optional memory,templates,hooks modules")
+    parser.add_argument("--memory-mode",choices=memory_policy.MODES,help="Explicit project memory policy; native assistant memory is never modified")
+    parser.add_argument("--enable-components",help="Add comma-separated optional components")
+    parser.add_argument("--disable-components",help="Remove comma-separated optional components from selection")
+    parser.add_argument("--prune-unused-memory",action="store_true",help="Remove only exact managed memory templates and project-memory skill mirrors when disabling shared memory")
     parser.add_argument("--skills",default=None,help="all, none, or comma-separated canonical skill names")
     parser.add_argument("--exclude-skills",default=None,help="comma-separated toolkit skills to omit")
     parser.add_argument("--known-skill-names",default=None,help="external personal/plugin/built-in skill names to check without reading home directories")
@@ -280,7 +288,26 @@ def main(mode="install", argv=None):
             raise ValueError("Layout changes require a separate reviewed migration; existing installation unchanged")
         selected_agents=layout.choose(args.agents,layout.ROLES,layout.selected(old,"agents",layout.ROLES))
         components=layout.choose(args.components,layout.COMPONENTS,layout.selected(old,"components",layout.COMPONENTS))
+        if args.components is not None and (args.enable_components or args.disable_components):
+            raise ValueError("Choose --components or incremental component options")
+        enabled=choices(args.enable_components or "",layout.COMPONENTS)
+        disabled=choices(args.disable_components or "",layout.COMPONENTS)
+        if set(enabled)&set(disabled):raise ValueError("Conflicting component selections")
+        if args.memory_mode is not None and ("memory" in enabled or "memory" in disabled or args.components is not None):
+            raise ValueError("Choose --memory-mode or explicit memory component selection")
+        components=[n for n in layout.COMPONENTS if n in (set(components)|set(enabled))-set(disabled)]
+        if old:memory_policy.current(old,layout.selected(old,"components",layout.COMPONENTS))
+        memory_mode,components=memory_policy.select(old,components,args.memory_mode)
+        explicit_disable=args.memory_mode in ("none","native") or "memory" in disabled or (args.components is not None and "memory" not in components)
+        if args.prune_unused_memory and ("memory" in components or not explicit_disable):
+            raise ValueError("--prune-unused-memory requires explicit disabled shared memory")
         selected_skills=skill_inventory.selection(args.skills,args.exclude_skills,skill_inventory.selected_from_manifest(old))
+        if explicit_disable and "project-memory" in selected_skills:
+            selected_skills.remove("project-memory")
+            print("MEMORY POLICY: project-memory excluded; shared memory disabled.")
+        elif "memory" not in components and "project-memory" in selected_skills:
+            print("MEMORY POLICY WARNING: project-memory selected without shared memory; choose an explicit memory mode.")
+        print("MEMORY POLICY:",memory_mode,"recommended:",memory_policy.recommend(engines))
         saved_names=old.get("known_skill_names",[])
         if not isinstance(saved_names,list) or any(not isinstance(n,str) or not skill_inventory.NAME.fullmatch(n) for n in saved_names):
             raise ValueError("Invalid manifest external skill names")
@@ -288,15 +315,35 @@ def main(mode="install", argv=None):
         inventory=skill_inventory.inventory(root,engines,selected_skills,previous,known,installation_layout)
         print("SKILL INVENTORY:",json.dumps(inventory,ensure_ascii=True))
         data = payload(profiles, integrations, engines, selected_skills, selected_agents, components, installation_layout)
-        data[".ai-toolkit/profile.md"] += ("\n## Installation selection\n\nLayout: "+installation_layout+"\nAgents: "+(", ".join(selected_agents) or "none")+"\nSkills: "+(", ".join(selected_skills) or "none")+"\nOptional modules: "+(", ".join(components) or "none")+"\nUse only installed modules and roles.\n").encode()
+        data[".ai-toolkit/profile.md"] += ("\n## Installation selection\n\nLayout: "+installation_layout+"\nAgents: "+(", ".join(selected_agents) or "none")+"\nSkills: "+(", ".join(selected_skills) or "none")+"\nOptional modules: "+(", ".join(components) or "none")+"\nMemory mode: "+memory_mode+"\nUse only installed modules and roles.\n").encode()
         retained_skills=[rel for rel in previous if any(rel.startswith(p+"/") for p in (*skill_inventory.ROOTS,".ai-toolkit/skills")) and rel not in data and safe_path(root,rel).exists()]
-        if retained_skills:
-            print("REVIEW REQUIRED: move or remove deselected managed skill files manually before applying:",json.dumps(retained_skills))
+
         retained_modules=[rel for rel in previous if rel not in data and safe_path(root,rel).exists() and any(rel.startswith(p+"/") for p in ("agents",".claude/agents",".codex/agents",".ai-toolkit/agents","memory","templates","hooks",".ai-toolkit/memory",".ai-toolkit/templates",".ai-toolkit/hooks"))]
-        if retained_modules:
-            print("REVIEW REQUIRED: move or remove deselected managed agent/module files manually before applying:",json.dumps(retained_modules))
         planned, conflicts, managed = [], [], {}
         expected = {MANIFEST: manifest_before}
+        if explicit_disable:
+            canonical=payload(profiles, integrations, ["claude","codex"], ["project-memory"], [], ["memory"], installation_layout)
+            for rel in sorted(memory_policy.note_paths(installation_layout)|memory_policy.skill_paths(installation_layout)):
+                path=safe_path(root,rel)
+                if not path.exists():continue
+                if args.prune_unused_memory and memory_policy.pristine(root,rel,previous,canonical):
+                    observed=snapshot(path)
+                    if observed is None or observed[0]!=canonical[rel] or digest(observed[0])!=previous[rel]:
+                        raise ValueError("Memory file changed during planning: "+rel)
+                    expected[rel]=observed
+                    planned.append((rel,None))
+                    print("PRUNE UNUSED",rel)
+                    if rel in retained_skills:retained_skills.remove(rel)
+                    if rel in retained_modules:retained_modules.remove(rel)
+                elif rel in memory_policy.note_paths(installation_layout):
+                    print("PRESERVE DISABLED NOTE",rel)
+                    if rel in retained_modules:retained_modules.remove(rel)
+                elif rel not in previous:
+                    print("REVIEW EXTERNAL MEMORY SKILL",rel)
+        if retained_skills:
+            print("REVIEW REQUIRED: move or remove deselected managed skill files manually before applying:",json.dumps(retained_skills))
+        if retained_modules:
+            print("REVIEW REQUIRED: move or remove deselected managed agent/module files manually before applying:",json.dumps(retained_modules))
         # Separate project-owned AGENTS.md from updatable toolkit guidance.
         root_agents = safe_path(root, "AGENTS.md")
         agents_before = snapshot(root_agents)
@@ -372,7 +419,7 @@ def main(mode="install", argv=None):
             if not audit["passed"]:
                 print("ABORTED: proposed managed skill audit failed or was incomplete.")
                 return 2
-        record = {"version": VERSION, "profiles": profiles, "integrations": integrations, "engines": engines, "layout": installation_layout, "agents": selected_agents, "components": components, "skills": selected_skills, "known_skill_names": known, "files": managed}
+        record = {"version": VERSION, "profiles": profiles, "integrations": integrations, "engines": engines, "layout": installation_layout, "agents": selected_agents, "components": components, "memory_mode": memory_mode, "skills": selected_skills, "known_skill_names": known, "files": managed}
         writes = planned + (conflicts if args.force else [])
         # Establish the ignored state directory before writing private backups,
         # and write backups before merging root instruction files.
@@ -384,6 +431,12 @@ def main(mode="install", argv=None):
             if rel not in expected:
                 expected[rel] = snapshot(safe_path(root, rel))
         apply_transaction(root, writes, expected)
+        # Empty directories left by explicitly pruned skill mirrors can prevent
+        # later selection. Remove only empty parents of successfully pruned files.
+        for rel, content in writes:
+            if content is None and rel in memory_policy.skill_paths(installation_layout):
+                try:safe_path(root,rel).parent.rmdir()
+                except OSError:print("REVIEW EMPTY OR CUSTOM SKILL DIRECTORY",rel)
         print(f"INSTALLED {VERSION}: {len(planned)} changed; {len(conflicts)} overwritten.")
         return 0
     except (OSError, ValueError, TypeError) as exc:

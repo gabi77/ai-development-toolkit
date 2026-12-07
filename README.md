@@ -2,7 +2,7 @@
 
 English | [Français](README.fr.md)
 
-[![Version 5.2.2](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 5.2.3](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![55 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -337,7 +337,7 @@ Updates replace unchanged managed files, preserve edited memory notes and report
 
 ### Migrate a legacy installation
 
-Migration is optional. Existing installations can keep receiving updates in legacy layout. V5.1.0 adds a separate assisted migration command in the toolkit source checkout for legacy manifests at 5.0.0, 5.0.1, 5.1.0, 5.2.0, 5.2.1 or 5.2.2. Earlier installations must first be reviewed and updated in place. The normal install/update layout guard remains unchanged.
+Migration is optional. Existing installations can keep receiving updates in legacy layout. V5.1.0 adds a separate assisted migration command in the toolkit source checkout for legacy manifests at 5.0.0, 5.0.1, 5.1.0, 5.2.0, 5.2.1, 5.2.2 or 5.2.3. Earlier installations must first be reviewed and updated in place. The normal install/update layout guard remains unchanged.
 
 ```bash
 python3 scripts/migrate.py /path/to/project migration-doctor
@@ -393,3 +393,5 @@ The repository CI checks configuration, installation, local runtime fixtures, th
 ### Provider execution safety (5.2.2)
 
 Codex headless execution (including live probes) is temporarily blocked with `blocked-security` when installed: read-only mode does not isolate confidential files. Review previews, Codex installation/version detection and usage parsing remain available. Claude requests no built-in tools, uses an empty strict MCP configuration, excludes ordinary settings sources and passes only basic runtime environment variables. Local authentication may still be discovered through the home directory; environment-only authentication may no longer work. Managed policies and the client itself remain trusted; this is not an OS sandbox. Unsupported CLI flags cause the invocation to fail; no permissive retry is performed. Review diffs may themselves contain secrets; inspect them before sending.
+
+Since 5.2.3, the installed runtime ignores Python bytecode in Git and its CLI disables bytecode generation. Existing tracked cache files are not removed automatically. Group-writable configurations remain review findings because group ownership alone does not establish exclusive membership.

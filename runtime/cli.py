@@ -5,6 +5,7 @@ from pathlib import Path
 import sqlite3
 import subprocess
 import sys
+sys.dont_write_bytecode = True
 import common, memory, pipeline, inventory, quality, review, configure
 import providers, automation, session_capture, reports, dashboard
 import workspace, quality_runner, patch_agent, catalog, mcp_probe, languages, quality_selection, environments, skill_security, extensions, extension_artifacts, php_runtime, skill_inventory, layout, config_security

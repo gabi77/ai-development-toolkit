@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.0.1
+- Add complete English and French manual migration guides: ownership inventory, private backup, path mapping, separate central installation candidate, review, verification and recovery boundaries.
+- Link both guides from the bilingual READMEs and installation/layout documentation; add a manual migration badge and documentation consistency tests.
+- No runtime migration, automatic deletion or layout guard change. The assisted migration engine remains planned for V5.1.0.
+
 ## 5.0.0
 - Add an explicit central layout for new projects, keeping source catalogue and native discovery paths unchanged. Legacy installations retain their layout; no automatic migration.
 - Select native/canonical agents and optional memory, templates and hooks modules. Persist selections, refuse destructive deselection, route memory and hooks through installed paths and block incomplete advisory role chains.

@@ -2,7 +2,7 @@
 
 [English](README.md) | Français
 
-[![Version 5.0.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 5.0.1](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![53 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -21,6 +21,8 @@
 [![Skills: selectable](docs/badges/skill-selection.svg)](docs/skill-selection.md)
 
 [![Layout: modular / central](docs/badges/modular-layout.svg)](docs/modular-layout.md)
+
+[![Migration: manual guide](docs/badges/migration.svg)](docs/migration.fr.md)
 
 [![CI](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml) · [Versions publiées](https://github.com/gabi77/ai-development-toolkit/releases) · [Changelog](CHANGELOG.md)
 
@@ -316,6 +318,10 @@ python3 scripts/update.py /path/to/project --apply
 
 La mise à jour remplace les fichiers gérés restés inchangés, conserve les notes de mémoire modifiées et signale les conflits. Les documents d’instructions propres au projet sont préservés, complétés par les imports manquants et sauvegardés dans l’état local privé. `--force` ne peut pas écraser un fichier applicatif non géré. En cas d’erreur d’écriture ordinaire, le retour arrière restaure les écritures effectuées dans la mesure du possible ; un arrêt brutal, des modifications concurrentes ou un échec de restauration exigent une intervention manuelle. Examiner la prévisualisation. Les installations V1 sans manifeste exigent une fusion manuelle. Voir le [guide d’installation et de restauration](docs/safe-install.md).
 
+### Migrer une installation historique
+
+La migration est facultative : les installations existantes peuvent conserver leur disposition et recevoir les mises à jour. Pour passer à la structure centralisée, suivre le [guide de migration manuelle](docs/migration.fr.md) ([version anglaise](docs/migration.md)). Inventorier les fichiers gérés et personnalisés, sauvegarder le projet d'origine, préparer une copie candidate applicative distincte, prévisualiser l'installation centralisée et la valider avant adoption. Ne jamais supprimer le manifeste original pour contourner la protection. La V5.0.1 ne propose aucune commande automatique de migration ou de restauration ; le moteur V5.1.0 est prévu.
+
 ## Documentation
 
 | Guide | Contenu |
@@ -324,6 +330,7 @@ La mise à jour remplace les fichiers gérés restés inchangés, conserve les n
 | [Standards PHP adaptatifs](docs/php-guidance.md) | PHP natif, standards des frameworks et diagnostic de versions |
 | [Runtimes PHP](docs/php-runtime.md) | Exécution locale, Docker et Compose |
 | [Qualité adaptative](docs/adaptive-quality.md) | Détection des versions, contraintes et contrôles |
+| [Migration manuelle](docs/migration.fr.md) | Inventaire, sauvegarde, copie centralisée, validation et restauration |
 | [Architecture modulaire](docs/modular-layout.md) | Chemins centralisés, agents/modules et limites de migration |
 | [Sélection des skills](docs/skill-selection.md) | Inventaire local, exclusions et règles de collision |
 | [Sécurité des skills](docs/skill-security.md) | Installation du scanner, audit, politique et CI |

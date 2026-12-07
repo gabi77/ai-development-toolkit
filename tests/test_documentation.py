@@ -32,7 +32,7 @@ class DocumentationTests(unittest.TestCase):
         count = len(re.findall(r's\.add_parser\("([^"]+)"\)', cli))
         required = {"node", "typescript", "docker", "terraform", "adaptive",
                     "skillspector", "security-gate", "php-matrix", "bitbucket", "mcp",
-                    "version", "cli", "agents", "skills", "profiles", "extensions", "graph", "design", "php-runtime", "php-guidance", "skill-selection", "modular-layout"}
+                    "version", "cli", "agents", "skills", "profiles", "extensions", "graph", "design", "php-runtime", "php-guidance", "skill-selection", "modular-layout", "migration"}
         expected = {"version": version, "skillspector": scanner_version, "extensions": "25",
                     "cli": str(count), "agents": str(len(list((ROOT / "agents").glob("*.md")))),
                     "skills": str(len(list((ROOT / "skills").glob("*/SKILL.md")))),
@@ -53,6 +53,20 @@ class DocumentationTests(unittest.TestCase):
             for kind in ("cycle", "release"):
                 for suffix in ("svg", "mmd"):
                     self.assertIn("docs/diagrams/" + kind + "-v4.2." + lang + "." + suffix, content)
+
+    def test_bilingual_migration_guides(self):
+        for readme, guide in (("README.md", "migration.md"), ("README.fr.md", "migration.fr.md")):
+            content = (ROOT / readme).read_text(encoding="utf-8")
+            self.assertIn("docs/" + guide, content)
+            self.assertIn("V5.1.0", content)
+            text = (ROOT / "docs" / guide).read_text(encoding="utf-8")
+            for key in ("--layout central", "--require-skill-audit", "manifest.json", "installation-status", "skill-inventory", "quality-run", "security-scan", "security-status", "CLAUDE.md", "AGENTS.md", "templates/"):
+                self.assertIn(key, text)
+            for target in re.findall(r"\]\(([^)]+)\)", text):
+                if not target.startswith(("https://", "http://", "#")):
+                    self.assertTrue((ROOT / "docs" / target.split("#", 1)[0]).exists(), target)
+        self.assertIn("migration.fr.md", (ROOT / "docs/migration.md").read_text())
+        self.assertIn("migration.md", (ROOT / "docs/migration.fr.md").read_text())
 
     def test_cli_references_cover_commands(self):
         cli = (ROOT / "runtime/cli.py").read_text()

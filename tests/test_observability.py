@@ -33,3 +33,17 @@ class ObservabilityTests(unittest.TestCase):
             result["checks"][0]["check"]="untrusted string"
             with self.assertRaises(ValueError):obs.record(root,result)
             self.assertFalse((root/obs.PATH).exists())
+
+    def test_cli_json_dashboard_and_preview_refusal(self):
+        import json
+        import subprocess
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve()
+            cli=[sys.executable,str(ROOT/"runtime/cli.py"),"--project",str(root)]
+            result=subprocess.run(cli+["quality-run","--checks","hadolint","--record-history"],capture_output=True,text=True)
+            self.assertNotEqual(result.returncode,0)
+            self.assertFalse((root/obs.PATH).exists())
+            obs.record(root,self.result())
+            result=subprocess.run(cli+["dashboard","--history-limit","1"],capture_output=True,text=True)
+            self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+            self.assertEqual(json.loads(result.stdout)["quality_history"]["passed_runs"],1)

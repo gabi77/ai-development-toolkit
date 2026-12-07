@@ -149,7 +149,7 @@ def main(argv=None):
         elif c=="plugin-lock": out=catalog.lock(root,a.name,a.version,a.apply)
         elif c=="mcp-probe": out=mcp_probe.probe(a.execute)
         elif c=="dashboard":
-            out={"workflow":pipeline.describe(pipeline.status(root)),"memory_notes":[name for name,_ in memory.notes(root)],"quality":common.load(root,".ai-toolkit/state/quality.json",None),"review":common.load(root,".ai-toolkit/state/review.json",None)}
+            out={"quality_history":dashboard.history_data(root,a.history_limit),"workflow":pipeline.describe(pipeline.status(root)),"memory_notes":[name for name,_ in memory.notes(root)],"quality":common.load(root,".ai-toolkit/state/quality.json",None),"review":common.load(root,".ai-toolkit/state/review.json",None)}
         common.emit(out)
         if c=="quality" and (not out["available"] or out["failed"] or out["skipped"] or out["truncated"]):
             return 1

@@ -83,3 +83,5 @@ See [migration guide](migration.md). Prefix each subcommand with `python3 script
 | `migration-status` | Inspect local journals |
 
 `quality-run`, `workspace-quality`: `--record-history` requires `--execute`. `dashboard`, `dashboard-html`: `--history-limit` (1–200, default 20).
+
+Installer/updater: `--memory-mode none|native|shared|hybrid`, `--enable-components`, `--disable-components`, `--prune-unused-memory`. `installation-status` reports the declared policy and advisory recommendation. See [memory policy](memory-policy.md).

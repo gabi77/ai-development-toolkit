@@ -37,6 +37,8 @@ def pristine(root,rel,previous,canonical):
     path=safe(root,rel)
     if rel not in previous or rel not in canonical or not path.is_file():return False
     if path.stat().st_nlink!=1 or path.stat().st_size>128*1024:return False
+    if rel in skill_paths("central")|skill_paths("legacy"):
+        if any(p!=path for p in path.parent.iterdir()):return False
     raw=path.read_bytes()
     return raw==canonical[rel] and hashlib.sha256(raw).hexdigest()==previous[rel]
 

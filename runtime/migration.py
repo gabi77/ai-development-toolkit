@@ -11,6 +11,7 @@ import stat
 from pathlib import Path
 from common import safe
 import layout
+import memory_policy
 import skill_inventory
 
 STATE=".ai-toolkit/state/migrations"
@@ -77,7 +78,7 @@ def make_plan(root,kit):
         raise ValueError("Invalid known skill names")
     old=kit.payload(profiles,integrations,engines,skills,agents,modules,"legacy")
     new=kit.payload(profiles,integrations,engines,skills,agents,modules,"central")
-    new[".ai-toolkit/profile.md"]+=("\n## Installation selection\n\nLayout: central\nAgents: "+(", ".join(agents) or "none")+"\nSkills: "+(", ".join(skills) or "none")+"\nOptional modules: "+(", ".join(modules) or "none")+"\nUse only installed modules and roles.\n").encode()
+    new[".ai-toolkit/profile.md"]+=("\n## Installation selection\n\nLayout: central\nAgents: "+(", ".join(agents) or "none")+"\nSkills: "+(", ".join(skills) or "none")+"\nOptional modules: "+(", ".join(modules) or "none")+"\nMemory mode: "+memory_policy.current(record,modules)+"\nUse only installed modules and roles.\n").encode()
     owned=record["files"]
     allowed=set(old)|{".ai-toolkit/AGENTS.md"}
     blockers=[]
@@ -168,7 +169,7 @@ def make_plan(root,kit):
     # Retain unmanaged project files, including unrelated templates and memory notes.
     # Known note names omitted from the manifest are preserved only when memory is selected.
     result={**record,"version":kit.VERSION,"layout":"central","agents":agents,"components":modules,
-            "skills":skills,"known_skill_names":known,"files":managed}
+            "skills":skills,"memory_mode":memory_policy.current(record,modules),"known_skill_names":known,"files":managed}
     before[layout.MANIFEST]=manifest_before
     after[layout.MANIFEST]=(encode(result),manifest_before[1])
     changes={p:v for p,v in after.items() if v!=before[p]}

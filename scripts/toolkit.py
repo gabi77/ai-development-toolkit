@@ -431,6 +431,12 @@ def main(mode="install", argv=None):
             if rel not in expected:
                 expected[rel] = snapshot(safe_path(root, rel))
         apply_transaction(root, writes, expected)
+        # Empty directories left by explicitly pruned skill mirrors can prevent
+        # later selection. Remove only empty parents of successfully pruned files.
+        for rel, content in writes:
+            if content is None and rel in memory_policy.skill_paths(installation_layout):
+                try:safe_path(root,rel).parent.rmdir()
+                except OSError:print("REVIEW EMPTY OR CUSTOM SKILL DIRECTORY",rel)
         print(f"INSTALLED {VERSION}: {len(planned)} changed; {len(conflicts)} overwritten.")
         return 0
     except (OSError, ValueError, TypeError) as exc:

@@ -46,8 +46,9 @@ class MemoryPolicyTests(unittest.TestCase):
                 self.assertFalse((notes/"DECISIONS.md").exists())
                 self.assertNotIn("project-memory",self.manifest(root)["skills"])
                 self.assertEqual(self.manifest(root)["components"],["templates","hooks"])
-                self.invoke(root,"update.py","--memory-mode","shared","--apply")
+                self.invoke(root,"update.py","--memory-mode","shared","--skills","all","--apply")
                 self.assertEqual(custom.read_text(),"# Project-specific note")
+                self.assertIn("project-memory",self.manifest(root)["skills"])
     def test_custom_skill_refuses_prune_and_conflicting_selection(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
@@ -59,3 +60,23 @@ class MemoryPolicyTests(unittest.TestCase):
             self.assertEqual(self.manifest(root),before)
             self.assertTrue((root/"memory/PROJECT.md").exists())
             self.invoke(root,"update.py","--memory-mode","native","--enable-components","memory","--apply",ok=False)
+
+    def test_existing_hook_inactive_and_status(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            self.invoke(root,"install.py","--layout","central","--memory-mode","native","--apply")
+            status=subprocess.run([sys.executable,str(root/".ai-toolkit/runtime/cli.py"),"--project",str(root),"installation-status"],capture_output=True,text=True)
+            self.assertEqual(status.returncode,0,status.stdout+status.stderr)
+            self.assertEqual(json.loads(status.stdout)["memory"]["mode"],"native")
+            hook=subprocess.run([sys.executable,str(root/".ai-toolkit/runtime/session_start.py")],capture_output=True,text=True)
+            self.assertEqual(hook.returncode,0,hook.stderr)
+            self.assertEqual(hook.stdout,"")
+    def test_prune_does_not_remove_skill_with_extra_content(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            self.invoke(root,"install.py","--memory-mode","shared","--apply")
+            extra=root/"skills/project-memory/custom.md"
+            extra.write_text("custom")
+            self.invoke(root,"update.py","--memory-mode","native","--prune-unused-memory","--apply",ok=False)
+            self.assertEqual(extra.read_text(),"custom")
+            self.assertTrue((root/"skills/project-memory/SKILL.md").exists())

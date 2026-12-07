@@ -1,4 +1,4 @@
-# Audit statique de sécurité des configurations (V5.2.0)
+# Audit statique de sécurité des configurations (V5.2.1)
 
 [English version](config-security.md) · [Guide SkillSpector](skill-security.md) · [Politique de sécurité](../SECURITY.md)
 
@@ -49,6 +49,16 @@ Le parseur prend en charge JSON et TOML avec des limites de taille, ainsi qu'un 
 | no-findings-in-scope | Aucun constat dans les contrôles pris en charge ; aucune certification de sécurité |
 
 config-audit-status renvoie un code non nul si le rapport sauvegardé est absent, périmé, invalide ou si le contrôle actuel échoue. Les constats sont toujours recalculés. Une erreur empêchant le fonctionnement de la commande entraîne le code 2. L'absence de configuration ne prouve pas que le client est restreint.
+
+## Permissions POSIX des fichiers (V5.2.1)
+
+| Exemple de mode | Constat | Contrôle par défaut |
+| --- | --- | --- |
+| 0600, 0640, 0644 | Aucun constat lié aux droits d’écriture | Réussi, sauf échec d’une autre règle |
+| 0660, 0664, 0775 | group-writable-config-review (review) | Réussi ; le mode strict bloque |
+| 0666, 0777 ou tout bit d’écriture pour les autres | world-writable-config (high) | Bloqué |
+
+Sous Linux, un projet utilisant umask 002 peut légitimement créer des fichiers de configuration en 0664, notamment .git/config. L’écriture par le groupe n’est plus bloquante à elle seule. Elle n’est pas ignorée : un groupe partagé peut contenir des membres non fiables. L’audit ne déduit pas le caractère privé d’un groupe de la concordance des noms de compte et de groupe, ne résout ni ses membres ni les ACL et accès effectifs, et ne modifie aucune permission. Un autre constat élevé reste bloquant, quel que soit le mode du fichier. La politique de configuration devient project-config-v2 ; les anciens rapports deviennent périmés et doivent être régénérés avec config-audit --save. La suite complète de tests est exécutée avec umask 022 et 002 pour chaque version PHP de la CI.
 
 ## Recommandations
 

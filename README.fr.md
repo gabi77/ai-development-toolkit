@@ -2,7 +2,7 @@
 
 [English](README.md) | Français
 
-[![Version 5.2.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 5.2.1](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![55 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -312,6 +312,8 @@ python3 .ai-toolkit/runtime/cli.py config-audit --fail-on-review
 
 L'audit est en lecture seule par défaut. Le rapport facultatif contient les identifiants de règles, gravités, sources ordinales et une empreinte de contenu, sans valeurs de configuration, commandes ni URL de serveurs. Un constat élevé ou une analyse incomplète bloque le contrôle ; les points à revoir restent visibles et peuvent également bloquer avec `--fail-on-review`. La CI GitHub obligatoire audite désormais le catalogue source et l'installation centralisée générée. Cet audit complète SkillSpector sans le remplacer. Les permissions effectives, réglages personnels ou administrés, plugins, hooks externes et comportements d'exécution ne sont pas résolus. Voir le [guide d'audit des configurations](docs/config-security.fr.md) ([version anglaise](docs/config-security.md)).
 
+Depuis la V5.2.1, les fichiers modifiables par le groupe (par exemple 0664 sous Linux avec umask 002) donnent lieu à un constat de revue, sans bloquer le contrôle par défaut. Les fichiers modifiables par tous restent bloquants. Le mode strict bloque également l’écriture par le groupe ; vérifier séparément la composition et la confiance accordée au groupe. Régénérer les rapports de configuration V5.2.0 avec la nouvelle politique.
+
 ## Hébergement Git et CI
 
 | Hébergeur Git | Toolkit local | CI |
@@ -335,7 +337,7 @@ La mise à jour remplace les fichiers gérés restés inchangés, conserve les n
 
 ### Migrer une installation historique
 
-La migration est facultative. Les installations existantes peuvent continuer à recevoir les mises à jour en mode historique. La V5.1.0 ajoute une commande de migration assistée distincte, depuis la copie source du toolkit, pour les manifestes historiques 5.0.0, 5.0.1, 5.1.0 ou 5.2.0. Les versions antérieures doivent d'abord être vérifiées et mises à jour sur place. La protection de l'installateur classique reste inchangée.
+La migration est facultative. Les installations existantes peuvent continuer à recevoir les mises à jour en mode historique. La V5.1.0 ajoute une commande de migration assistée distincte, depuis la copie source du toolkit, pour les manifestes historiques 5.0.0, 5.0.1, 5.1.0, 5.2.0 ou 5.2.1. Les versions antérieures doivent d'abord être vérifiées et mises à jour sur place. La protection de l'installateur classique reste inchangée.
 
 ```bash
 python3 scripts/migrate.py /path/to/project migration-doctor

@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.4.0
+- Add an explicit PHP backend for existing local Docker containers and Docker Compose services; no host PHP required in container mode.
+- Verify exact project bind mount, single running container and observed PHP version before checks. Keep default host execution and reject silent fallback.
+- Support PHP lint, PHPUnit, PHPStan, PHP-CS-Fixer and Composer controls; expose runtime selection in quality, worktree and diagnostic commands.
+- Add eight adapter regression tests, bilingual documentation and runtime badge. Live project-container validation is still required.
+
 ## 4.3.1
 - Preserve existing and locally modified CLAUDE.md and AGENTS.md; append missing imports, keep project ownership and back up original bytes locally.
 - Keep toolkit guidance separate when AGENTS.md belongs to the project. Reject unmanaged conflicts even with --force; do not silently claim identical pre-existing files.

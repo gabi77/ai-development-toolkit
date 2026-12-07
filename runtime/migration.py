@@ -31,7 +31,7 @@ def snapshot(root,rel):
     path=safe(root,rel)
     if not path.exists():return None
     info=path.stat()
-    if not stat.S_ISREG(info.st_mode) or info.st_nlink!=1 or info.st_size>MAX_FILE:
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink!=1 or info.st_size>MAX_FILE or stat.S_IMODE(info.st_mode)&0o7000:
         raise ValueError("Unsafe, linked or oversized file: "+rel)
     with path.open("rb") as f:raw=f.read(MAX_FILE+1)
     if len(raw)>MAX_FILE:raise ValueError("Oversized file: "+rel)
@@ -107,7 +107,6 @@ def make_plan(root,kit):
         if rel in ("AGENTS.md","CLAUDE.md"):continue
         if current is None:
             if rel in owned:block(rel,"missing-managed-file")
-            elif rel not in note_paths and rel in new and rel not in owned:block(rel,"missing-unowned-expected-file")
             continue
         if rel in note_paths:
             if rel not in owned or sha(current[0])!=owned[rel]:
@@ -117,6 +116,13 @@ def make_plan(root,kit):
             block(rel,"expected-file-not-owned")
         elif sha(current[0])!=owned[rel]:
             block(rel,"customized-managed-file")
+    # Never leave a known legacy pre-commit hook pointing to a removed file.
+    if "hooks" in modules:
+        gitdir=safe(root,".git")
+        if gitdir.is_dir():
+            hook=observe(".git/hooks/pre-commit")
+            if hook and re.search(rb"(?<![A-Za-z0-9_./-])hooks/check\.py\b",hook[0]):
+                block(".git/hooks/pre-commit","legacy-hook-reference; reconcile separately")
     # Old standalone guidance is sometimes managed by a legacy installer.
     guide=".ai-toolkit/AGENTS.md"
     if guide in owned:
@@ -153,7 +159,11 @@ def make_plan(root,kit):
         if layout.path(rel,"central")==rel:continue
         current=observe(rel)
         if current is not None:
-            if rel not in owned and rel not in note_paths:block(rel,"unowned-legacy-file")
+            if rel not in owned:
+                if rel in note_paths:
+                    # Copy an explicitly previewed note, but never delete an unowned file.
+                    continue
+                block(rel,"unowned-legacy-file")
             after[rel]=None
     # Retain unmanaged project files, including unrelated templates and memory notes.
     # Known note names omitted from the manifest are preserved only when memory is selected.
@@ -166,7 +176,7 @@ def make_plan(root,kit):
         raise ValueError("Migration snapshot exceeds limits")
     report={"schema":1,"project":str(root),"source_version":record["version"],"target_version":kit.VERSION,
             "from":"legacy","to":"central","eligible":not blockers,"blockers":blockers,
-            "preserved":sorted(set(preserved)),"skills":skills,
+            "preserved":sorted(set(preserved)),"unowned_notes_copied_not_removed":sorted(p for p in note_paths if p not in owned and before.get(p) is not None),"skills":skills,
             "observed":{p:evidence(v) for p,v in sorted(before.items())},
             "changes":[{"path":p,"before":evidence(before[p]),"after":evidence(v)} for p,v in sorted(changes.items())],
             "note":"Review client settings, active Git hooks, external skills and untracked notes separately. No directory moves, no hook/MCP changes."}
@@ -225,6 +235,7 @@ def backup(root,kit,expected):
     directory=journal_path(root,expected)
     if directory.exists():raise ValueError("Journal already exists; inspect migration-status")
     directory.parent.mkdir(parents=True,exist_ok=True)
+    directory=journal_path(root,expected)
     directory.mkdir(mode=0o700)
     try:
         blobs=directory/"before"
@@ -265,6 +276,7 @@ def order(paths):
 
 def transition(root,kit,changes,expected):
     for rel,value in expected.items():
+        check_parents(root,rel)
         if snapshot(root,rel)!=value:raise ValueError("File changed before operation: "+rel)
     done=[]
     try:
@@ -292,7 +304,9 @@ def verify(root,expected):
     directory,journal=read_journal(root,expected)
     verify_backup(root,directory,journal)
     target="before" if journal["status"] in ("backed-up","rolled-back") else "after"
-    differences=[r["path"] for r in journal["plan"]["changes"] if evidence(snapshot(root,r["path"]))!=r[target]]
+    expected_files=dict(journal["plan"]["observed"])
+    expected_files.update({r["path"]:r[target] for r in journal["plan"]["changes"]})
+    differences=[p for p,meta in expected_files.items() if evidence(snapshot(root,p))!=meta]
     return {"sha256":expected,"status":journal["status"],"passed":not differences and journal["status"] in ("backed-up","applied","rolled-back"),
             "differences":differences,"scope":target,"note":"File integrity only; run doctor, project checks and client review separately."}
 
@@ -307,7 +321,8 @@ def apply(root,kit,expected,reviewed=False,osv_db=None):
         audit=kit.skill_security.audit_payload(payload,osv_db,False)
         if not audit.get("passed"):raise ValueError("Mandatory central skill audit failed or incomplete")
     # Recheck after the audit, including unchanged observations.
-    approved(root,kit,expected)
+    report_after,before_after,changes_after,_=approved(root,kit,expected)
+    if report_after!=report or before_after!=before or changes_after!=changes:raise ValueError("Plan changed during audit")
     journal["status"]="applying";write_journal(directory,journal,kit)
     try:
         transition(root,kit,changes,{p:before[p] for p in changes})

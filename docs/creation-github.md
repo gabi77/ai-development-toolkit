@@ -8,7 +8,7 @@ Après extraction du ZIP dans le dossier `IA-agent-project-php`, depuis ce dossi
 git init -b main
 git add .
 git commit -m "Initial PHP Symfony multi-agent standard for Claude and Codex"
-git remote add origin https://github.com/gabi77/IA-agent-project-php.git
+git remote add origin https://github.com/gabi77/ai-development-toolkit.git
 git push -u origin main
 ```
 

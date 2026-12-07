@@ -6,9 +6,9 @@ Le workflow [Publish validated release](../.github/workflows/release.yml) est ex
 
 La publication nécessite que GitHub Actions soit autorisé à créer des tags et releases avec `contents: write`. Le workflow ne télécharge ni n'exécute aucun fichier du dépôt : il lit les résultats de validation, la tête de main et VERSION via l'API GitHub. La CI reste en lecture seule. Depuis la v4.2.1, le workflow de validation appelle SkillSpector sur la même révision que les tests PHP. Le job `Required release gate` exige la réussite de la matrice et du scanner ; un échec, un saut ou une annulation bloque la publication. Le workflow de publication vérifie par l'API Actions que ce job a réussi pour le commit, le run et la tentative concernés. Il dispose également de `actions: read`. Aucun artefact ni script produit par la CI n'est exécuté avec le jeton de publication.
 
-- [Releases GitHub](https://github.com/gabi77/IA-agent-project-php/releases)
-- [Tags](https://github.com/gabi77/IA-agent-project-php/tags)
-- [Historique de la CI](https://github.com/gabi77/IA-agent-project-php/actions)
+- [Releases GitHub](https://github.com/gabi77/ai-development-toolkit/releases)
+- [Tags](https://github.com/gabi77/ai-development-toolkit/tags)
+- [Historique de la CI](https://github.com/gabi77/ai-development-toolkit/actions)
 
 Pour une publication manuelle exceptionnelle, vérifier la réussite du même contrôle de sécurité sur le commit main concerné, puis sélectionner ce commit validé et créer le tag correspondant depuis Releases. Ne pas réutiliser ni déplacer un tag publié. Une préversion éventuelle doit porter un suffixe distinct (par exemple -rc.1) et être marquée prerelease.
 

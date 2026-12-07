@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.3.1
+- Preserve existing and locally modified CLAUDE.md and AGENTS.md; append missing imports, keep project ownership and back up original bytes locally.
+- Keep toolkit guidance separate when AGENTS.md belongs to the project. Reject unmanaged conflicts even with --force; do not silently claim identical pre-existing files.
+- Preserve existing file permission bits, write private backups and attempt rollback of completed writes on ordinary failures. Not crash-atomic or safe for concurrent writers.
+- Add regression tests for preview, merges, repeat updates, Claude-only installation, unmanaged conflicts and simulated final-write failure. Update repository links after the rename.
+
 ## 4.3.0
 - Add coverage decisions for all 25 workbook candidates; six new local CLI commands and optional extension setup guides.
 - Import and query bounded Understand Anything graph JSON; import and compare explicit DTCG design-token types and values. Bind local summaries to SHA-256 and expose current summaries in the offline dashboard.

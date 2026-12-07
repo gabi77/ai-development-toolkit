@@ -32,7 +32,7 @@ Avant toute modification, les agents vérifient la version PHP réellement décl
 Prérequis : PHP, Composer et dépendances métier du projet cible. Ce pack est indépendant de ces dépendances. Pour l'installateur, Python 3.11+.
 
 ```bash
-git clone https://github.com/gabi77/IA-agent-project-php.git
+git clone https://github.com/gabi77/ai-development-toolkit.git
 python3 IA-agent-project-php/scripts/install.py /chemin/vers/mon-projet-symfony
 # Prévisualiser seulement ; aucun fichier écrasé.
 python3 IA-agent-project-php/scripts/install.py /chemin/vers/mon-projet-symfony --apply

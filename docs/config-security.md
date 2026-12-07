@@ -1,4 +1,4 @@
-# Static configuration security audit (V5.2.0)
+# Static configuration security audit (V5.2.1)
 
 [Version française](config-security.fr.md) · [SkillSpector guide](skill-security.md) · [Security policy](../SECURITY.md)
 
@@ -49,6 +49,16 @@ The parser accepts JSON and TOML with bounded input and a deliberately narrow si
 | no-findings-in-scope | No finding in the supported checks, not a safety certification |
 
 config-audit-status returns nonzero for missing, stale or invalid saved reports or a failed current high-risk gate. It always recomputes findings. Errors that prevent the command from operating return exit 2. Absence of configuration is not evidence that the actual client is restricted.
+
+## POSIX file permissions (V5.2.1)
+
+| Example mode | Finding | Default gate |
+| --- | --- | --- |
+| 0600, 0640, 0644 | No write-permission finding | Pass, unless another rule fails |
+| 0660, 0664, 0775 | group-writable-config-review (review) | Pass; strict review mode fails |
+| 0666, 0777 or any other-write bit | world-writable-config (high) | Block |
+
+Linux projects using umask 002 can legitimately create 0664 configuration files, including .git/config. Group write is no longer a blocking finding by itself. It is not ignored: a shared group may contain untrusted members. The auditor does not infer a private group from matching account/group names, resolve group membership, ACLs or effective filesystem access, or change permissions. A separate high-risk finding remains blocking regardless of the file mode. The configuration policy identifier is now project-config-v2; old saved reports become stale and must be regenerated with config-audit --save. The full test suite is executed with umask 022 and 002 on every PHP CI runtime.
 
 ## Recommended actions
 

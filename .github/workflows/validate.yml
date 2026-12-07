@@ -36,8 +36,14 @@ jobs:
         run: python3 scripts/validate.py
       - name: Required project configuration audit
         run: python3 runtime/cli.py --project . config-audit
-      - name: Test installation rules and metadata
-        run: python3 -m unittest discover -s tests -v
+      - name: Test installation rules and metadata (umask 022)
+        run: |
+          umask 022
+          python3 -m unittest discover -s tests -v
+      - name: Test installation rules and metadata (umask 002)
+        run: |
+          umask 002
+          python3 -m unittest discover -s tests -v
 
   skill-audit:
     uses: ./.github/workflows/skill-security.yml

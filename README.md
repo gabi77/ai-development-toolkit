@@ -2,7 +2,7 @@
 
 English | [Français](README.fr.md)
 
-[![Version 5.2.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 5.2.1](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![55 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -312,6 +312,8 @@ python3 .ai-toolkit/runtime/cli.py config-audit --fail-on-review
 
 By default, the audit is read-only. The optional saved report contains rule IDs, severity, ordinal source labels and a content fingerprint, not configuration values, command lines or server URLs. A high-risk finding or incomplete parse fails the gate; review findings remain visible and can also fail with `--fail-on-review`. The required GitHub validation now runs this audit on the source catalogue and the generated central installation. It complements SkillSpector, not replaces it. Effective permissions, personal/managed settings, plugins, external hook locations and runtime behavior are not resolved. See [configuration audit guide](docs/config-security.md) ([French version](docs/config-security.fr.md)).
 
+Since V5.2.1, group-writable files (such as mode 0664 on Linux with umask 002) produce a review finding rather than blocking the default configuration gate. World-writable files still block. Strict review mode also fails on group write; group ownership and trust must be reviewed separately. Regenerate saved V5.2.0 configuration reports with the new policy.
+
 ## Git hosting and CI
 
 | Git host | Local toolkit | CI |
@@ -335,7 +337,7 @@ Updates replace unchanged managed files, preserve edited memory notes and report
 
 ### Migrate a legacy installation
 
-Migration is optional. Existing installations can keep receiving updates in legacy layout. V5.1.0 adds a separate assisted migration command in the toolkit source checkout for legacy manifests at 5.0.0, 5.0.1, 5.1.0 or 5.2.0. Earlier installations must first be reviewed and updated in place. The normal install/update layout guard remains unchanged.
+Migration is optional. Existing installations can keep receiving updates in legacy layout. V5.1.0 adds a separate assisted migration command in the toolkit source checkout for legacy manifests at 5.0.0, 5.0.1, 5.1.0, 5.2.0 or 5.2.1. Earlier installations must first be reviewed and updated in place. The normal install/update layout guard remains unchanged.
 
 ```bash
 python3 scripts/migrate.py /path/to/project migration-doctor

@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.2.1
+- Fix false blocking findings for group-writable configurations (including .git/config mode 0664 under Linux umask 002). Group write is now review-only by default; world write remains high-risk and blocking. Strict review mode still fails for group write. Do not infer group trust from its name.
+- Bump the audit policy to project-config-v2 so older saved reports become stale. No automatic permission changes or weakening of unrelated checks.
+- Add four regression tests covering POSIX modes, real umask 002 creation, independent hook risks and report invalidation. Run the entire test suite under both umask 022 and 002 across the existing PHP CI matrix.
+- Synchronize EN/FR READMEs and audit guides, version badge and migration compatibility. No new CLI commands.
+
 ## 5.2.0
 - Add a bounded, read-only-by-default static audit of project-local Claude/Codex settings, native agents, MCP declarations and conventional Git/client hooks. Flag broad permissions, known read-only role violations, recognizable launcher/transport risks and credential-bearing fields; do not execute or connect to anything.
 - Add config-audit and config-audit-status, optional sanitized report, current fingerprint comparison, --fail-on-review, doctor integration and offline dashboard diagnostics.

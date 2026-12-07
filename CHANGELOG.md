@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.0.0
+
+- Add historical update integration checks from pinned 5.5.0 and 5.7.0 sources in both layouts.
+- Compare full synthetic benchmarks against a fixed reference on the same runner, with optional explicit regression thresholds.
+- Document stability criteria and known coverage limits.
+
 ## 5.7.0
 
 - Add opt-in bounded local quality history with SQLite retention and aggregated check durations.

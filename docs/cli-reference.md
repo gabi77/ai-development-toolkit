@@ -81,3 +81,5 @@ See [migration guide](migration.md). Prefix each subcommand with `python3 script
 | `migration-verify` | Verify recorded file integrity |
 | `migration-rollback` | Restore backed-up files if the migrated bytes still match |
 | `migration-status` | Inspect local journals |
+
+`quality-run`, `workspace-quality`: `--record-history` requires `--execute`. `dashboard`, `dashboard-html`: `--history-limit` (1–200, default 20).

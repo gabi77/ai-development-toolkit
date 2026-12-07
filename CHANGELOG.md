@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.7.0
+
+- Add opt-in bounded local quality history with SQLite retention and aggregated check durations.
+- Expose history in JSON and offline HTML dashboards without external telemetry.
+- Keep previews, raw diagnostics and commands out of history.
+
 ## 5.6.0
 
 - Add isolated synthetic Git repository benchmarks at 1k, 10k and 50k files with timing and memory metrics.

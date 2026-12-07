@@ -7,7 +7,7 @@ import subprocess
 import sys
 sys.dont_write_bytecode = True
 import common, memory, pipeline, inventory, quality, review, configure
-import providers, automation, session_capture, reports, dashboard
+import providers, automation, session_capture, reports, dashboard, observability
 import workspace, quality_runner, patch_agent, catalog, mcp_probe, languages, quality_selection, environments, skill_security, extensions, extension_artifacts, php_runtime, skill_inventory, layout, config_security
 
 def main(argv=None):
@@ -27,8 +27,8 @@ def main(argv=None):
     q=s.add_parser("mcp"); q.add_argument("client",choices=("claude","codex")); q.add_argument("integration",choices=("context7","playwright","design-extract")); q.add_argument("--version"); q.add_argument("--binary",help="Reviewed absolute designlang executable for preview only"); q.add_argument("--apply",action="store_true")
     q=s.add_parser("hook"); q.add_argument("--apply",action="store_true")
     q=s.add_parser("session-hook"); q.add_argument("--apply",action="store_true")
-    s.add_parser("dashboard")
-    s.add_parser("dashboard-html")
+    q=s.add_parser("dashboard"); q.add_argument("--history-limit",type=int,default=20)
+    q=s.add_parser("dashboard-html"); q.add_argument("--history-limit",type=int,default=20)
     s.add_parser("usage")
     q=s.add_parser("health"); q.add_argument("--execute",action="store_true")
     q=s.add_parser("automate"); q.add_argument("brief"); q.add_argument("--provider",choices=("claude","codex"),default="claude"); q.add_argument("--execute",action="store_true"); q.add_argument("--confirm-sha"); q.add_argument("--timeout",type=int,default=90)
@@ -54,11 +54,11 @@ def main(argv=None):
     q=s.add_parser("php-detect"); q.add_argument("--save",action="store_true"); php_runtime.arguments(q,probe=True)
     q=s.add_parser("php-compatibility"); q.add_argument("--target")
     q=s.add_parser("workspace-patch"); q.add_argument("name"); q.add_argument("patch"); q.add_argument("--apply",action="store_true"); q.add_argument("--confirm-sha")
-    q=s.add_parser("workspace-quality"); q.add_argument("name"); q.add_argument("--checks",default="auto"); q.add_argument("--execute",action="store_true"); q.add_argument("--allow-network",action="store_true"); q.add_argument("--scope",choices=("all","clean","changed"),default="all"); q.add_argument("--optional-checks",default="",help="Comma-separated selected checks whose absence is non-blocking"); php_runtime.arguments(q)
+    q=s.add_parser("workspace-quality"); q.add_argument("name"); q.add_argument("--checks",default="auto"); q.add_argument("--execute",action="store_true"); q.add_argument("--allow-network",action="store_true"); q.add_argument("--scope",choices=("all","clean","changed"),default="all"); q.add_argument("--optional-checks",default="",help="Comma-separated selected checks whose absence is non-blocking"); q.add_argument("--record-history",action="store_true",help="Store bounded local quality metrics; no raw output"); php_runtime.arguments(q)
     q=s.add_parser("workspace-commit"); q.add_argument("name"); q.add_argument("--message",required=True); q.add_argument("--approve",action="store_true")
     q=s.add_parser("workspace-rollback"); q.add_argument("name"); q.add_argument("--approve",action="store_true")
     q=s.add_parser("workspace-remove"); q.add_argument("name"); q.add_argument("--approve",action="store_true")
-    q=s.add_parser("quality-run"); q.add_argument("--checks",default="auto"); q.add_argument("--execute",action="store_true"); q.add_argument("--allow-network",action="store_true"); q.add_argument("--scope",choices=("all","clean","changed"),default="all"); q.add_argument("--optional-checks",default="",help="Comma-separated selected checks whose absence is non-blocking"); php_runtime.arguments(q)
+    q=s.add_parser("quality-run"); q.add_argument("--checks",default="auto"); q.add_argument("--execute",action="store_true"); q.add_argument("--allow-network",action="store_true"); q.add_argument("--scope",choices=("all","clean","changed"),default="all"); q.add_argument("--optional-checks",default="",help="Comma-separated selected checks whose absence is non-blocking"); q.add_argument("--record-history",action="store_true",help="Store bounded local quality metrics; no raw output"); php_runtime.arguments(q)
     q=s.add_parser("patch-propose"); q.add_argument("brief"); q.add_argument("--provider",choices=("claude","codex"),default="claude"); q.add_argument("--execute",action="store_true"); q.add_argument("--confirm-sha")
     s.add_parser("extension-list")
     q=s.add_parser("extension-plan"); q.add_argument("name",choices=tuple(extensions.REGISTRY))
@@ -94,7 +94,7 @@ def main(argv=None):
         elif c=="mcp": out=configure.mcp(root,a.client,a.integration,a.version,a.apply,a.binary)
         elif c=="hook": out=configure.hook(root,a.apply)
         elif c=="session-hook": out=configure.session_hook(root,a.apply)
-        elif c=="dashboard-html": out=dashboard.render(root)
+        elif c=="dashboard-html": out=dashboard.render(root,a.history_limit)
         elif c=="usage": out=providers.totals(root)
         elif c=="health": out=providers.health(root,a.execute)
         elif c=="automate": out=automation.run(root,a.brief,a.provider,a.execute,a.timeout,a.confirm_sha)
@@ -126,13 +126,18 @@ def main(argv=None):
         elif c=="security-status": out=skill_security.status(root)
         elif c=="workspace-list": out=workspace.listing(root)
         elif c=="workspace-patch": out=workspace.apply_patch(root,a.name,a.patch,a.apply,a.confirm_sha)
-        elif c=="workspace-quality": out=workspace.gate(root,a.name,a.checks.split(","),a.execute,a.allow_network,php_selection=php_runtime.options(a),scope=a.scope,optional=[x.strip() for x in a.optional_checks.split(",") if x.strip()])
+        elif c=="workspace-quality":
+            if a.record_history and not a.execute:raise ValueError("--record-history requires --execute")
+            out=workspace.gate(root,a.name,a.checks.split(","),a.execute,a.allow_network,php_selection=php_runtime.options(a),scope=a.scope,optional=[x.strip() for x in a.optional_checks.split(",") if x.strip()])
+            if a.record_history:observability.record(root,out,"workspace")
         elif c=="workspace-commit": out=workspace.commit(root,a.name,a.message,a.approve)
         elif c=="workspace-rollback": out=workspace.rollback(root,a.name,a.approve)
         elif c=="workspace-remove": out=workspace.remove(root,a.name,a.approve)
         elif c=="quality-run":
+            if a.record_history and not a.execute:raise ValueError("--record-history requires --execute")
             out=quality_runner.run(root,a.checks.split(","),a.execute,a.allow_network,php_selection=php_runtime.options(a),scope=a.scope,optional=[x.strip() for x in a.optional_checks.split(",") if x.strip()])
             if a.execute: common.save(root,".ai-toolkit/state/executed-quality.json",out)
+            if a.record_history:observability.record(root,out)
         elif c=="patch-propose": out=patch_agent.propose(root,a.brief,a.provider,a.execute,a.confirm_sha)
         elif c=="extension-list": out=extensions.listing(root)
         elif c=="extension-plan": out=extensions.plan(root,a.name)

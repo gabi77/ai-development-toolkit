@@ -2,7 +2,7 @@
 
 [English](README.md) | Français
 
-[![Version 5.3.1](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 5.4.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![55 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -337,7 +337,7 @@ La mise à jour remplace les fichiers gérés restés inchangés, conserve les n
 
 ### Migrer une installation historique
 
-La migration est facultative. Les installations existantes peuvent continuer à recevoir les mises à jour en mode historique. La V5.1.0 ajoute une commande de migration assistée distincte, depuis la copie source du toolkit, pour les manifestes historiques 5.0.0, 5.0.1, 5.1.0, 5.2.0, 5.2.1, 5.2.2, 5.2.3, 5.3.0 ou 5.3.1. Les versions antérieures doivent d'abord être vérifiées et mises à jour sur place. La protection de l'installateur classique reste inchangée.
+La migration est facultative. Les installations existantes peuvent continuer à recevoir les mises à jour en mode historique. La V5.1.0 ajoute une commande de migration assistée distincte, depuis la copie source du toolkit, pour les manifestes historiques 5.0.0, 5.0.1, 5.1.0, 5.2.0, 5.2.1, 5.2.2, 5.2.3, 5.3.0, 5.3.1 ou 5.4.0. Les versions antérieures doivent d'abord être vérifiées et mises à jour sur place. La protection de l'installateur classique reste inchangée.
 
 ```bash
 python3 scripts/migrate.py /path/to/project migration-doctor
@@ -401,3 +401,7 @@ Depuis la 5.2.3, le runtime installé ignore le bytecode Python dans Git et son 
 PHPStan utilise `--php-memory-limit 512M` par défaut (modifiable, par exemple `1G`). Compose peut déduire le répertoire de travail effectif du conteneur actif si `--php-workdir` est omis ; le montage exact du projet reste vérifié. PHPStan et PHP-CS-Fixer retournent jusqu'à dix diagnostics structurés. Les rapports peuvent contenir des chemins et messages de code : les vérifier avant partage. Les erreurs mémoire, erreurs d'outil et délais dépassés sont distingués des constats. Aucun conteneur n'est démarré automatiquement.
 
 PHP-CS-Fixer accepte `quality-run --checks php-cs-fixer --scope clean|changed|all --execute` (5.3.1). Clean sélectionne les fichiers PHP suivis et non modifiés ; changed inclut les modifications indexées, non indexées et les nouveaux fichiers non ignorés. Les périmètres restreints respectent le finder configuré et ignorent les sélections vides. Le contrôle reste en simulation. L'état Git est observé sans verrouillage : éviter les modifications concurrentes.
+
+### Contrôle qualité et commandes natives (5.4.0)
+
+L'inventaire indique les commandes Claude dépendantes de la version (`security-review`, `code-review`, `simplify`, `review`) sans prétendre qu'elles sont installées. `--known-skill-names` identifie toujours les collisions bloquantes déclarées. Les rapports détaillent les compteurs, contrôles bloquants, outils facultatifs indisponibles et `blocks_gate`. Les contrôles sélectionnés restent obligatoires par défaut ; `--optional-checks hadolint` tolère seulement l'absence de l'outil, jamais ses constats. L'absence de Dockerfile ou de fichier Compose à la racine donne `not-applicable` ; aucun contrôle exécuté ne signifie pas une validation réussie. Les rapports sont accessibles dans le dashboard existant.

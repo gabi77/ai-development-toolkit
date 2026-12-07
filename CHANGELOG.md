@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.4.0
+
+- Add advisory native Claude command catalogue and overlap hints without changing explicit collision gates.
+- Expose per-check blocking status, coverage and aggregated quality diagnostics; allow explicit optional-tool absence only.
+- Distinguish missing infrastructure inputs from unavailable tools; no empty gate success.
+
 ## 5.3.1
 
 - Add Git-aware PHP-CS-Fixer dry-run scopes and modified-file reporting.

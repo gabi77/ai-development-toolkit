@@ -24,17 +24,27 @@ def arguments(parser,probe=False):
     parser.add_argument("--php-service")
     parser.add_argument("--php-workdir")
     parser.add_argument("--compose-file")
+    parser.add_argument("--php-memory-limit",type=memory_limit,default="512M",help="PHPStan memory limit (e.g. 512M or 1G)")
     if probe:
         parser.add_argument("--probe",action="store_true",help="Explicitly query the selected existing local container")
 
 def options(args):
     return {"mode":args.php_runtime,"container":args.php_container,"service":args.php_service,
-            "workdir":args.php_workdir,"compose_file":args.compose_file}
+            "workdir":args.php_workdir,"compose_file":args.compose_file,"memory":args.php_memory_limit}
 
 def hints(root):
     return [name for name in COMPOSE_FILES if safe(root,name).is_file()]
 
-def _result(root,mode,container=None,service=None,workdir=None,compose_file=None):
+def memory_limit(value):
+    if not isinstance(value,str) or not re.fullmatch(r"[1-9][0-9]{0,4}[MG]",value):
+        raise ValueError("PHP memory limit must be a positive M or G value")
+    return value
+
+def valid_workdir(workdir):
+    return isinstance(workdir,str) and WORKDIR.fullmatch(workdir) and str(PurePosixPath(workdir))==workdir and ".." not in PurePosixPath(workdir).parts
+
+def _result(root,mode,container=None,service=None,workdir=None,compose_file=None,memory="512M"):
+    memory=memory_limit(memory)
     if mode not in MODES:raise ValueError("Unknown PHP runtime")
     choices=hints(root)
     if mode in ("auto","local"):
@@ -42,23 +52,23 @@ def _result(root,mode,container=None,service=None,workdir=None,compose_file=None
             raise ValueError("Container options require --php-runtime docker or compose")
         local=shutil.which("php")
         return {"mode":"local","requested":mode,"status":"ready" if local else "unavailable",
-                "binary":local,"compose_files":choices,"docker_cli_available":bool(shutil.which("docker")),
+                "binary":local,"memory":memory,"compose_files":choices,"docker_cli_available":bool(shutil.which("docker")),
                 "note":"Auto uses host PHP only; select a trusted container explicitly when host PHP is absent."}
-    if not isinstance(workdir,str) or not WORKDIR.fullmatch(workdir) or str(PurePosixPath(workdir))!=workdir or ".." in PurePosixPath(workdir).parts:
+    if (mode=="docker" or workdir is not None) and not valid_workdir(workdir):
         raise ValueError("Supply a normalized absolute --php-workdir inside the container")
     if mode=="docker":
         if not container or not NAME.fullmatch(container) or service is not None or compose_file is not None:
             raise ValueError("Docker requires --php-container and --php-workdir only")
     else:
         if not service or not NAME.fullmatch(service) or container is not None:
-            raise ValueError("Compose requires --php-service and --php-workdir")
+            raise ValueError("Compose requires --php-service")
         if compose_file is None:
             if len(choices)!=1:raise ValueError("Select exactly one --compose-file")
             compose_file=choices[0]
         if not safe(root,compose_file).is_file() or Path(compose_file).suffix.lower() not in (".yaml",".yml"):
             raise ValueError("Compose file must be a local YAML file")
     return {"mode":mode,"requested":mode,"status":"probe-required","binary":shutil.which("docker"),
-            "container":container,"service":service,"workdir":workdir,"compose_file":compose_file,
+            "container":container,"service":service,"workdir":workdir,"compose_file":compose_file,"memory":memory,
             "compose_files":choices,"note":"Explicit local Linux Docker socket; only an existing running container; no automatic start or fallback."}
 
 def docker_env():
@@ -132,6 +142,12 @@ def select(root,selection=None,execute=False):
         mounts=json.loads(raw[end:].lstrip())
         if not isinstance(cid,str) or not CID.fullmatch(cid) or running is not True:
             raise ValueError("Container is not running")
+        if result["workdir"] is None:
+            # Read the effective working directory of the selected running service.
+            # Do not parse full Compose configuration or expose container environment.
+            workdir=json.loads(_output(root,prefix+["container","inspect","--format","{{json .Config.WorkingDir}}",cid]))
+            if not valid_workdir(workdir):raise ValueError("Container working directory missing or invalid; specify --php-workdir")
+            result["workdir"]=workdir
         verify_mounts(root,result["workdir"],mounts)
         result["id"]=cid
         version=_output(root,command(result,["php","-n","-r","echo PHP_VERSION;"]))
@@ -149,7 +165,7 @@ def tool_command(runtime,name):
     if name=="composer-audit":
         return command(runtime,["composer","--no-plugins","--no-scripts","audit","--format=json","--no-interaction"])
     args=["php","vendor/bin/"+name]
-    if name=="phpstan":args+=["analyse","--no-progress","--error-format=json"]
+    if name=="phpstan":args+=["analyse","--no-progress","--error-format=json","--memory-limit="+runtime.get("memory","512M")]
     if name=="php-cs-fixer":args+=["fix","--dry-run","--diff","--using-cache=no","--format=json"]
     return command(runtime,args)
 

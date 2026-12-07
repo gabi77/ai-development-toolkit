@@ -6,6 +6,7 @@ import sys
 import tomllib
 from toolkit import PROFILES
 import skill_security
+import skill_inventory, layout
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,6 +15,7 @@ ROLES = ("implementer", "refactorer", "naming-psr", "reviewer", "security-audito
 
 def check(root: Path = ROOT) -> list[str]:
     errors = []
+    if set(layout.ROLES) != set(ROLES):errors.append("Installer role catalogue differs from validation catalogue")
     for path in ["AGENTS.md", "CLAUDE.md", "standards/php.md", "standards/php-symfony.md", "standards/symfony.md", "standards/magento.md", "standards/laravel.md", "workflows/delivery.md"]:
         if not (root / path).is_file():
             errors.append(f"Missing required file: {path}")
@@ -63,6 +65,7 @@ def check(root: Path = ROOT) -> list[str]:
     except (OSError,ValueError) as exc:
         errors.append("Full skill mirror validation: "+str(exc))
     skills = sorted((root / "skills").glob("*/SKILL.md"))
+    if {s.parent.name for s in skills} != set(skill_inventory.NAMES):errors.append("Installer skill catalogue differs from canonical skills")
     if len(skills) != 18:
         errors.append("Expected 18 canonical skills")
     for skill in skills:

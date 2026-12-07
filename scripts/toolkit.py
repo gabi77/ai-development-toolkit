@@ -10,7 +10,7 @@ from pathlib import Path
 import tempfile
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1] / 'runtime'))
-from languages import PROFILES, detect, expand
+from languages import PROFILES, detect, expand, standard_paths
 import skill_security
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -88,7 +88,7 @@ def payload(profiles, integrations, engines):
         include("integrations/README.md")
     for name in integrations:
         include(f"integrations/{name}")
-    out[".ai-toolkit/profile.md"] = ("# Active profiles\n\n" + "".join(f"- {p}: profiles/{p}.md\n" for p in profiles)).encode()
+    out[".ai-toolkit/profile.md"] = ("# Active profiles\n\n" + "".join(f"- {p}: profiles/{p}.md\n" for p in profiles) + "\n## Applicable standards\n\n" + "".join(f"- {p}\n" for p in standard_paths(profiles)) + "\nRead only relevant profiles and standards. Confirm the current runtime and dependency evidence before edits; the installed profile selection is a routing hint, not proof of framework presence. Project constraints prevail.\n").encode()
     return out
 
 def write_atomic(path, data, mode=None):

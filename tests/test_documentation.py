@@ -6,6 +6,13 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 
 class DocumentationTests(unittest.TestCase):
+    def test_canonical_version_validator(self):
+        import subprocess
+        import sys
+        result = subprocess.run([sys.executable, str(ROOT / "scripts/validate.py")],
+                                cwd=ROOT, capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_readme_links_and_diagrams(self):
         for name in ("README.md", "README.fr.md"):
             path = ROOT / name

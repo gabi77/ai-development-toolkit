@@ -86,11 +86,11 @@ def check(root: Path = ROOT) -> list[str]:
             errors.append(f"Missing memory template: {name}")
     version_path=root / "VERSION"
     version=version_path.read_text().strip() if version_path.is_file() else ""
-    if not re.fullmatch(r"(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)",version):
+    if not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)",version):
         errors.append("Missing or invalid VERSION")
     else:
         if version not in migration.SUPPORTED:errors.append("VERSION missing from migration compatibility")
-        if not re.search(r"^## (?:v)?"+re.escape(version)+r"(?:\\s|$)",(root/"CHANGELOG.md").read_text(),re.M):
+        if not re.search(r"^## (?:v)?"+re.escape(version)+r"(?:\s|$)",(root/"CHANGELOG.md").read_text(),re.M):
             errors.append("VERSION missing from CHANGELOG")
         for name in ("README.md","README.fr.md"):
             if "Version "+version not in (root/name).read_text():errors.append("VERSION missing from "+name)

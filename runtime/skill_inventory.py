@@ -15,6 +15,8 @@ MANIFEST=".ai-toolkit/manifest.json"
 NAME=re.compile(r"[a-z0-9][a-z0-9_-]{0,79}")
 MAX_ENTRIES=1024
 MAX_HEADER=16384
+# Indicative, version-dependent host commands; never treated as installed evidence.
+CLAUDE_COMMAND_HINTS=("security-review","code-review","simplify","review")
 # Hints, not a live list of installed commands or proof of semantic equivalence.
 OVERLAPS={"seo-geo-audit":("claude-seo","seo","open-seo"),
           "cross-review":("code-review",),
@@ -140,11 +142,16 @@ def inventory(root,engines,selected,previous,known=(),installation_layout="legac
     for name in sorted(selected):
         matches=sorted(observed.intersection(OVERLAPS.get(name,())))
         if matches:hints.append({"skill":name,"possible_overlap":matches,"action":"review or exclude; not a proven duplicate"})
-    if "claude" in engines and "security-review" in selected:
-        hints.append({"skill":"security-review","possible_overlap":["Claude Code /security-review"],
-                      "action":"check installed host command; consider exclusion"})
+    native_hints=list(CLAUDE_COMMAND_HINTS) if "claude" in engines else []
+    native_overlaps={"security-review":("security-review",),"cross-review":("code-review","review"),"clean-code":("simplify",)}
+    for name in sorted(selected):
+        matches=sorted(set(native_hints).intersection(native_overlaps.get(name,())))
+        if matches:hints.append({"skill":name,"possible_overlap":["Claude Code /"+n for n in matches],
+                                 "action":"check installed host command; consider exclusion",
+                                 "evidence":"indicative-host-catalogue"})
     return {"selected":sorted(selected),"entries":sorted(entries,key=lambda r:r["path"]),
             "collisions":blockers,"possible_overlaps":hints,"unresolved":unknown,
+            "native_command_hints":native_hints,"native_commands_verified":False,
             "passed":not blockers,"scope":"selected project roots, flat Claude commands, user-declared names",
             "note":"No personal home, plugin cache, nested commands or host runtime inspected. Names and overlaps are indicative; no host precedence or security guarantee."}
 

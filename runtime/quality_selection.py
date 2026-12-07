@@ -63,7 +63,7 @@ def recommend(root):
         if has("Dockerfile"): checks.append("hadolint")
         if has("compose.yml","compose.yaml","docker-compose.yml","docker-compose.yaml"): checks.append("compose-config")
     if "terraform" in profiles: checks.extend(["terraform-fmt","terraform-validate"])
-    return {"profiles":profiles,"checks":list(dict.fromkeys(checks)),"note":"Auto selects conservative local checks from metadata and tracked source. Network audits never auto-selected. Missing tools fail. Review coverage before executing."}
+    return {"profiles":profiles,"checks":list(dict.fromkeys(checks)),"note":"Auto selects conservative local checks from metadata and tracked source. Network audits never auto-selected. Missing selected tools fail by default; optional absence requires explicit selection. Review coverage before executing."}
 
 def expand(root,checks):
     if "auto" not in checks: return list(dict.fromkeys(checks))

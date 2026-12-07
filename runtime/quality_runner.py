@@ -111,17 +111,45 @@ def fixer_scope(root,scope):
         raise ValueError("Fixer scope exceeds safe argument budget; narrow the project")
     return {"scope":scope,"paths":selected,"dirty":sorted(dirty)}
 
-def run(root,checks,execute=False,network=False,timeout=180,php_selection=None,scope="all"):
+def summarize(items,preview=False):
+    counts={}
+    blocking=[]
+    warnings=[]
+    for item in items:
+        status=item["status"]
+        counts[status]=counts.get(status,0)+1
+        # Optional means only absence is tolerated; actual findings still fail.
+        blocks=status not in ("passed","skipped-empty-scope","not-applicable") and not (status=="unavailable" and not item["required"])
+        item["blocks_gate"]=None if preview else blocks
+        if not preview and blocks:blocking.append(item["check"])
+        if status=="unavailable" and not item["required"]:warnings.append(item["check"])
+    executed=sum(counts.get(s,0) for s in ("passed","failed","tool-error","memory-limit","timeout"))
+    return {"counts":counts,"blocking_checks":blocking,"optional_unavailable":warnings,
+            "executed_checks":executed,"coverage":"partial" if warnings else "selected-scope",
+            "passed":False if preview else not blocking and executed>0}
+
+def run(root,checks,execute=False,network=False,timeout=180,php_selection=None,scope="all",optional=()):
     selected=quality_selection.expand(root,checks)
     if not selected or any(c not in CHECKS for c in selected):raise ValueError("Unknown quality check")
     if any(c in ("composer-audit","pip-audit","npm-audit") for c in selected) and not network:raise ValueError("Dependency audit requires explicit --allow-network")
+    if isinstance(optional,str):raise ValueError("Optional checks must be a sequence")
+    if set(optional)-set(selected):raise ValueError("Optional checks must be selected checks")
     backend=php_runtime.select(root,php_selection,execute and any(c in php_runtime.PHP_CHECKS for c in selected))
     environment=environments.inspect(root,environments.relevant(selected),backend)
     items=plan(root,selected,network,environment,backend)
     if scope!="all" and "php-cs-fixer" not in selected:raise ValueError("--scope applies to php-cs-fixer only")
     fixer_dirty=None
     for item in items:
-        if item["check"]!="php-cs-fixer":continue
+        name=item["check"]
+        item["required"]=name not in optional
+        # Only skip infrastructure checks when the corresponding input is absent.
+        if name=="hadolint" and not safe(root,"Dockerfile").is_file():
+            item.update(status="not-applicable",required=False,reason="No root Dockerfile")
+        elif name=="compose-config" and not any(safe(root,p).is_file() for p in infra_tools.COMPOSE):
+            item.update(status="not-applicable",required=False,reason="No root Compose file")
+        if item["status"]=="unavailable":
+            item["reason"]="Required tool or runtime unavailable" if item["required"] else "Optional tool or runtime unavailable"
+        if name!="php-cs-fixer":continue
         try:
             selection=fixer_scope(root,scope)
         except subprocess.CalledProcessError:
@@ -139,7 +167,7 @@ def run(root,checks,execute=False,network=False,timeout=180,php_selection=None,s
                 item["status"]="skipped-empty-scope"
             elif item["command"]:
                 item["command"]+=["--path-mode=intersection","--",*selection["paths"]]
-    if not execute: return {"status":"preview","checks":items,"environment":environment,"passed":False}
+    if not execute: return {"status":"preview","checks":items,"environment":environment,"summary":summarize(items,True),"passed":False}
     results=[]
     for item in items:
         start=time.monotonic()
@@ -155,7 +183,7 @@ def run(root,checks,execute=False,network=False,timeout=180,php_selection=None,s
                     entry.update(status="passed" if ok else "failed",report=report)
                 else:
                     proc=php_runtime.run_tool(root,backend,item["check"],timeout,command_override=item["command"])
-                    if proc is None:entry.update(status="unavailable")
+                    if proc is None:entry.update(status="unavailable",reason="Tool missing in selected container")
                     else:entry.update(process_result(item["check"],proc))
             elif item["check"]=="python-syntax":
                 report=python_tools.scan(root,feature_version=environments.python_floor(environment))
@@ -187,4 +215,5 @@ def run(root,checks,execute=False,network=False,timeout=180,php_selection=None,s
                 diagnostic["modified"]=None if dirty is None else path in dirty
         entry["seconds"]=round(time.monotonic()-start,3)
         results.append(entry)
-    return {"status":"completed","checks":results,"environment":environment,"passed":all(r["status"] in ("passed","skipped-empty-scope") for r in results)}
+    summary=summarize(results)
+    return {"status":"completed","checks":results,"environment":environment,"summary":summary,"passed":summary["passed"]}

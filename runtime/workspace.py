@@ -115,12 +115,12 @@ def verify_snapshot(tree,data):
     if command(tree,"diff","--name-only","-z") or command(tree,"ls-files","--others","--exclude-standard","-z"):
         raise ValueError("Unstaged or untracked changes require manual review")
 
-def gate(root,name,checks,execute=False,network=False,php_selection=None,scope="all"):
+def gate(root,name,checks,execute=False,network=False,php_selection=None,scope="all",optional=()):
     import quality_runner
     data,tree=checked_tree(root,name)
     if data["status"] not in ("applied","validated","failed"): raise ValueError("Apply patch first")
     verify_snapshot(tree,data)
-    result=quality_runner.run(tree,checks,execute,network,php_selection=php_selection,scope=scope)
+    result=quality_runner.run(tree,checks,execute,network,php_selection=php_selection,scope=scope,optional=optional)
     if execute:
         verify_snapshot(tree,data)
         data["quality"]=result

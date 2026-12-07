@@ -2,7 +2,7 @@
 
 [English](README.md) | Français
 
-[![Version 5.4.1](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 5.5.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![55 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -337,7 +337,7 @@ La mise à jour remplace les fichiers gérés restés inchangés, conserve les n
 
 ### Migrer une installation historique
 
-La migration est facultative. Les installations existantes peuvent continuer à recevoir les mises à jour en mode historique. La V5.1.0 ajoute une commande de migration assistée distincte, depuis la copie source du toolkit, pour les manifestes historiques 5.0.0, 5.0.1, 5.1.0, 5.2.0, 5.2.1, 5.2.2, 5.2.3, 5.3.0, 5.3.1, 5.4.0 ou 5.4.1. Les versions antérieures doivent d'abord être vérifiées et mises à jour sur place. La protection de l'installateur classique reste inchangée.
+La migration est facultative. Les installations existantes peuvent continuer à recevoir les mises à jour en mode historique. La V5.1.0 ajoute une commande de migration assistée distincte, depuis la copie source du toolkit, pour les manifestes historiques 5.0.0, 5.0.1, 5.1.0, 5.2.0, 5.2.1, 5.2.2, 5.2.3, 5.3.0, 5.3.1, 5.4.0, 5.4.1 ou 5.5.0. Les versions antérieures doivent d'abord être vérifiées et mises à jour sur place. La protection de l'installateur classique reste inchangée.
 
 ```bash
 python3 scripts/migrate.py /path/to/project migration-doctor
@@ -407,3 +407,7 @@ PHP-CS-Fixer accepte `quality-run --checks php-cs-fixer --scope clean|changed|al
 L'inventaire indique les commandes Claude dépendantes de la version (`security-review`, `code-review`, `simplify`, `review`) sans prétendre qu'elles sont installées. `--known-skill-names` identifie toujours les collisions bloquantes déclarées. Les rapports détaillent les compteurs, contrôles bloquants, outils facultatifs indisponibles et `blocks_gate`. Les contrôles sélectionnés restent obligatoires par défaut ; `--optional-checks hadolint` tolère seulement l'absence de l'outil, jamais ses constats. L'absence de Dockerfile ou de fichier Compose à la racine donne `not-applicable` ; aucun contrôle exécuté ne signifie pas une validation réussie. Les rapports sont accessibles dans le dashboard existant.
 
 Depuis la 5.4.1, les scopes PHP-CS-Fixer restreints utilisent explicitement la configuration du projet (.php-cs-fixer.php, puis .php-cs-fixer.dist.php), relative au répertoire de travail vérifié. Une configuration absente ou non sûre bloque un scope restreint non vide. Les fichiers de configuration sont exclus des candidats sources. modified_count compte toutes les modifications Git ; modified_php_count et modified_files décrivent les candidats PHP, sans garantir leur appartenance au Finder. Les avertissements de compatibilité PHP reconnus sont synthétisés sans conserver stderr brut.
+
+### Fiabilité et assurance qualité (5.5.0)
+
+La CI exige Python 3.11 à 3.14 (PHP 8.5 pour les jobs Python supplémentaires), des contrôles réels PHPStan 2.1.32 et PHP-CS-Fixer 3.93.0, et une fixture Compose isolée avec montage du projet en lecture seule. Le banc de test crée et supprime explicitement son propre conteneur ; le toolkit ne démarre toujours aucun conteneur. VERSION est la référence canonique ; le validateur vérifie son format et sa cohérence avec la migration, le changelog et les README.

@@ -2,7 +2,7 @@
 
 English | [Français](README.fr.md)
 
-[![Version 5.4.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 5.4.1](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![55 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -337,7 +337,7 @@ Updates replace unchanged managed files, preserve edited memory notes and report
 
 ### Migrate a legacy installation
 
-Migration is optional. Existing installations can keep receiving updates in legacy layout. V5.1.0 adds a separate assisted migration command in the toolkit source checkout for legacy manifests at 5.0.0, 5.0.1, 5.1.0, 5.2.0, 5.2.1, 5.2.2, 5.2.3, 5.3.0, 5.3.1 or 5.4.0. Earlier installations must first be reviewed and updated in place. The normal install/update layout guard remains unchanged.
+Migration is optional. Existing installations can keep receiving updates in legacy layout. V5.1.0 adds a separate assisted migration command in the toolkit source checkout for legacy manifests at 5.0.0, 5.0.1, 5.1.0, 5.2.0, 5.2.1, 5.2.2, 5.2.3, 5.3.0, 5.3.1, 5.4.0 or 5.4.1. Earlier installations must first be reviewed and updated in place. The normal install/update layout guard remains unchanged.
 
 ```bash
 python3 scripts/migrate.py /path/to/project migration-doctor
@@ -405,3 +405,5 @@ PHP-CS-Fixer supports `quality-run --checks php-cs-fixer --scope clean|changed|a
 ### Quality gate and native command hints (5.4.0)
 
 The inventory includes version-dependent Claude command hints (`security-review`, `code-review`, `simplify`, `review`) without claiming they are installed. Explicit `--known-skill-names` still identifies blocking name conflicts. Quality reports include counts, blocking checks, optional unavailable checks and per-check `blocks_gate`. Selected checks are required by default; `--optional-checks hadolint` tolerates absence only, never actual findings. A missing root Dockerfile or Compose file yields `not-applicable`; a gate with no executed checks is not successful. Reports are available through the existing dashboard.
+
+Since 5.4.1, restricted PHP-CS-Fixer scopes use the explicit project config (.php-cs-fixer.php, then .php-cs-fixer.dist.php), relative to the verified workdir. Missing or unsafe config blocks nonempty restricted scopes. Config files are excluded from source candidates. modified_count counts all dirty Git paths; modified_php_count and modified_files describe PHP candidates, not verified Finder membership. Recognized PHP compatibility warnings are summarized without saving raw stderr.

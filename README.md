@@ -2,9 +2,9 @@
 
 English | [Français](README.fr.md)
 
-[![Version 4.5.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 4.6.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
-[![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![51 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
+[![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![52 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
 [![Node.js: supported](docs/badges/node.svg)](standards/javascript.md) [![TypeScript: supported](docs/badges/typescript.svg)](profiles/typescript.md) [![Docker: supported](docs/badges/docker.svg)](profiles/docker.md) [![Terraform: supported](docs/badges/terraform.svg)](profiles/terraform.md)
 
@@ -17,6 +17,8 @@ English | [Français](README.fr.md)
 [![PHP runtime: local / Docker](docs/badges/php-runtime.svg)](docs/php-runtime.md)
 
 [![PHP guidance: framework-aware](docs/badges/php-guidance.svg)](docs/php-guidance.md)
+
+[![Skills: selectable](docs/badges/skill-selection.svg)](docs/skill-selection.md)
 
 [![CI](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml) · [Releases](https://github.com/gabi77/ai-development-toolkit/releases) · [Changelog](CHANGELOG.md)
 
@@ -36,7 +38,7 @@ The toolkit lives in the target repository. It does not replace your framework, 
 | Skill security | Pinned SkillSpector 2.13.9, static audit, mirror integrity, SHA-256 report binding and optional install/update gate |
 | Release automation | Required PHP matrix and skill audit on the same commit; exact-run release verification |
 | Integrations | 25-extension catalogue, local Understand Anything graph and Design Extract token bridges, optional MCP and host-plugin setup guides |
-| Portability | 51 CLI commands, GitHub Actions, Bitbucket example, local Git and other hosts with their own CI |
+| Portability | 52 CLI commands, GitHub Actions, Bitbucket example, local Git and other hosts with their own CI |
 
 ## Quick start
 
@@ -123,6 +125,18 @@ Writes require approval where specified by the role. Actual permissions depend o
 | [seo-geo-audit](skills/seo-geo-audit/SKILL.md) | Review indexability and structured data |
 
 The canonical files are in `skills/`, with native copies for Claude and Codex. The skills are instructions, not executable programs.
+
+### Select skills and preserve existing extensions
+
+The 18 canonical skills remain available, but you can select only those relevant to your project. The installer previews project skill names, declared external names and possible functional overlap. A collision blocks application even with --force.
+
+```bash
+python3 scripts/install.py /path/to/project --engines claude --exclude-skills security-review,seo-geo-audit,cross-review
+python3 scripts/install.py /path/to/project --engines claude --skills project-discovery,unit-testing,dependency-audit
+python3 .ai-toolkit/runtime/cli.py skill-inventory
+```
+
+Add --apply after reviewing the preview. The selection is recorded in the manifest and retained by updates. Existing third-party skills remain untouched. Use --known-skill-names to declare names from personal or plugin scopes without reading those directories. For an existing installation, move or remove deselected managed skill files yourself after review; nothing is automatically deleted. See [skill selection and collisions](docs/skill-selection.md). The repository release audit still scans all 18 skills.
 
 ## Run checks
 
@@ -268,10 +282,11 @@ Updates replace unchanged managed files, preserve edited memory notes and report
 
 | Guide | Scope |
 | --- | --- |
-| [CLI reference](docs/cli-reference.md) | All 51 runtime commands |
+| [CLI reference](docs/cli-reference.md) | All 52 runtime commands |
 | [PHP guidance](docs/php-guidance.md) | Plain PHP, framework standards and version evidence |
 | [PHP runtimes](docs/php-runtime.md) | Explicit local, Docker and Compose execution |
 | [Adaptive quality](docs/adaptive-quality.md) | Version evidence, constraints and quality checks |
+| [Skill selection](docs/skill-selection.md) | Local inventory, exclusions and collision rules |
 | [Skill security](docs/skill-security.md) | Scanner setup, audit, policy and CI |
 | [Security policy](SECURITY.md) | Vulnerability reporting |
 | [Multilanguage](docs/multilang.md) | Detection and automatic checks (FR) |

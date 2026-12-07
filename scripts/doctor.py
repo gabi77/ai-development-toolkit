@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 import shutil
 from toolkit import manifest, detect, safe_path, digest, VERSION
-import environments, php_runtime
+import environments, php_runtime, skill_inventory
 import json
 
 def main():
@@ -42,6 +42,10 @@ def main():
                 print("LOCAL CHANGE", name)
                 problems += 1
         print("Managed file differences:", problems)
+        if "skills" in data:
+            skills=skill_inventory.report(root)
+            print("Skill inventory:",json.dumps(skills,ensure_ascii=True))
+            problems+=len(skills["collisions"])
         return int(bool(problems))
     except (OSError, ValueError, TypeError) as exc:
         print("ERROR:", exc)

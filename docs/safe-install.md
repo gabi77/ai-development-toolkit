@@ -40,4 +40,4 @@ Les documents CLAUDE.md et AGENTS.md propres au projet ne sont jamais remplacés
 
 --force est limité aux conflits sur les fichiers déjà gérés, hors documents d’instructions personnalisés et notes de mémoire. En cas de conflit avec un fichier du projet, rapprocher les contenus manuellement. En cas d'erreur d'écriture, le retour arrière est effectué dans la mesure du possible ; aucune garantie de restauration après un arrêt brutal ou en présence d'écritures concurrentes.
 
-La version 4.3.1 ne modifie pas les chemins historiques des autres composants, la détection des runtimes Docker, les profils PHP ou la sélection des skills. Ces évolutions restent séparées.
+La disposition historique des composants reste inchangée. Depuis la v4.6.0, la sélection des skills et les collisions sont contrôlées avant écriture ; voir [le guide de sélection](skill-selection.md).

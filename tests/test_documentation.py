@@ -32,7 +32,7 @@ class DocumentationTests(unittest.TestCase):
         count = len(re.findall(r's\.add_parser\("([^"]+)"\)', cli))
         required = {"node", "typescript", "docker", "terraform", "adaptive",
                     "skillspector", "security-gate", "php-matrix", "bitbucket", "mcp",
-                    "version", "cli", "agents", "skills", "profiles", "extensions", "graph", "design", "php-runtime", "php-guidance"}
+                    "version", "cli", "agents", "skills", "profiles", "extensions", "graph", "design", "php-runtime", "php-guidance", "skill-selection"}
         expected = {"version": version, "skillspector": scanner_version, "extensions": "25",
                     "cli": str(count), "agents": str(len(list((ROOT / "agents").glob("*.md")))),
                     "skills": str(len(list((ROOT / "skills").glob("*/SKILL.md")))),
@@ -57,7 +57,7 @@ class DocumentationTests(unittest.TestCase):
     def test_cli_references_cover_commands(self):
         cli = (ROOT / "runtime/cli.py").read_text()
         names = re.findall(r's\.add_parser\("([^"]+)"\)', cli)
-        self.assertEqual(len(names), 51)
+        self.assertEqual(len(names), 52)
         for path in ("docs/cli-reference.md", "docs/cli-reference.fr.md"):
             text = (ROOT / path).read_text(encoding="utf-8")
             for name in names:

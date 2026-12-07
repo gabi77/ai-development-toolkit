@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import sys
+import re
 import tomllib
 from toolkit import PROFILES
 import skill_security
-import skill_inventory, layout
+import skill_inventory, layout, migration
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -83,8 +84,16 @@ def check(root: Path = ROOT) -> list[str]:
     for name in ("PROJECT", "ARCHITECTURE", "DECISIONS", "LESSONS_LEARNED", "KNOWN_ISSUES", "PROGRESS", "TASK_PLAN", "FINDINGS"):
         if not (root / "memory" / (name + ".md")).is_file():
             errors.append(f"Missing memory template: {name}")
-    if not (root / "VERSION").is_file() or (root / "VERSION").read_text().strip() != "5.4.1":
-        errors.append("Missing or unexpected VERSION")
+    version_path=root / "VERSION"
+    version=version_path.read_text().strip() if version_path.is_file() else ""
+    if not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)",version):
+        errors.append("Missing or invalid VERSION")
+    else:
+        if version not in migration.SUPPORTED:errors.append("VERSION missing from migration compatibility")
+        if not re.search(r"^## (?:v)?"+re.escape(version)+r"(?:\s|$)",(root/"CHANGELOG.md").read_text(),re.M):
+            errors.append("VERSION missing from CHANGELOG")
+        for name in ("README.md","README.fr.md"):
+            if "Version "+version not in (root/name).read_text():errors.append("VERSION missing from "+name)
     return errors
 
 

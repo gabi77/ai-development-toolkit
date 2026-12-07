@@ -32,7 +32,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
-          tools: php-cs-fixer:3.93.0
+          tools: php-cs-fixer:3.93.0, phpstan:2.1.32
           coverage: none
       - name: Confirm selected PHP runtime
         env:
@@ -60,12 +60,46 @@ jobs:
           php-cs-fixer --version
           python3 -m unittest discover -s tests -p test_fixer_integration.py -v
 
+      - name: Required real PHPStan and Docker Compose integration
+        if: matrix.php == '8.5'
+        env:
+          TOOLKIT_REAL_PHPSTAN: '1'
+          TOOLKIT_REAL_COMPOSE: '1'
+        run: |
+          phpstan --version
+          docker compose version
+          python3 -m unittest discover -s tests -p test_php_integration.py -v
+
+  python-compatibility:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.12', '3.13', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          tools: none
+          coverage: none
+      - name: Validate and test Python compatibility
+        run: |
+          python3 scripts/validate.py
+          umask 002
+          python3 -m unittest discover -s tests -v
+
   skill-audit:
     uses: ./.github/workflows/skill-security.yml
 
   release-gate:
     name: Required release gate
-    needs: [validate, skill-audit]
+    needs: [validate, skill-audit, python-compatibility]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -75,10 +109,11 @@ jobs:
         env:
           VALIDATION_RESULT: ${{ needs.validate.result }}
           SKILL_AUDIT_RESULT: ${{ needs.skill-audit.result }}
+          PYTHON_RESULT: ${{ needs.python-compatibility.result }}
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$VALIDATION_RESULT" != "success" || "$SKILL_AUDIT_RESULT" != "success" ]]; then
+          if [[ "$VALIDATION_RESULT" != "success" || "$SKILL_AUDIT_RESULT" != "success" || "$PYTHON_RESULT" != "success" ]]; then
             echo "Required validation or skill audit failed, was skipped, or was cancelled."
             exit 1
           fi

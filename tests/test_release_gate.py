@@ -20,7 +20,7 @@ class ReleaseGateTests(unittest.TestCase):
         scanner = (ROOT / ".github/workflows/skill-security.yml").read_text()
         release = (ROOT / ".github/workflows/release.yml").read_text()
         self.assertIn("uses: ./.github/workflows/skill-security.yml", validation)
-        self.assertIn("needs: [validate, skill-audit]", validation)
+        self.assertIn("needs: [validate, skill-audit, python-compatibility]", validation)
         self.assertIn("if: ${{ always() }}", validation)
         self.assertIn("  workflow_call:", scanner)
         self.assertIn("python scripts/security-scan.py --execute", scanner)
@@ -37,9 +37,10 @@ class ReleaseGateTests(unittest.TestCase):
         script = shell_block(text)
         for validation in ("success", "failure", "skipped", "cancelled", ""):
             for audit in ("success", "failure", "skipped", "cancelled", ""):
-                env = dict(os.environ, VALIDATION_RESULT=validation, SKILL_AUDIT_RESULT=audit)
-                p = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True)
-                self.assertEqual(p.returncode == 0, validation == audit == "success", p.stdout + p.stderr)
+                for python in ("success", "failure", "skipped", "cancelled", ""):
+                    env = dict(os.environ, VALIDATION_RESULT=validation, SKILL_AUDIT_RESULT=audit, PYTHON_RESULT=python)
+                    p = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True)
+                    self.assertEqual(p.returncode == 0, validation == audit == python == "success", p.stdout + p.stderr)
 
     def test_release_refuses_missing_failed_or_wrong_commit_gate(self):
         script = shell_block((ROOT / ".github/workflows/release.yml").read_text())

@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.5.0
+
+- Require real PHPStan and Docker Compose integration checks in CI.
+- Extend required Python compatibility checks to 3.12, 3.13 and 3.14 alongside 3.11.
+- Validate canonical VERSION format and consistency rather than hardcoding the release number in the validator.
+
 ## 5.4.1
 
 - Fix restricted PHP-CS-Fixer scopes by passing explicit relative project configuration in local and container runtimes.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.4.1
+
+- Fix restricted PHP-CS-Fixer scopes by passing explicit relative project configuration in local and container runtimes.
+- Exclude fixer configuration from source candidates and filter dirty PHP paths while retaining total count.
+- Summarize recognized PHP compatibility warnings without persisting raw stderr.
+- Add regression tests for local, Docker and Compose command construction and missing configuration.
+
 ## 5.4.0
 
 - Add advisory native Claude command catalogue and overlap hints without changing explicit collision gates.

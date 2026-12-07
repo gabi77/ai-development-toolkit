@@ -15,6 +15,8 @@ import environments
 import php_runtime
 import languages
 
+FIXER_CONFIGS=(".php-cs-fixer.php",".php-cs-fixer.dist.php")
+
 CHECKS=("lint","phpunit","phpstan","php-cs-fixer","composer-audit","composer-platform")+python_tools.CHECKS+js_tools.CHECKS+infra_tools.CHECKS
 
 def plan(root,checks,network=False,environment=None,backend=None):
@@ -63,6 +65,11 @@ def process_result(name,proc):
     # Keep diagnostics bounded; never persist raw stderr, diffs or environment.
     if name not in ("phpstan","php-cs-fixer"):return out
     stderr=proc.stderr[:65536].decode("utf-8",errors="replace").lower()
+    if name=="php-cs-fixer":
+        # Report recognized compatibility warnings without storing arbitrary stderr.
+        if ("minimum php version" in stderr or "minimum version of php" in stderr or
+            "minimum php" in stderr or "php version" in stderr and "composer.json" in stderr):
+            out["warnings"]=[{"code":"php-runtime-compatibility","message":"PHP-CS-Fixer reported a PHP version compatibility warning; compare runtime and Composer PHP constraints."}]
     if proc.returncode and any(x in stderr for x in ("allowed memory size","out of memory","memory limit exhausted","memory limit of")):
         out["status"]="memory-limit"
         return out
@@ -93,6 +100,17 @@ def process_result(name,proc):
         if proc.returncode:out["status"]="tool-error"
     return out
 
+def fixer_source(name):
+    path=Path(name)
+    return (name not in FIXER_CONFIGS and path.suffix.lower() in (".php",".phtml")
+            and not set(path.parts).intersection({"vendor","generated","var","node_modules",".ai-toolkit"}))
+
+def fixer_config(root):
+    for name in FIXER_CONFIGS:
+        path=safe(root,name)
+        if path.is_file():return name
+    return None
+
 def fixer_scope(root,scope):
     if scope not in ("all","clean","changed"):raise ValueError("Invalid fixer scope")
     # Include staged and unstaged modifications, plus untracked files.
@@ -103,8 +121,7 @@ def fixer_scope(root,scope):
     candidates=tracked-dirty if scope=="clean" else dirty if scope=="changed" else set()
     selected=[]
     for name in sorted(candidates):
-        if Path(name).suffix.lower() not in (".php",".phtml"):continue
-        if set(Path(name).parts).intersection({"vendor","generated","var","node_modules",".ai-toolkit"}):continue
+        if not fixer_source(name):continue
         path=safe(root,name)
         if path.is_file():selected.append("./"+name)
     if len(selected)>1000 or sum(len(os.fsencode(p))+1 for p in selected)>65536:
@@ -159,14 +176,25 @@ def run(root,checks,execute=False,network=False,timeout=180,php_selection=None,s
             fixer_dirty=set(selection["dirty"])
         item["git_status_available"]=fixer_dirty is not None
         item["scope"]=scope
-        item["modified_files"]=selection["dirty"][:100]
+        modified_php=[name for name in selection["dirty"] if fixer_source(name)]
+        item["modified_files"]=modified_php[:100]
         item["modified_count"]=len(selection["dirty"])
+        item["modified_php_count"]=len(modified_php)
         if scope!="all":
             item["selected_count"]=len(selection["paths"])
             if item["status"]=="ready" and not selection["paths"]:
                 item["status"]="skipped-empty-scope"
-            elif item["command"]:
-                item["command"]+=["--path-mode=intersection","--",*selection["paths"]]
+            elif selection["paths"]:
+                try:
+                    config=fixer_config(root)
+                except ValueError:
+                    config=None
+                item["config"]=config
+                if config is None and item["status"] in ("ready","probe-required"):
+                    item.update(status="blocked-missing-fixer-config",command=None,
+                                reason="Restricted PHP-CS-Fixer scope requires a safe project .php-cs-fixer.php or .php-cs-fixer.dist.php")
+                elif item["command"] and config is not None:
+                    item["command"]+=["--config="+config,"--path-mode=intersection","--",*selection["paths"]]
     if not execute: return {"status":"preview","checks":items,"environment":environment,"summary":summarize(items,True),"passed":False}
     results=[]
     for item in items:

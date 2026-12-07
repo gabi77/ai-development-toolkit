@@ -81,3 +81,5 @@ Voir [le guide de migration](migration.fr.md). Préfixer chaque sous-commande pa
 | `migration-verify` | Vérifier l’intégrité des fichiers inventoriés |
 | `migration-rollback` | Restaurer les fichiers sauvegardés si les octets migrés correspondent encore |
 | `migration-status` | Consulter les journaux locaux |
+
+`quality-run`, `workspace-quality` : `--record-history` exige `--execute`. `dashboard`, `dashboard-html` : `--history-limit` (1–200, 20 par défaut).

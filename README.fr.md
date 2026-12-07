@@ -2,7 +2,7 @@
 
 [English](README.md) | Français
 
-[![Version 5.6.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 5.7.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![55 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -419,3 +419,7 @@ Les nouvelles releases stables comprennent une archive du commit, SHA256SUMS et 
 ### Benchmarks de performance (5.6.0)
 
 Lancer `python3 scripts/benchmark.py --sizes 1000 10000 50000` sous Linux pour mesurer des projets Git synthétiques isolés. Le JSON contient le temps médian et le pic d'allocations Python de l'inventaire, les temps d'installation/mise à jour et le pic RSS des processus enfants. La CI exécute un smoke test à 1000 fichiers ; le workflow manuel conserve les rapports complets. Aucun seuil de temps arbitraire n'est imposé pour l'instant. L'inventaire effectue un seul parcours et évite une seconde liste filtrée.
+
+### Observabilité locale (5.7.0)
+
+Activer explicitement `quality-run --checks auto --execute --record-history` ou la commande workspace correspondante. SQLite conserve au plus 200 exécutions terminées, échecs compris, avec uniquement le contrôle, statut, durée et caractère bloquant. `dashboard --history-limit 20` et `dashboard-html --history-limit 20` affichent les résultats récents et les durées par contrôle. Aucune télémétrie externe ; la prévisualisation ne conserve rien. Les rapports existants restent inchangés. L'historique local n'est pas une preuve d'audit infalsifiable.

@@ -2,7 +2,7 @@
 
 English | [Français](README.fr.md)
 
-[![Version 5.6.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 5.7.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![55 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -419,3 +419,7 @@ New stable releases include a commit-specific source archive, SHA256SUMS and rel
 ### Performance benchmarks (5.6.0)
 
 Run `python3 scripts/benchmark.py --sizes 1000 10000 50000` on Linux to measure isolated synthetic Git projects. JSON reports inventory median time and Python allocation peak, install/update wall time and child peak RSS. CI runs a 1000-file smoke test; the manual performance workflow retains full reports. No arbitrary timing threshold is enforced yet. The inventory now uses one pass and avoids a second filtered list.
+
+### Local quality observability (5.7.0)
+
+Opt in with `quality-run --checks auto --execute --record-history` or the corresponding workspace command. SQLite retains at most 200 completed runs, including failures, with check/status/duration/blocking metrics only. `dashboard --history-limit 20` and `dashboard-html --history-limit 20` show recent outcomes and per-check timing. No telemetry leaves the project; preview never records history. Existing latest-run reports remain unchanged. History is local evidence, not tamper-proof audit proof.

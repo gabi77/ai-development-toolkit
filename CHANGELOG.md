@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.3.0
+
+- Add redacted local memory audits of working-tree and Git-index shared notes, including retained disabled notes.
+- Detect high-risk credential markers, review signals and indicative lexical duplicate paragraphs; fail closed on incomplete scans.
+- Expose optional saved historical summaries in dashboards and reuse high-risk rules in selective imports.
+
 ## 6.2.0
 
 - Add explicit reviewed Markdown memory imports with a bounded ignored staging directory, metadata preview and exact SHA-256 confirmation.

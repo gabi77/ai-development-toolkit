@@ -2,6 +2,7 @@
 import html
 import sqlite3
 import observability
+import memory_audit
 import json
 from common import atomic,safe,load
 import providers,reports,automation,pipeline,session_capture,workspace,catalog,skill_security,extension_artifacts,layout,config_security
@@ -13,7 +14,7 @@ def history_data(root,history_limit=20):
     return history
 
 def data(root,history_limit=20):
-    return {"quality_history":history_data(root,history_limit),"configuration_security":config_security.status(root),"installation":layout.describe(root),"workflow":pipeline.describe(pipeline.status(root)),"automation":automation.status(root).get("status"),"usage":providers.totals(root),"skill_security":{"current":skill_security.status(root),"report":load(root,skill_security.REPORT,None)},"environment":load(root,".ai-toolkit/state/environment.json",None),"quality":load(root,".ai-toolkit/state/quality.json",None),"imported_quality":load(root,reports.PATH,{}),"workspaces":workspace.listing(root),"executed_quality":load(root,".ai-toolkit/state/executed-quality.json",None),"extension_artifacts":extension_artifacts.status(root),"plugin_locks":catalog.listing(root)["locks"],"pending_summaries":sum(r["status"]=="pending" for r in session_capture.listing(root).values())}
+    return {"memory_governance":memory_audit.dashboard_status(root),"quality_history":history_data(root,history_limit),"configuration_security":config_security.status(root),"installation":layout.describe(root),"workflow":pipeline.describe(pipeline.status(root)),"automation":automation.status(root).get("status"),"usage":providers.totals(root),"skill_security":{"current":skill_security.status(root),"report":load(root,skill_security.REPORT,None)},"environment":load(root,".ai-toolkit/state/environment.json",None),"quality":load(root,".ai-toolkit/state/quality.json",None),"imported_quality":load(root,reports.PATH,{}),"workspaces":workspace.listing(root),"executed_quality":load(root,".ai-toolkit/state/executed-quality.json",None),"extension_artifacts":extension_artifacts.status(root),"plugin_locks":catalog.listing(root)["locks"],"pending_summaries":sum(r["status"]=="pending" for r in session_capture.listing(root).values())}
 
 def render(root,history_limit=20):
     d=data(root,history_limit)

@@ -2,7 +2,7 @@
 
 English | [Français](README.fr.md)
 
-[![Version 5.3.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 5.3.1](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![55 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -337,7 +337,7 @@ Updates replace unchanged managed files, preserve edited memory notes and report
 
 ### Migrate a legacy installation
 
-Migration is optional. Existing installations can keep receiving updates in legacy layout. V5.1.0 adds a separate assisted migration command in the toolkit source checkout for legacy manifests at 5.0.0, 5.0.1, 5.1.0, 5.2.0, 5.2.1, 5.2.2, 5.2.3 or 5.3.0. Earlier installations must first be reviewed and updated in place. The normal install/update layout guard remains unchanged.
+Migration is optional. Existing installations can keep receiving updates in legacy layout. V5.1.0 adds a separate assisted migration command in the toolkit source checkout for legacy manifests at 5.0.0, 5.0.1, 5.1.0, 5.2.0, 5.2.1, 5.2.2, 5.2.3, 5.3.0 or 5.3.1. Earlier installations must first be reviewed and updated in place. The normal install/update layout guard remains unchanged.
 
 ```bash
 python3 scripts/migrate.py /path/to/project migration-doctor
@@ -399,3 +399,5 @@ Since 5.2.3, the installed runtime ignores Python bytecode in Git and its CLI di
 ### PHP quality diagnostics (5.3.0)
 
 PHPStan defaults to `--php-memory-limit 512M` (override with e.g. `1G`). Compose can infer the effective working directory from the running container when `--php-workdir` is omitted; exact project bind mount verification still applies. PHPStan and PHP-CS-Fixer return up to ten structured diagnostics. Reports may contain source paths and error messages; review before sharing. Memory exhaustion, tool errors and timeouts are distinguished from findings. No container is started automatically.
+
+PHP-CS-Fixer supports `quality-run --checks php-cs-fixer --scope clean|changed|all --execute` (5.3.1). Clean selects unchanged tracked PHP files; changed includes staged, unstaged and untracked nonignored PHP files. Restricted scopes intersect the configured finder and skip empty selections. The check remains dry-run only. Git state is observed at planning time, not locked; avoid concurrent edits.

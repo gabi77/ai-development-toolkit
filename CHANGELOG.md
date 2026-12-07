@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.3.1
+
+- Add Git-aware PHP-CS-Fixer dry-run scopes and modified-file reporting.
+- Preserve configured finder intersection, including container execution; never apply fixes.
+
 ## 5.3.0
 
 - Configure PHPStan memory limit for local and Docker execution.

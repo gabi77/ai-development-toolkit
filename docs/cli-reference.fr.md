@@ -59,3 +59,5 @@ Depuis le projet cible équipé du toolkit, préfixer les commandes par `python3
 | `plugin-lock NAME VERSION` | Préparer le verrou de version ou de commit Git |
 
 Voir le [guide des worktrees](v3.md) et le [guide du runtime](runtime.md) pour les confirmations, autorisations réseau et prérequis de test.
+
+Options PHP pour `quality-run`, `workspace-quality`, `environment` et `php-detect` : `--php-runtime auto|local|docker|compose`, `--php-container`, `--php-service`, `--php-workdir` et `--compose-file`. Les commandes de diagnostic acceptent `--probe`. Voir le [guide des runtimes PHP](php-runtime.md).

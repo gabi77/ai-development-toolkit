@@ -2,7 +2,7 @@
 
 [English](README.md) | Français
 
-[![Version 4.3.1](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 4.4.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![51 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -13,6 +13,8 @@
 [![Bitbucket: example](docs/badges/bitbucket.svg)](templates/bitbucket/bitbucket-pipelines.yml.example) [![MCP: optional](docs/badges/mcp.svg)](integrations/README.md)
 
 [![Extension catalogue: 25](docs/badges/extensions.svg)](docs/extensions.md) [![Architecture graph: import](docs/badges/graph.svg)](integrations/understand-anything/README.md) [![Design tokens: import / diff](docs/badges/design.svg)](integrations/design-extract/README.md)
+
+[![PHP runtime: local / Docker](docs/badges/php-runtime.svg)](docs/php-runtime.md)
 
 [![CI](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml) · [Versions publiées](https://github.com/gabi77/ai-development-toolkit/releases) · [Changelog](CHANGELOG.md)
 
@@ -119,6 +121,18 @@ python3 .ai-toolkit/runtime/cli.py quality-run --checks auto --execute
 ```
 
 Le mode `auto` sélectionne les contrôles à partir des métadonnées racine et des sources suivies par Git. Vérifier la sélection avant de lancer les commandes. Un outil sélectionné mais absent bloque le contrôle. Les audits réseau (`composer-audit`, `pip-audit`, `npm-audit`) doivent être demandés explicitement avec `--allow-network`. Utiliser un environnement de test fiable : les tests et configurations peuvent exécuter du code. Un contrôle réussi ne couvre que les vérifications sélectionnées.
+
+### PHP dans Docker ou Docker Compose
+
+PHP n'a plus besoin d'être installé sur l'hôte si le conteneur de développement local dispose des outils nécessaires. PHP local reste le choix par défaut ; l'exécution dans un conteneur est explicite.
+
+```bash
+python3 .ai-toolkit/runtime/cli.py php-detect --php-runtime compose --php-service php --php-workdir /app --probe
+python3 .ai-toolkit/runtime/cli.py quality-run --checks lint,phpstan,php-cs-fixer --php-runtime compose --php-service php --php-workdir /app
+python3 .ai-toolkit/runtime/cli.py quality-run --checks lint,phpstan,php-cs-fixer --php-runtime compose --php-service php --php-workdir /app --execute
+```
+
+Adapter le service et le répertoire au conteneur local de développement. La prévisualisation ne contacte pas le démon Docker. Le toolkit vérifie le conteneur actif, le montage exact du projet et la version PHP réellement observée. Il ne crée ni ne démarre de conteneur, ne télécharge pas d'image et n'installe aucune dépendance. Voir le [guide des runtimes PHP](docs/php-runtime.md).
 
 ## Contrôles adaptés aux versions
 
@@ -242,6 +256,7 @@ La mise à jour remplace les fichiers gérés restés inchangés, conserve les n
 | Guide | Contenu |
 | --- | --- |
 | [Référence CLI](docs/cli-reference.fr.md) | Les 51 commandes du runtime |
+| [Runtimes PHP](docs/php-runtime.md) | Exécution locale, Docker et Compose |
 | [Qualité adaptative](docs/adaptive-quality.md) | Détection des versions, contraintes et contrôles |
 | [Sécurité des skills](docs/skill-security.md) | Installation du scanner, audit, politique et CI |
 | [Politique de sécurité](SECURITY.md) | Signalement des vulnérabilités |

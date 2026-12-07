@@ -59,3 +59,5 @@ Run commands from the installed target project, prefixed with `python3 .ai-toolk
 | `plugin-lock NAME VERSION` | Preview exact version or Git commit metadata |
 
 See the [worktree guide](v3.md) and [runtime guide](runtime.md) for confirmation flags, network authorization and test-environment requirements.
+
+PHP runtime options for `quality-run`, `workspace-quality`, `environment` and `php-detect`: `--php-runtime auto|local|docker|compose`, `--php-container`, `--php-service`, `--php-workdir` and `--compose-file`. Diagnostic commands support explicit `--probe`. See [PHP runtime guide](php-runtime.md).

@@ -4,12 +4,13 @@ import argparse
 from pathlib import Path
 import shutil
 from toolkit import manifest, detect, safe_path, digest, VERSION
-import environments
+import environments, php_runtime
 import json
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", type=Path)
+    php_runtime.arguments(parser,probe=True)
     args = parser.parse_args()
     try:
         root = args.target.resolve(strict=True)
@@ -20,7 +21,12 @@ def main():
         for command in ("php", "composer", "python3", "node", "npm", "npx", "docker", "terraform", "hadolint", "claude", "codex"):
             print(command + ":", shutil.which(command) or "not found (optional depending on usage)")
         print("Version evidence:")
-        print(json.dumps(environments.inspect(root),indent=2))
+        backend=php_runtime.select(root,php_runtime.options(args),args.probe)
+        evidence=environments.inspect(root,php_backend=backend)
+        if backend["mode"]!="local" and "php" not in evidence["languages"]:
+            evidence["languages"].update(environments.inspect(root,["php"],backend)["languages"])
+        print(json.dumps(evidence,indent=2))
+        if args.probe and backend["status"]!="ready":return 1
         data = manifest(root)
         if not data:
             print("No toolkit manifest")

@@ -2,7 +2,7 @@
 
 English | [Français](README.fr.md)
 
-[![Version 4.3.1](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 4.4.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![51 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -13,6 +13,8 @@ English | [Français](README.fr.md)
 [![Bitbucket: example](docs/badges/bitbucket.svg)](templates/bitbucket/bitbucket-pipelines.yml.example) [![MCP: optional](docs/badges/mcp.svg)](integrations/README.md)
 
 [![Extension catalogue: 25](docs/badges/extensions.svg)](docs/extensions.md) [![Architecture graph: import](docs/badges/graph.svg)](integrations/understand-anything/README.md) [![Design tokens: import / diff](docs/badges/design.svg)](integrations/design-extract/README.md)
+
+[![PHP runtime: local / Docker](docs/badges/php-runtime.svg)](docs/php-runtime.md)
 
 [![CI](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/gabi77/ai-development-toolkit/actions/workflows/validate.yml) · [Releases](https://github.com/gabi77/ai-development-toolkit/releases) · [Changelog](CHANGELOG.md)
 
@@ -119,6 +121,18 @@ python3 .ai-toolkit/runtime/cli.py quality-run --checks auto --execute
 ```
 
 `auto` chooses checks from root metadata and tracked sources. Inspect the selection before execution. Missing selected tools fail the gate. Network audits (`composer-audit`, `pip-audit`, `npm-audit`) require explicit selection and `--allow-network`. Run checks in a trusted test environment; test runners and project configuration may execute code. A passed gate only covers the selected checks.
+
+### PHP in Docker or Docker Compose
+
+PHP no longer needs to be installed on the host when the existing local development container provides the required tools. Host PHP remains the default; container execution is explicit.
+
+```bash
+python3 .ai-toolkit/runtime/cli.py php-detect --php-runtime compose --php-service php --php-workdir /app --probe
+python3 .ai-toolkit/runtime/cli.py quality-run --checks lint,phpstan,php-cs-fixer --php-runtime compose --php-service php --php-workdir /app
+python3 .ai-toolkit/runtime/cli.py quality-run --checks lint,phpstan,php-cs-fixer --php-runtime compose --php-service php --php-workdir /app --execute
+```
+
+Replace the service and workdir with those of your trusted local test environment. Preview does not contact the daemon. The adapter verifies the running container, exact project bind mount and observed PHP version; no container is created or started, no image is pulled, and no package is installed. See [PHP runtime guide](docs/php-runtime.md) for limitations and Docker-only projects.
 
 ## Version-aware checks
 
@@ -242,6 +256,7 @@ Updates replace unchanged managed files, preserve edited memory notes and report
 | Guide | Scope |
 | --- | --- |
 | [CLI reference](docs/cli-reference.md) | All 51 runtime commands |
+| [PHP runtimes](docs/php-runtime.md) | Explicit local, Docker and Compose execution |
 | [Adaptive quality](docs/adaptive-quality.md) | Version evidence, constraints and quality checks |
 | [Skill security](docs/skill-security.md) | Scanner setup, audit, policy and CI |
 | [Security policy](SECURITY.md) | Vulnerability reporting |

@@ -101,7 +101,7 @@ def row(name,actual,declared,pins,extra):
     status="mismatch" if "mismatch" in evaluations.values() else "unresolved" if not actual or "unresolved" in evaluations.values() else "observed"
     return {"runtime":actual,"constraints":clauses,"constraint_results":evaluations,"minimum_candidate":floor,"pins":pins,"status":status,"warnings":warnings,"references":SOURCES[name],**extra}
 
-def inspect(root,families=None):
+def inspect(root,families=None,php_backend=None):
     """Evidence from root files. Production and inherited CI are not observed."""
     root=Path(root)
     if families is None:
@@ -122,7 +122,8 @@ def inspect(root,families=None):
                     if entry.get("name") in FRAMEWORKS:
                         versions[entry["name"]]={"version":clean(entry.get("version"),VERSION_VALUE),"php":clean(mapping(entry.get("require")).get("php"))}
             platform=clean(mapping(config.get("platform")).get("php"),VERSION_VALUE)
-            out[name]=row(name,probe(name),{"composer.json require.php":clean(requires.get("php"))},pin(root,(".php-version",)),{"composer_platform":platform,"locked_packages":versions,"standards":["standards/php-symfony.md","profiles/php-core.md"],"guidance":"Keep Composer minimum, review platform differences, use PHPStan and installed framework standards; do not infer production from CLI."})
+            actual=probe(name) if php_backend is None or php_backend["mode"]=="local" else php_backend.get("version")
+            out[name]=row(name,actual,{"composer.json require.php":clean(requires.get("php"))},pin(root,(".php-version",)),{"composer_platform":platform,"locked_packages":versions,"standards":["standards/php-symfony.md","profiles/php-core.md"],"guidance":"Keep Composer minimum, review platform differences, use PHPStan and installed framework standards; do not infer production from CLI."})
         elif name=="python":
             obj,_=data(root,"pyproject.toml",tomllib.loads)
             project=mapping(obj.get("project"));tool=mapping(obj.get("tool"));poetry=mapping(mapping(tool.get("poetry")).get("dependencies"))
@@ -154,6 +155,11 @@ def inspect(root,families=None):
                 if re.fullmatch(r"[A-Za-z0-9._/:@-]{1,150}",value):images.append(value)
             out[name]=row(name,probe(name),{}, {},{"base_image_hints":images,"standards":["standards/infrastructure.md"],"guidance":"Image tags are declarations, not observed container runtime; no daemon, pull or build."})
     php=out.get("php")
+    if php and php_backend is not None:
+        php["backend"]={k:v for k,v in php_backend.items() if k not in ("binary","id")}
+        if php_backend["mode"]!="local":
+            php["guidance"]="Selected container runtime; compare declared minimum separately. No production observation."
+            if php_backend.get("status")!="ready":php["warnings"].append("Container PHP not observed; no fallback to host.")
     if php and php["composer_platform"] and php["runtime"] and vc.version(php["composer_platform"]) and vc.version(php["runtime"]) and vc.version(php["composer_platform"])!=vc.version(php["runtime"]):
         php["warnings"].append("Composer platform differs from the observed CLI; platform emulation is not the actual runtime.")
     return {"languages":out,"ci_hints":ci_hints(root),"scope":"local runtime and root declarations only; no production, CI, transitive solver or network verification","compatibility_verified":False}

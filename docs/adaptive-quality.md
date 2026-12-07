@@ -23,7 +23,7 @@ A saved environment report is displayed by dashboard-html. The quality-run repor
 | Node | Node CLI, engines.node, .nvmrc, .node-version, declared framework dependencies | Known mismatch blocks Node tools and tsc. |
 | TypeScript | Installed package metadata, package.json, JSON tsconfig target/module | Known compiler mismatch blocks tsc; use native configuration for JSONC and inherited settings. |
 | Terraform | CLI version, .terraform-version, literal required_version hints | Native fmt/validate remain the source of validation; HCL hints are not a parser or compatibility verdict. |
-| Docker | Docker CLI, literal FROM images | Image hints only; no container runtime is inspected. |
+| Docker | Docker CLI, literal FROM images | Image hints by default; PHP container runtime can be explicitly probed with the separate [PHP runtime adapter](php-runtime.md). |
 
 The scanner also extracts a small subset of literal CI version fields. It does not evaluate CI YAML, matrix expressions, Docker build arguments, inherited monorepo config or production runtime. The local version probes use fixed commands in a temporary directory, not arbitrary scripts. Only use trusted local toolchains. Missing or unparsed version data is reported as unknown or unresolved, not certified. A candidate of 8.5 is evaluated as 8.5.0, not as every 8.5 patch.
 

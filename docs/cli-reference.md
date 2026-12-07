@@ -10,6 +10,7 @@ Run commands from the installed target project, prefixed with `python3 .ai-toolk
 | `memory-search QUERY` | Search indexed notes |
 | `resume` | Recover bounded context |
 | `memory-add NOTE TEXT --apply` | Append an approved note |
+| `memory-import FILE --note NOTE` | Preview a manually staged Markdown import; apply with exact SHA |
 | `session-submit NOTE TEXT` | Queue a summary |
 | `session-list` | List summary candidates |
 | `session-decide ID --approve` | Accept a summary; --reject to decline |

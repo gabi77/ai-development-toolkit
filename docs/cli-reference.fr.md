@@ -10,6 +10,7 @@ Depuis le projet cible équipé du toolkit, préfixer les commandes par `python3
 | `memory-search QUERY` | Rechercher dans les notes |
 | `resume` | Récupérer le contexte |
 | `memory-add NOTE TEXT --apply` | Ajouter une note approuvée |
+| `memory-import FILE --note NOTE` | Prévisualiser un Markdown préparé ; appliquer avec le SHA exact |
 | `session-submit NOTE TEXT` | Proposer un résumé |
 | `session-list` | Lister les propositions |
 | `session-decide ID --approve` | Accepter un résumé ; --reject pour refuser |

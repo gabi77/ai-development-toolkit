@@ -13,6 +13,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1] / 'runtime'))
 from languages import PROFILES, detect, expand, standard_paths
 import skill_security
 import skill_inventory
+import layout
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = (ROOT / "VERSION").read_text().strip()
@@ -62,9 +63,11 @@ def manifest(root):
             raise ValueError(f"Invalid checksum: {name}")
     return data
 
-def payload(profiles, integrations, engines, skills=None):
+def payload(profiles, integrations, engines, skills=None, agents=None, components=None, installation_layout="legacy"):
     out = {}
     selected = set(skill_inventory.NAMES if skills is None else skills)
+    roles=set(layout.ROLES if agents is None else agents)
+    modules=set(layout.COMPONENTS if components is None else components)
     def include(relative):
         p = safe_path(ROOT, relative)
         paths = sorted(p.rglob("*")) if p.is_dir() else [p]
@@ -74,6 +77,12 @@ def payload(profiles, integrations, engines, skills=None):
             if f.is_file() and "__pycache__" not in f.parts and f.suffix != ".pyc":
                 rel=f.relative_to(ROOT).as_posix()
                 if any(rel.startswith(p+"/") and rel[len(p)+1:].split("/")[0] not in selected for p in skill_inventory.ROOTS):
+                    continue
+                if any(rel.startswith(p+"/") and Path(rel).stem not in roles for p in ("agents",".claude/agents",".codex/agents")):
+                    continue
+                if rel.split("/")[0] in layout.COMPONENTS and rel.split("/")[0] not in modules:
+                    continue
+                if rel==".codex/config.toml" and not roles:
                     continue
                 out[rel] = f.read_bytes()
     for name in ("AGENTS.md", "agents", "standards", "workflows", "skills", "templates", "hooks", "memory"):
@@ -94,6 +103,10 @@ def payload(profiles, integrations, engines, skills=None):
     for name in integrations:
         include(f"integrations/{name}")
     out[".ai-toolkit/profile.md"] = ("# Active profiles\n\n" + "".join(f"- {p}: profiles/{p}.md\n" for p in profiles) + "\n## Applicable standards\n\n" + "".join(f"- {p}\n" for p in standard_paths(profiles)) + "\nRead only relevant profiles and standards. Confirm the current runtime and dependency evidence before edits; the installed profile selection is a routing hint, not proof of framework presence. Project constraints prevail.\n").encode()
+    if installation_layout=="central":
+        out={layout.path(rel,installation_layout):layout.rewrite(raw) if Path(rel).suffix in (".md",".toml") else raw for rel,raw in out.items()}
+        out[".ai-toolkit/AGENTS.md"]=out["AGENTS.md"]+b"\nOptional modules and agents may be absent. Read the installed profile and select only available roles. Do not create disabled toolkit directories or substitute an uninstalled role.\n"
+        out["AGENTS.md"]=b"# Toolkit guidance\n\nRead `.ai-toolkit/AGENTS.md` when relevant. Project constraints take precedence.\n\n@.ai-toolkit/AGENTS.md\n"
     return out
 
 def write_atomic(path, data, mode=None):
@@ -223,6 +236,9 @@ def main(mode="install", argv=None):
     parser.add_argument("--profile", default=None, help="auto or comma-separated profile names")
     parser.add_argument("--integrations", default=None, help="comma-separated opt-in configuration examples")
     parser.add_argument("--engines", default=None, help="claude,codex")
+    parser.add_argument("--layout",choices=layout.LAYOUTS,default=None,help="central for a new compact installation; legacy for historical paths")
+    parser.add_argument("--agents",default=None,help="all, none, or comma-separated role names")
+    parser.add_argument("--components",default=None,help="all, none, or optional memory,templates,hooks modules")
     parser.add_argument("--skills",default=None,help="all, none, or comma-separated canonical skill names")
     parser.add_argument("--exclude-skills",default=None,help="comma-separated toolkit skills to omit")
     parser.add_argument("--known-skill-names",default=None,help="external personal/plugin/built-in skill names to check without reading home directories")
@@ -258,17 +274,26 @@ def main(mode="install", argv=None):
         if not engines:
             raise ValueError("Select at least one engine")
         previous = old.get("files", {})
+        installation_layout=args.layout or layout.name(old)
+        if old and installation_layout!=layout.name(old):
+            raise ValueError("Layout changes require a separate reviewed migration; existing installation unchanged")
+        selected_agents=layout.choose(args.agents,layout.ROLES,layout.selected(old,"agents",layout.ROLES))
+        components=layout.choose(args.components,layout.COMPONENTS,layout.selected(old,"components",layout.COMPONENTS))
         selected_skills=skill_inventory.selection(args.skills,args.exclude_skills,skill_inventory.selected_from_manifest(old))
         saved_names=old.get("known_skill_names",[])
         if not isinstance(saved_names,list) or any(not isinstance(n,str) or not skill_inventory.NAME.fullmatch(n) for n in saved_names):
             raise ValueError("Invalid manifest external skill names")
         known=skill_inventory.parse_names(args.known_skill_names if args.known_skill_names is not None else ",".join(saved_names))
-        inventory=skill_inventory.inventory(root,engines,selected_skills,previous,known)
+        inventory=skill_inventory.inventory(root,engines,selected_skills,previous,known,installation_layout)
         print("SKILL INVENTORY:",json.dumps(inventory,ensure_ascii=True))
-        data = payload(profiles, integrations, engines, selected_skills)
-        retained_skills=[rel for rel in previous if any(rel.startswith(p+"/") for p in skill_inventory.ROOTS) and rel not in data and safe_path(root,rel).exists()]
+        data = payload(profiles, integrations, engines, selected_skills, selected_agents, components, installation_layout)
+        data[".ai-toolkit/profile.md"] += ("\n## Installation selection\n\nLayout: "+installation_layout+"\nAgents: "+(", ".join(selected_agents) or "none")+"\nSkills: "+(", ".join(selected_skills) or "none")+"\nOptional modules: "+(", ".join(components) or "none")+"\nUse only installed modules and roles.\n").encode()
+        retained_skills=[rel for rel in previous if any(rel.startswith(p+"/") for p in (*skill_inventory.ROOTS,".ai-toolkit/skills")) and rel not in data and safe_path(root,rel).exists()]
         if retained_skills:
             print("REVIEW REQUIRED: move or remove deselected managed skill files manually before applying:",json.dumps(retained_skills))
+        retained_modules=[rel for rel in previous if rel not in data and safe_path(root,rel).exists() and any(rel.startswith(p+"/") for p in ("agents",".claude/agents",".codex/agents",".ai-toolkit/agents","memory","templates","hooks",".ai-toolkit/memory",".ai-toolkit/templates",".ai-toolkit/hooks"))]
+        if retained_modules:
+            print("REVIEW REQUIRED: move or remove deselected managed agent/module files manually before applying:",json.dumps(retained_modules))
         planned, conflicts, managed = [], [], {}
         expected = {MANIFEST: manifest_before}
         # Separate project-owned AGENTS.md from updatable toolkit guidance.
@@ -276,7 +301,8 @@ def main(mode="install", argv=None):
         agents_before = snapshot(root_agents)
         if agents_before is not None and digest(agents_before[0]) != previous.get("AGENTS.md"):
             if agents_before[0] != data["AGENTS.md"] or has_import(agents_before[0], b"@.ai-toolkit/AGENTS.md"):
-                data[".ai-toolkit/AGENTS.md"] = data["AGENTS.md"]
+                if installation_layout=="legacy":
+                    data[".ai-toolkit/AGENTS.md"] = data["AGENTS.md"]
         for rel, content in sorted(data.items()):
             dest = safe_path(root, rel)
             observed = snapshot(dest)
@@ -310,7 +336,7 @@ def main(mode="install", argv=None):
                     if rel not in previous:
                         # Identical pre-existing files are not silently claimed.
                         continue
-                elif rel.startswith("memory/"):
+                elif rel.startswith(("memory/",".ai-toolkit/memory/")):
                     print("PRESERVE ", rel)
                     continue
                 elif actual == previous.get(rel) and (mode == "update" or rel in ("AGENTS.md", "CLAUDE.md")):
@@ -325,7 +351,7 @@ def main(mode="install", argv=None):
         if not args.apply:
             print("PREVIEW ONLY. No files were changed.")
             return 0
-        if not inventory["passed"] or retained_skills:
+        if not inventory["passed"] or retained_skills or retained_modules:
             print("ABORTED: resolve skill collisions or retained deselected files before applying; --force cannot bypass this check.")
             return 2
         if conflicts and (not args.force or any(rel not in previous for rel, _ in conflicts)):
@@ -345,7 +371,7 @@ def main(mode="install", argv=None):
             if not audit["passed"]:
                 print("ABORTED: proposed managed skill audit failed or was incomplete.")
                 return 2
-        record = {"version": VERSION, "profiles": profiles, "integrations": integrations, "engines": engines, "skills": selected_skills, "known_skill_names": known, "files": managed}
+        record = {"version": VERSION, "profiles": profiles, "integrations": integrations, "engines": engines, "layout": installation_layout, "agents": selected_agents, "components": components, "skills": selected_skills, "known_skill_names": known, "files": managed}
         writes = planned + (conflicts if args.force else [])
         # Establish the ignored state directory before writing private backups,
         # and write backups before merging root instruction files.

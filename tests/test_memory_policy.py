@@ -38,10 +38,16 @@ class MemoryPolicyTests(unittest.TestCase):
                 custom=notes/"PROJECT.md"
                 custom.write_text("# Project-specific note")
                 before=self.manifest(root)
-                self.invoke(root,"update.py","--memory-mode","native","--prune-unused-memory")
+                preview=self.invoke(root,"update.py","--memory-mode","native","--prune-unused-memory")
+                self.assertEqual(self.summary(preview)["templates_planned"],7)
+                self.assertEqual(self.summary(preview)["notes_preserved"],1)
+                self.assertFalse(any(line.startswith("PRUNED ") for line in preview.stdout.splitlines()))
                 self.assertEqual(self.manifest(root),before)
                 self.assertTrue((notes/"DECISIONS.md").is_file())
-                self.invoke(root,"update.py","--memory-mode","native","--prune-unused-memory","--apply")
+                applied=self.invoke(root,"update.py","--memory-mode","native","--prune-unused-memory","--apply")
+                self.assertEqual(self.summary(applied)["templates_removed"],7)
+                self.assertEqual(self.summary(applied)["notes_preserved"],1)
+                self.assertTrue(notes.is_dir())
                 self.assertEqual(custom.read_text(),"# Project-specific note")
                 self.assertFalse((notes/"DECISIONS.md").exists())
                 self.assertNotIn("project-memory",self.manifest(root)["skills"])
@@ -80,3 +86,70 @@ class MemoryPolicyTests(unittest.TestCase):
             self.invoke(root,"update.py","--memory-mode","native","--prune-unused-memory","--apply",ok=False)
             self.assertEqual(extra.read_text(),"custom")
             self.assertTrue((root/"skills/project-memory/SKILL.md").exists())
+
+    def summary(self,result):
+        lines=[line for line in result.stdout.splitlines() if line.startswith("MEMORY SUMMARY: ")]
+        self.assertEqual(len(lines),1,result.stdout)
+        return json.loads(lines[0].split(": ",1)[1])
+
+    def test_prune_reports_exclusive_status_and_removes_empty_directories(self):
+        for mode in ("central","legacy"):
+            with self.subTest(mode=mode),tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp)
+                self.invoke(root,"install.py","--layout",mode,"--engines","claude","--memory-mode","shared","--apply")
+                notes=root/(".ai-toolkit/memory" if mode=="central" else "memory")
+                skill=root/(".ai-toolkit/skills/project-memory" if mode=="central" else "skills/project-memory")
+                native_mirror=root/".claude/skills/project-memory"
+                before=self.manifest(root)
+                args=("update.py","--memory-mode","native","--prune-unused-memory")
+                preview=self.invoke(root,*args)
+                expected={p for p in before["files"] if p in memory_policy.note_paths(mode)|memory_policy.skill_paths(mode)}
+                self.assertEqual(len(expected),10)
+                lines=preview.stdout.splitlines()
+                self.assertEqual({line.removeprefix("PRUNE PLANNED ") for line in lines if line.startswith("PRUNE PLANNED ")},expected)
+                for rel in expected:
+                    self.assertFalse(any(line.startswith("RETAIN") and rel in line for line in lines))
+                    self.assertTrue((root/rel).is_file())
+                self.assertFalse(any(line.startswith(("PRUNED ","REMOVED EMPTY DIRECTORY ")) for line in lines))
+                self.assertEqual(self.summary(preview),{"status":"preview","mode":"native","templates_planned":8,"skill_files_planned":2,"notes_preserved":0,"empty_directories_removed":0})
+                self.assertEqual(self.manifest(root),before)
+                applied=self.invoke(root,*args,"--apply")
+                lines=applied.stdout.splitlines()
+                self.assertEqual({line.removeprefix("PRUNED ") for line in lines if line.startswith("PRUNED ")},expected)
+                self.assertFalse(any(line.startswith("RETAIN") and any(rel in line for rel in expected) for line in lines))
+                self.assertEqual(self.summary(applied),{"status":"applied","mode":"native","templates_removed":8,"skill_files_removed":2,"notes_preserved":0,"empty_directories_removed":3})
+                for folder in (notes,skill,native_mirror):
+                    self.assertFalse(folder.exists())
+                self.assertTrue((root/".ai-toolkit/state").is_dir())
+                self.assertTrue((root/".claude/skills").is_dir())
+                repeated=self.invoke(root,*args,"--apply")
+                self.assertEqual(self.summary(repeated)["templates_removed"],0)
+                self.assertEqual(self.summary(repeated)["empty_directories_removed"],0)
+
+    def test_prune_keeps_unmanaged_files_and_subdirectories(self):
+        for mode in ("central","legacy"):
+            with self.subTest(mode=mode),tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp)
+                self.invoke(root,"install.py","--layout",mode,"--engines","claude","--memory-mode","shared","--apply")
+                notes=root/(".ai-toolkit/memory" if mode=="central" else "memory")
+                extra=notes/"personal.md"
+                extra.write_text("Unmanaged note")
+                (notes/"private").mkdir()
+                applied=self.invoke(root,"update.py","--memory-mode","native","--prune-unused-memory","--apply")
+                self.assertEqual(extra.read_text(),"Unmanaged note")
+                self.assertTrue((notes/"private").is_dir())
+                self.assertIn("KEEP DIRECTORY "+notes.relative_to(root).as_posix(),applied.stdout)
+                self.assertEqual(self.summary(applied)["empty_directories_removed"],2)
+
+    def test_blocked_apply_does_not_report_successful_pruning(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            self.invoke(root,"install.py","--engines","claude","--memory-mode","shared","--apply")
+            skill=root/"skills/project-memory/SKILL.md"
+            skill.write_text(skill.read_text()+"\nCustom guidance")
+            before=self.manifest(root)
+            result=self.invoke(root,"update.py","--memory-mode","native","--prune-unused-memory","--apply",ok=False)
+            self.assertIn("PRUNE PLANNED",result.stdout)
+            self.assertFalse(any(line.startswith(("PRUNED ","REMOVED EMPTY DIRECTORY ","MEMORY SUMMARY: ")) for line in result.stdout.splitlines()))
+            self.assertEqual(self.manifest(root),before)
+            self.assertTrue((root/"memory/PROJECT.md").is_file())

@@ -321,9 +321,12 @@ def main(mode="install", argv=None):
         retained_modules=[rel for rel in previous if rel not in data and safe_path(root,rel).exists() and any(rel.startswith(p+"/") for p in ("agents",".claude/agents",".codex/agents",".ai-toolkit/agents","memory","templates","hooks",".ai-toolkit/memory",".ai-toolkit/templates",".ai-toolkit/hooks"))]
         planned, conflicts, managed = [], [], {}
         expected = {MANIFEST: manifest_before}
+        memory_notes=memory_policy.note_paths(installation_layout)
+        memory_skills=memory_policy.skill_paths(installation_layout)
+        preserved_notes=set()
         if explicit_disable:
             canonical=payload(profiles, integrations, ["claude","codex"], ["project-memory"], [], ["memory"], installation_layout)
-            for rel in sorted(memory_policy.note_paths(installation_layout)|memory_policy.skill_paths(installation_layout)):
+            for rel in sorted(memory_notes|memory_skills):
                 path=safe_path(root,rel)
                 if not path.exists():continue
                 if args.prune_unused_memory and memory_policy.pristine(root,rel,previous,canonical):
@@ -332,10 +335,11 @@ def main(mode="install", argv=None):
                         raise ValueError("Memory file changed during planning: "+rel)
                     expected[rel]=observed
                     planned.append((rel,None))
-                    print("PRUNE UNUSED",rel)
+                    print("PRUNE PLANNED",rel)
                     if rel in retained_skills:retained_skills.remove(rel)
                     if rel in retained_modules:retained_modules.remove(rel)
-                elif rel in memory_policy.note_paths(installation_layout):
+                elif rel in memory_notes:
+                    preserved_notes.add(rel)
                     print("PRESERVE DISABLED NOTE",rel)
                     if rel in retained_modules:retained_modules.remove(rel)
                 elif rel not in previous:
@@ -394,9 +398,24 @@ def main(mode="install", argv=None):
                     print("CONFLICT ", rel)
                     conflicts.append((rel, content))
             managed[rel] = checksum
-        for rel in sorted(set(previous) - set(data)):
-            print("RETAIN   ", rel, "(not removed; review manually)")
+        pruned={rel for rel,content in planned if content is None}
+        for rel in sorted(set(previous) - set(data) - pruned - preserved_notes):
+            if explicit_disable and rel in memory_notes|memory_skills and not safe_path(root,rel).exists():
+                print("ALREADY ABSENT",rel)
+            else:
+                print("RETAIN   ", rel, "(not removed; review manually)")
+        def memory_summary(applied,removed_directories=0):
+            if not explicit_disable:return
+            print("MEMORY SUMMARY:",json.dumps({
+                "status":"applied" if applied else "preview",
+                "mode":memory_mode,
+                "templates_removed" if applied else "templates_planned":len(pruned&memory_notes),
+                "skill_files_removed" if applied else "skill_files_planned":len(pruned&memory_skills),
+                "notes_preserved":len(preserved_notes),
+                "empty_directories_removed":removed_directories,
+            },sort_keys=True))
         if not args.apply:
+            memory_summary(False)
             print("PREVIEW ONLY. No files were changed.")
             return 0
         if not inventory["passed"] or retained_skills or retained_modules:
@@ -431,13 +450,26 @@ def main(mode="install", argv=None):
             if rel not in expected:
                 expected[rel] = snapshot(safe_path(root, rel))
         apply_transaction(root, writes, expected)
-        # Empty directories left by explicitly pruned skill mirrors can prevent
-        # later selection. Remove only empty parents of successfully pruned files.
-        for rel, content in writes:
-            if content is None and rel in memory_policy.skill_paths(installation_layout):
-                try:safe_path(root,rel).parent.rmdir()
-                except OSError:print("REVIEW EMPTY OR CUSTOM SKILL DIRECTORY",rel)
-        print(f"INSTALLED {VERSION}: {len(planned)} changed; {len(conflicts)} overwritten.")
+        # Report completed file deletions only after the transaction succeeds.
+        # Directory cleanup is best effort, restricted to direct parents of
+        # pruned files. Never recursively remove directories or user content.
+        removed_directories=0
+        parents={str(Path(rel).parent) for rel in pruned&(memory_notes|memory_skills)}
+        for rel in sorted(pruned):
+            print("PRUNED",rel)
+        for rel in sorted(parents):
+            try:
+                directory=safe_path(root,rel)
+                directory.rmdir()
+            except FileNotFoundError:
+                continue
+            except (OSError,ValueError):
+                print("KEEP DIRECTORY",rel,"(non-empty or cleanup unavailable)")
+            else:
+                removed_directories+=1
+                print("REMOVED EMPTY DIRECTORY",rel)
+        memory_summary(True,removed_directories)
+        print(f"INSTALLED {VERSION}: {len(planned)-len(pruned)} changed; {len(conflicts)} overwritten; {len(pruned)} pruned.")
         return 0
     except (OSError, ValueError, TypeError) as exc:
         print(f"ERROR: {exc}")

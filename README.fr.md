@@ -2,7 +2,7 @@
 
 [English](README.md) | Français
 
-[![Version 6.3.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 6.3.1](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![57 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -441,3 +441,7 @@ En mode shared ou hybrid, déposer manuellement un Markdown UTF-8 expurgé dans 
 `memory-audit` examine localement les notes partagées connues, y compris les notes conservées après désactivation ; `--staged` examine l'index Git, `--fail-on-review` rend les alertes de revue bloquantes, `--save` conserve un rapport historique expurgé pour le dashboard. Les risques élevés et audits incomplets bloquent le contrôle. Les doublons lexicaux ne prouvent pas une équivalence sémantique. Aucune mémoire native ni historique Git n'est parcouru. Voir la [politique mémoire](docs/memory-policy.md).
 
 Exact canonical template matches are reported separately from manifest ownership; no automatic deletion. / Les modèles canoniques strictement identiques sont distingués des notes inchangées selon le manifeste ; aucune suppression automatique.
+
+### Nettoyage mémoire (6.3.1)
+
+La purge distingue les suppressions prévues et effectuées, exclut ces fichiers des messages de conservation et résume les modèles retirés, les copies de skills et les notes connues conservées. Seuls les répertoires parents directs devenus vides après une suppression réussie sont retirés ; les dossiers non vides et l'état local sont préservés. La prévisualisation ne supprime rien.

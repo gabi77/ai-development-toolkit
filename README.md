@@ -2,7 +2,7 @@
 
 English | [Français](README.fr.md)
 
-[![Version 6.3.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 6.3.1](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
 [![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![57 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
@@ -441,3 +441,7 @@ In shared or hybrid mode, manually stage a sanitized UTF-8 Markdown file in `.ai
 `memory-audit` inspects known shared notes locally, including retained disabled notes; `--staged` inspects Git index blobs, `--fail-on-review` makes review findings blocking, and `--save` stores a redacted historical report for the dashboard. High-risk findings and incomplete scans fail the gate. Lexical duplicate hints are not semantic equivalence. No native assistant memory or Git history is scanned. See [memory policy](docs/memory-policy.md).
 
 Exact canonical template matches are reported separately from manifest ownership; no automatic deletion. / Les modèles canoniques strictement identiques sont distingués des notes inchangées selon le manifeste ; aucune suppression automatique.
+
+### Memory cleanup (6.3.1)
+
+Pruning distinguishes planned and completed deletions, excludes those files from retained-file messages, and summarizes removed templates, skill mirrors and preserved known notes. Only direct empty parent directories of successfully pruned files are removed; nonempty directories and existing local state are preserved. Preview never deletes anything.

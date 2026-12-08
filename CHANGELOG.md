@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.3.1
+
+- Separate planned pruning from completed deletions and avoid contradictory retained-file messages.
+- Clean up only empty direct parent directories of successfully pruned memory templates and skill mirrors.
+- Report scoped memory cleanup counts and test preview, apply, blocked operations and nonempty directories in both layouts.
+
 ## 6.3.0
 
 - Add redacted local memory audits of working-tree and Git-index shared notes, including retained disabled notes.

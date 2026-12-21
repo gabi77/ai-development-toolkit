@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.8.0
+
+- Add explicitly approved GGUF inference via the offline runner, verified model SHA-256, read-only prompt/model mounts and no cloud fallback.
+
 ## 6.7.0
 
 - Replace native headless subprocesses with a default-deny text-only Anthropic/OpenAI API broker, fixed models, host-only keys and exact request confirmation.

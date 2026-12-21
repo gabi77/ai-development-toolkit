@@ -95,3 +95,5 @@ Installer/updater: `--memory-mode none|native|shared|hybrid`, `--enable-componen
 See [AI privacy](privacy-security.md): external calls require explicit policy; `review --execute` also requires `--confirm-sha`.
 
 | `privacy-sandbox --include FILE --image ID --command COMMAND` | Preview an offline, detached rootless container / Prévisualiser un conteneur rootless isolé hors ligne |
+
+| `privacy-network` | Describe the fixed outbound transport policy / Afficher la politique réseau sortante |

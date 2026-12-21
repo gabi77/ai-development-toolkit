@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.6.0
+
+- Add fixed-destination TLS transport with project privacy checks, public IP validation, no redirect or proxy and response bounds.
+
 ## 6.5.0
 
 - Add an explicitly approved detached offline rootless Docker runner with verified mounts, network and resource constraints; no automatic image pulls or synchronization.

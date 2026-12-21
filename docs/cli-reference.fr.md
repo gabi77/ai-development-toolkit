@@ -95,3 +95,5 @@ Installation/mise à jour : `--memory-mode none|native|shared|hybrid`, `--enable
 Voir [confidentialité IA](privacy-security.fr.md) : les appels externes exigent une politique explicite ; `review --execute` exige aussi `--confirm-sha`.
 
 | `privacy-sandbox --include FILE --image ID --command COMMAND` | Preview an offline, detached rootless container / Prévisualiser un conteneur rootless isolé hors ligne |
+
+| `privacy-network` | Describe the fixed outbound transport policy / Afficher la politique réseau sortante |

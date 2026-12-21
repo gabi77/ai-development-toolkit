@@ -37,6 +37,9 @@ Run commands from the installed target project, prefixed with `python3 .ai-toolk
 | `skill-inventory` | Read-only skill inventory and collision preview; optional --skills, --exclude-skills and --known-skill-names |
 | `config-audit` | Static project configuration audit; optional --save or --fail-on-review |
 | `config-audit-status` | Recompute findings and compare saved configuration report |
+| `privacy-policy` | Inspect or explicitly preview/apply a project classification and provider allowlist |
+| `privacy-check FILE --provider PROVIDER` | Local privacy preflight before sharing |
+| `privacy-snapshot --include FILE` | Preview a detached private snapshot; confirm SHA before creation |
 | `security-doctor` | Check scanner availability and expected version |
 | `security-scan --execute` | Scan the selected toolkit collection and verify native mirrors |
 | `skill-audit --path DIRECTORY --execute` | Audit a local candidate skill without installing it |
@@ -88,3 +91,5 @@ See [migration guide](migration.md). Prefix each subcommand with `python3 script
 Installer/updater: `--memory-mode none|native|shared|hybrid`, `--enable-components`, `--disable-components`, `--prune-unused-memory`. `installation-status` reports the declared policy and advisory recommendation. See [memory policy](memory-policy.md).
 
 | `memory-audit [--staged] [--save] [--fail-on-review]` | Audit local shared notes / Audit local des notes partagées |
+
+See [AI privacy](privacy-security.md): external calls require explicit policy; `review --execute` also requires `--confirm-sha`.

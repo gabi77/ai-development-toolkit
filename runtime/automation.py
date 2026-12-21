@@ -1,21 +1,18 @@
 """Bounded autonomous advisory chain over a reviewed input file."""
 import hashlib
 from datetime import datetime, timezone
-from common import safe,save,load
+from common import save,load
 from providers import invoke
-import layout
+import layout, privacy
 
 STATE=".ai-toolkit/state/automation.json"
 ROLES=("planner","architect","implementer","reviewer","security-auditor","test-engineer","documentation-engineer")
 MAX_CONTEXT=24000
 
 def prepare(root,source):
-    path=safe(root,source)
-    if not path.is_file() or path.suffix.lower() not in (".md",".txt"):
+    if not privacy.allowed_path(source) or not source.lower().endswith((".md",".txt")):
         raise ValueError("Provide a reviewed, sanitized .md or .txt brief relative to project")
-    if path.stat().st_size>MAX_CONTEXT: raise ValueError("Brief exceeds 24 KB")
-    raw=path.read_bytes()
-    if len(raw)>MAX_CONTEXT: raise ValueError("Brief exceeds 24 KB")
+    raw=privacy.read_regular(root,source,MAX_CONTEXT)
     return raw.decode("utf-8"),hashlib.sha256(raw).hexdigest()
 
 def run(root,source,provider,execute=False,timeout=90,expected=None):

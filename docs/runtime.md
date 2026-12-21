@@ -14,7 +14,7 @@ Après installation, depuis la racine du projet, utiliser `python3 .ai-toolkit/r
 | toolkit map | Inventaire PHP et Composer, imports heuristiques |
 | toolkit quality --limit 100 --save | Rapport syntaxique des PHP suivis |
 | toolkit review --base main --head HEAD | Prévisualisation du diff (empreinte et taille) |
-| toolkit review --base main --head HEAD --execute --save | Revue externe par les deux CLI |
+| toolkit review --base main --head HEAD --execute --confirm-sha SHA --save | Revue externe après politique et SHA vérifié |
 | toolkit hook | Prévisualisation du hook Git |
 | toolkit hook --apply | Activation si aucun hook existant |
 | toolkit mcp claude context7 --apply | Configuration explicite de Context7 |
@@ -24,9 +24,9 @@ Après installation, depuis la racine du projet, utiliser `python3 .ai-toolkit/r
 
 ## Garanties et limites
 
-- La mémoire indexe les notes volontairement maintenues, pas les conversations ni les journaux d'exécution. La reprise est lancée par commande ou consigne AGENTS.md ; aucun hook de session n'est activé automatiquement. La commande session-hook active facultativement un hook Claude SessionStart dans settings.local.json, qui fournit au modèle des notes bornées ; pour Codex, la reprise reste manuelle. Vérifier la confidentialité des notes avant activation.
+- La mémoire indexe les notes volontairement maintenues, pas les conversations ni les journaux d'exécution. La reprise est lancée par commande ou consigne AGENTS.md ; aucun hook de session n'est activé automatiquement. La commande session-hook active facultativement un hook Claude SessionStart dans settings.local.json, qui fournit au modèle des notes bornées seulement si la politique de confidentialité et le contrôle de contenu l'autorisent ; pour Codex, la reprise reste manuelle. Vérifier la confidentialité des notes avant activation.
 - Le workflow conserve les transitions et exige une approbation explicite aux étapes architecture et approval. Il ne lance pas automatiquement les agents d'édition ni les migrations ; l'utilisateur sollicite le rôle indiqué. La preuve reste déclarative et ne constitue pas un contrôle CI.
-- La double revue envoie le même diff Git borné à deux CLI, depuis des répertoires temporaires, sans outils Claude et avec sandbox Codex en lecture seule. La détection des chemins sensibles est heuristique : inspecter le diff intégral et les paramètres des clients avant --execute. Les fournisseurs peuvent facturer et traiter le contenu. Aucun identifiant n'est stocké par le toolkit. Les sorties restent des avis à vérifier. Les configurations globales des clients et leurs versions peuvent affecter l'isolation effective ; utiliser un environnement dédié et sans accès aux secrets.
+- La revue prépare un diff Git borné ; les appels externes nécessitent une politique de confidentialité explicite, une confirmation SHA-256 et un contrôle local du prompt. Claude demande la désactivation de ses outils ; Codex demeure bloqué faute d'isolation vérifiée. Ces mécanismes ne constituent pas un sandbox. Voir [confidentialité IA](privacy-security.fr.md).
 - Le rapport qualité ne remplace ni PHPUnit ni PHPStan. Il n'exécute pas le code PHP ni les scripts Composer. L'inventaire est lexical, pas un parseur PHP.
 - L'estimation tokens = caractères / 4 n'est pas une mesure de facturation. Comparer les compteurs réels des clients pour évaluer un gain.
 - L'activation MCP Claude préserve les autres serveurs ; Codex fournit un extrait TOML pour fusion manuelle. L'installation du hook refuse les chemins personnalisés et les conflits. Les extensions tierces ne sont pas téléchargées par cette commande.

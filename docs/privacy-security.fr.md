@@ -1,0 +1,107 @@
+# Confidentialité IA et contrôle des données — phase 1
+
+[English](privacy-security.md)
+
+Cette protection relève de la défense en profondeur. Ce n'est **ni un sandbox
+d'exécution, ni une garantie de non-rétention, ni une certification DLP**.
+Le runtime protège uniquement ses propres appels automatisés aux fournisseurs et la sortie de son hook SessionStart facultatif. Les sessions
+Claude Code/Codex ouvertes directement, les MCP, hooks natifs, recherches, extensions de
+navigateur et autres clients **ne sont pas interceptés**. Le hook SessionStart du toolkit n'injecte aucune note sans politique Claude autorisée et contrôle réussi. Utiliser le toolkit sur une
+machine de confiance : un agent pouvant modifier son runtime ou sa politique peut
+contourner le contrôle. Ne pas monter le projet original, le dossier personnel ou les
+identifiants dans l'environnement de l'agent.
+
+## Classification : refus par défaut
+
+Depuis le projet installé (ou remplacer le préfixe par `python3 runtime/cli.py` dans le
+dépôt source) :
+
+```bash
+python3 .ai-toolkit/runtime/cli.py privacy-policy
+```
+
+| Classification | Fournisseurs externes |
+|---|---|
+| Non classé / invalide | bloqués |
+| public | liste explicitement autorisée uniquement |
+| internal | liste explicitement autorisée après accord de l'organisation |
+| confidential | bloqués |
+| critical | bloqués |
+
+Prévisualiser, vérifier puis appliquer une politique propre au projet :
+
+```bash
+python3 .ai-toolkit/runtime/cli.py privacy-policy --classification internal --allow-provider claude
+python3 .ai-toolkit/runtime/cli.py privacy-policy --classification internal --allow-provider claude --apply
+```
+
+La politique est stockée dans `.ai-toolkit/state/privacy-policy.json`, ignoré par Git
+dans le projet installé. Appliquer une nouvelle politique **remplace** la liste
+précédente ; sans fournisseur, tous sont bloqués. L'aperçu ne modifie aucun fichier et
+ne lance aucun appel externe. L'autorisation ne vaut pas accord pour partager n'importe
+quelle donnée. Vérifier toujours le contenu et le destinataire avant exécution,
+ainsi que les conditions de rétention, d'entraînement et de localisation des données.
+Codex demeure bloqué par son adaptateur existant tant que son isolation n'est pas
+vérifiée ; l'ajouter à la liste ne le débloque pas.
+
+## Vérification des données avant envoi
+
+```bash
+python3 .ai-toolkit/runtime/cli.py privacy-check brief.md --provider claude
+```
+
+Le contrôle analyse un fichier texte UTF-8 désigné explicitement. L'adaptateur vérifie
+ensuite le prompt réellement assemblé, y compris les diffs Git, contrats de rôle
+et réponses précédentes. Les heuristiques réutilisent l'audit mémoire et détectent
+notamment des identifiants, préfixes de tokens, JWT, adresses e-mail et références à
+des accès distants. Tous les constats bloquent l'envoi ; aucune valeur détectée ni
+extrait ne figure dans le rapport. Des faux positifs et faux négatifs restent possibles.
+Retirer les références inutiles ou traiter localement ; ne pas contourner les règles.
+Ce contrôle ne confirme pas la disponibilité, l'isolation ou la rétention du fournisseur.
+
+La revue croisée exige désormais la confirmation de l'empreinte du diff :
+
+```bash
+python3 .ai-toolkit/runtime/cli.py review --base main --head HEAD
+git diff --no-ext-diff --no-textconv main HEAD --
+python3 .ai-toolkit/runtime/cli.py review --base main --head HEAD --execute --confirm-sha SHA_VERIFIE
+```
+
+Un SHA absent ou différent, une politique manquante ou invalide, un fournisseur non
+autorisé ou un contenu détecté bloquent l'appel. Les chemins sensibles sont refusés,
+y compris les fichiers supprimés ou renommés. Le rapport ne reproduit pas le patch.
+
+## Copie de travail détachée et privée
+
+Sélectionner explicitement chaque fichier, sans copier tout le dépôt :
+
+```bash
+python3 .ai-toolkit/runtime/cli.py privacy-snapshot --include src/Example.php --include tests/ExampleTest.php
+```
+
+Examiner chaque fichier et l'empreinte SHA-256 retournée par l'aperçu hors ligne.
+Choisir un dossier privé hors du projet, dont tu es propriétaire (mode 0700) :
+
+```bash
+mkdir -m 700 "$HOME/ai-private-exports"
+python3 .ai-toolkit/runtime/cli.py privacy-snapshot --include src/Example.php --include tests/ExampleTest.php --destination-parent "$HOME/ai-private-exports" --confirm-sha SHA_VERIFIE
+```
+
+La copie est créée dans un nouveau dossier privé aléatoire (fichiers 0600). Elle ne
+contient pas l'historique Git, les dossiers cachés, les configurations des agents,
+dépendances, mémoire, identifiants connus, exports SQL ni journaux. Les liens
+symboliques, liens physiques, FIFO et données binaires sont refusés. Un seul fichier
+bloqué empêche l'export complet. Toute modification après l'aperçu impose une nouvelle
+validation. Limites : 200 fichiers, 512 Kio par fichier, 8 Mio au total. Les lectures
+sécurisées par descripteurs requièrent POSIX (Linux/macOS) ; échec fermé sinon.
+Aucun envoi, exécution, retour de modifications ou nettoyage automatique n'est réalisé.
+Gérer localement la durée de conservation des copies.
+
+Pour obtenir un vrai cloisonnement, utiliser une VM dédiée ou un conteneur rootless
+durci, avec uniquement l'export vérifié, sans socket Docker de l'hôte ni identifiants
+cloud. Couper le réseau pour les travaux locaux ; ne pas utiliser de modèle distant
+pour les données confidentielles/critiques. Pour le cloud, limiter les destinations
+hors du processus agent et contrôler le corps des requêtes dans une passerelle API
+de confiance, si le client le permet. Une liste d'hôtes autorisés ne filtre pas le
+contenu des prompts sous TLS. Ce cloisonnement, le routage local, la passerelle et les
+tests réseau adversariaux relèvent des phases suivantes, pas de cette première brique.

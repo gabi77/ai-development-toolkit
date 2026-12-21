@@ -7,7 +7,7 @@ import subprocess
 import sys
 sys.dont_write_bytecode = True
 import common, memory, pipeline, inventory, quality, review, configure, memory_import, memory_audit
-import providers, automation, session_capture, reports, dashboard, observability
+import privacy, providers, automation, session_capture, reports, dashboard, observability
 import workspace, quality_runner, patch_agent, catalog, mcp_probe, languages, quality_selection, environments, skill_security, extensions, extension_artifacts, php_runtime, skill_inventory, layout, config_security
 
 def main(argv=None):
@@ -23,7 +23,7 @@ def main(argv=None):
     q=s.add_parser("workflow-advance"); q.add_argument("stage",choices=pipeline.STAGES); q.add_argument("--evidence",required=True); q.add_argument("--approve",action="store_true")
     q=s.add_parser("map"); q.add_argument("--limit",type=int,default=1500)
     q=s.add_parser("quality"); q.add_argument("--limit",type=int,default=100); q.add_argument("--save",action="store_true")
-    q=s.add_parser("review"); q.add_argument("--base",default="main"); q.add_argument("--head",default="HEAD"); q.add_argument("--execute",action="store_true",help="Send diff to both configured providers; review sensitive content first"); q.add_argument("--timeout",type=int,default=180); q.add_argument("--save",action="store_true")
+    q=s.add_parser("review"); q.add_argument("--base",default="main"); q.add_argument("--head",default="HEAD"); q.add_argument("--execute",action="store_true",help="Send diff to both configured providers; review sensitive content first"); q.add_argument("--timeout",type=int,default=180); q.add_argument("--confirm-sha"); q.add_argument("--save",action="store_true")
     q=s.add_parser("mcp"); q.add_argument("client",choices=("claude","codex")); q.add_argument("integration",choices=("context7","playwright","design-extract")); q.add_argument("--version"); q.add_argument("--binary",help="Reviewed absolute designlang executable for preview only"); q.add_argument("--apply",action="store_true")
     q=s.add_parser("hook"); q.add_argument("--apply",action="store_true")
     q=s.add_parser("session-hook"); q.add_argument("--apply",action="store_true")
@@ -44,6 +44,9 @@ def main(argv=None):
     q=s.add_parser("skill-inventory"); q.add_argument("--skills"); q.add_argument("--exclude-skills"); q.add_argument("--known-skill-names",default=None)
     q=s.add_parser("config-audit"); q.add_argument("--save",action="store_true"); q.add_argument("--fail-on-review",action="store_true")
     s.add_parser("config-audit-status")
+    q=s.add_parser("privacy-policy"); q.add_argument("--classification",choices=privacy.CLASSIFICATIONS); q.add_argument("--allow-provider",choices=privacy.PROVIDERS,action="append"); q.add_argument("--apply",action="store_true")
+    q=s.add_parser("privacy-check"); q.add_argument("file"); q.add_argument("--provider",choices=privacy.PROVIDERS,required=True)
+    q=s.add_parser("privacy-snapshot"); q.add_argument("--include",action="append",required=True); q.add_argument("--destination-parent",type=Path); q.add_argument("--confirm-sha")
     s.add_parser("security-doctor")
     q=s.add_parser("security-scan"); q.add_argument("--execute",action="store_true"); q.add_argument("--osv-db"); q.add_argument("--allow-network",action="store_true")
     q=s.add_parser("skill-audit"); q.add_argument("--path",required=True); q.add_argument("--execute",action="store_true"); q.add_argument("--osv-db"); q.add_argument("--allow-network",action="store_true")
@@ -93,7 +96,7 @@ def main(argv=None):
             out=quality.report(root,a.limit)
             if a.save: common.save(root,".ai-toolkit/state/quality.json",out)
         elif c=="review":
-            out=review.run(root,a.base,a.head,a.execute,a.timeout)
+            out=review.run(root,a.base,a.head,a.execute,a.timeout,a.confirm_sha)
             if a.save: common.save(root,".ai-toolkit/state/review.json",out)
         elif c=="mcp": out=configure.mcp(root,a.client,a.integration,a.version,a.apply,a.binary)
         elif c=="hook": out=configure.hook(root,a.apply)
@@ -123,6 +126,9 @@ def main(argv=None):
         elif c=="skill-inventory": out=skill_inventory.report(root,a.skills,a.exclude_skills,a.known_skill_names)
         elif c=="config-audit": out=config_security.scan(root,a.save)
         elif c=="config-audit-status": out=config_security.status(root)
+        elif c=="privacy-policy": out=privacy.configure(root,a.classification,a.allow_provider,a.apply)
+        elif c=="privacy-check": out=privacy.inspect_file(root,a.file,a.provider)
+        elif c=="privacy-snapshot": out=privacy.snapshot(root,a.include,a.destination_parent,a.confirm_sha)
         elif c=="security-doctor": out=skill_security.doctor()
         elif c=="security-scan": out=skill_security.scan(root,a.execute,a.osv_db,a.allow_network)
         elif c=="skill-audit": out=skill_security.candidate(root,a.path,a.execute,a.osv_db,a.allow_network)
@@ -171,6 +177,8 @@ def main(argv=None):
         if c=="skill-inventory" and not out["passed"]: return 1
         if c=="memory-audit" and (not out["gate_passed"] or a.fail_on_review and out["counts"]["review"]): return 1
         if c=="config-audit" and (not out["gate_passed"] or a.fail_on_review and out["counts"]["review"]): return 1
+        if c in ("privacy-check","privacy-snapshot") and not out["passed"]: return 1
+        if c=="patch-propose" and a.execute and out.get("status") in ("blocked-security","error","unavailable","oversize","failed-or-invalid-output"): return 1
         if c=="config-audit-status" and (out["status"]!="current" or not out["current"]["gate_passed"]): return 1
         if c=="security-status" and not out["passed"]: return 1
         if c=="mcp-probe" and a.execute and out["status"]!="initialized":

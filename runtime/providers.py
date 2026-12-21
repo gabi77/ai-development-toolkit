@@ -8,6 +8,7 @@ import time
 from datetime import datetime, timezone
 from uuid import uuid4
 from common import load, save
+import privacy
 
 PATH=".ai-toolkit/state/usage.json"
 KEYS=("input_tokens","output_tokens","cached_input_tokens","cache_creation_input_tokens","cache_read_input_tokens","reasoning_output_tokens")
@@ -72,6 +73,13 @@ def invoke(root,provider,prompt,label="probe",timeout=120):
     if provider=="codex":
         return {"status":"blocked-security","provider":provider,
                 "reason":"Codex execution requires verified tool isolation"}
+    # Inspect the exact prompt (including diff, role contracts and prior advice)
+    # before starting any client. Never echo the prompt or matched values.
+    preflight=privacy.check(root,provider,prompt)
+    if not preflight["passed"]:
+        return {"status":"blocked-security","provider":provider,
+                "reason":"Privacy policy or local data preflight refused transmission",
+                "preflight":preflight}
     args=[binary,"-p","--output-format","json","--tools","",
           "--permission-mode","plan","--max-turns","1",
           "--strict-mcp-config","--mcp-config",'{"mcpServers":{}}',

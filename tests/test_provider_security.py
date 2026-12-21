@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"runtime"))
-import providers
+import providers, privacy
 
 class ProviderSecurityTests(unittest.TestCase):
     def test_codex_never_executes_prompt(self):
@@ -21,6 +21,7 @@ class ProviderSecurityTests(unittest.TestCase):
 
     def test_claude_restricted_arguments_and_environment(self):
         with tempfile.TemporaryDirectory() as tmp:
+            privacy.configure(Path(tmp),"public",["claude"],True)
             with patch.dict(os.environ,{"TOOLKIT_TEST_SECRET":"fixture-only","ANTHROPIC_API_KEY":"fixture-only"}), patch("providers.shutil.which",return_value="/fake/claude"), patch("providers.subprocess.run",return_value=subprocess.CompletedProcess([],0,json.dumps({"result":"ok"}),"")) as run:
                 result=providers.invoke(Path(tmp),"claude","Untrusted patch")
                 self.assertEqual(result["status"],"ok")
@@ -35,9 +36,11 @@ class ProviderSecurityTests(unittest.TestCase):
                 self.assertNotEqual(run.call_args.kwargs["cwd"],tmp)
 
     def test_no_permissive_retry(self):
-        with patch("providers.shutil.which",return_value="/fake/claude"), patch("providers.subprocess.run",return_value=subprocess.CompletedProcess([],2,"","unsupported option")) as run:
-            self.assertEqual(providers.invoke(Path("."),"claude","patch")["status"],"error")
-            run.assert_called_once()
+        with tempfile.TemporaryDirectory() as tmp:
+            privacy.configure(Path(tmp),"public",["claude"],True)
+            with patch("providers.shutil.which",return_value="/fake/claude"), patch("providers.subprocess.run",return_value=subprocess.CompletedProcess([],2,"","unsupported option")) as run:
+                self.assertEqual(providers.invoke(Path(tmp),"claude","patch")["status"],"error")
+                run.assert_called_once()
 
     def test_missing_client(self):
         with patch("providers.shutil.which",return_value=None), patch("providers.subprocess.run") as run:

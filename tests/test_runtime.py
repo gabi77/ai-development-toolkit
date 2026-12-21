@@ -62,7 +62,12 @@ class RuntimeTests(unittest.TestCase):
         self.assertGreater(preview["bytes"],0)
         prepared=review.prepare(self.root,first,"HEAD")
         with patch("review.prepare",return_value=prepared), patch("review.invoke",return_value={"status":"ok","report":"report"}) as runner:
-            result=review.run(self.root,first,"HEAD",True)
+            with self.assertRaises(ValueError):
+                review.run(self.root,first,"HEAD",True)
+            with self.assertRaises(ValueError):
+                review.run(self.root,first,"HEAD",True,expected="stale")
+            runner.assert_not_called()
+            result=review.run(self.root,first,"HEAD",True,expected=preview["sha256"])
             self.assertEqual(result["providers"]["claude"]["status"],"ok")
             self.assertEqual(result["providers"]["codex"]["status"],"ok")
             self.assertEqual(runner.call_args_list[0].args[2],runner.call_args_list[1].args[2])

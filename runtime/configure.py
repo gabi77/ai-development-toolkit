@@ -86,4 +86,4 @@ def session_hook(root, apply=False):
         hooks.append(entry)
     if apply:
         atomic(path,json.dumps(data,indent=2)+"\n")
-    return {"applied":apply,"path":".claude/settings.local.json","hook":entry,"warning":"Loads approved project notes into Claude context at session start; review notes and local settings before activation."}
+    return {"applied":apply,"path":".claude/settings.local.json","hook":entry,"warning":"Loads project notes into Claude context only after privacy policy and local preflight pass; review notes and local settings before activation."}

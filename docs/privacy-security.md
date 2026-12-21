@@ -1,0 +1,104 @@
+# AI privacy & data preflight — phase 1
+
+[Français](privacy-security.fr.md)
+
+This is **defence in depth**, not an execution sandbox, zero-data-retention guarantee,
+DLP certification or complete detection of sensitive information. The local runtime
+protects its own headless provider adapter and optional SessionStart hook only. Direct Claude Code/Codex sessions,
+MCPs, native hooks, searches, browser extensions and other clients are **not intercepted**. The toolkit SessionStart hook emits no notes without an authorized Claude policy and passing data check.
+Run the toolkit from a trusted host; an agent that can change the runtime or policy can
+bypass this check. Do not mount the original project, home directory or credential stores
+into an agent environment.
+
+## Classification: default deny
+
+Run from the installed project (or replace the prefix with `python3 runtime/cli.py` in the
+source checkout). Inspect the effective toolkit policy:
+
+```bash
+python3 .ai-toolkit/runtime/cli.py privacy-policy
+```
+
+| Classification | External adapters |
+|---|---|
+| unclassified / invalid | blocked |
+| public | explicitly listed providers only |
+| internal | explicitly listed providers only, after organizational authorization |
+| confidential | blocked |
+| critical | blocked |
+
+Preview, review, then apply an operator-owned project policy:
+
+```bash
+python3 .ai-toolkit/runtime/cli.py privacy-policy --classification internal --allow-provider claude
+python3 .ai-toolkit/runtime/cli.py privacy-policy --classification internal --allow-provider claude --apply
+```
+
+Policy is stored in `.ai-toolkit/state/privacy-policy.json` (ignored by Git in installed projects).
+Applying a new policy **replaces** the prior provider list; omitting providers denies all.
+No external calls or configuration writes are performed during preview. A policy is not
+consent to any particular disclosure. The operator must still review every input and
+recipient and confirm existing execution flags. Provider terms, training opt-out,
+retention and processing region must be verified separately. Codex remains blocked by its
+existing adapter until verified isolation is available; listing it is not an unblock.
+
+## Exact payload checks
+
+```bash
+python3 .ai-toolkit/runtime/cli.py privacy-check brief.md --provider claude
+```
+
+This checks one explicitly selected regular UTF-8 file. The actual assembled prompt is
+checked again by the adapter, including the Git diff, role contracts and prior advice.
+Heuristics reuse the memory auditor and include token prefixes, credentials, JWTs, emails
+and remote access references. All findings block; no overrides, matched values or excerpts
+are printed. False positives are possible: remove unnecessary sensitive references or
+use an approved local-only environment. False negatives are also possible: review all data.
+This check does not validate provider availability, isolation or retention.
+
+For cross-review, the existing dry run returns the SHA-256 of the diff. Inspect the
+actual diff locally before confirming it:
+
+```bash
+python3 .ai-toolkit/runtime/cli.py review --base main --head HEAD
+git diff --no-ext-diff --no-textconv main HEAD --
+python3 .ai-toolkit/runtime/cli.py review --base main --head HEAD --execute --confirm-sha REVIEWED_SHA
+```
+
+A missing or changed SHA blocks the request. The adapter blocks missing/invalid policy,
+unauthorized providers or detected content. Protected paths are refused, including
+deleted or renamed files. No raw patch is included in the preflight report.
+
+## Detached private snapshot
+
+Create an explicit file-only selection; never copy the repository wholesale:
+
+```bash
+python3 .ai-toolkit/runtime/cli.py privacy-snapshot --include src/Example.php --include tests/ExampleTest.php
+```
+
+Review every selected file and SHA-256 returned by the offline preview. Choose a private
+directory outside the source project, owned by you and mode 0700:
+
+```bash
+mkdir -m 700 "$HOME/ai-private-exports"
+python3 .ai-toolkit/runtime/cli.py privacy-snapshot --include src/Example.php --include tests/ExampleTest.php --destination-parent "$HOME/ai-private-exports" --confirm-sha REVIEWED_SHA
+```
+
+The snapshot is newly created in a random private directory (files 0600); no Git history,
+hidden folders, model configuration, dependencies, memory, known credentials, database
+exports or logs are included. No symlink, hardlink, FIFO or binary text is accepted.
+A single blocked file prevents the entire export. Selected bytes, names and contents
+are bound to the digest; a changed file requires a new preview. Limits: 200 files,
+512 KiB per file, 8 MiB total. Secure descriptor-based reads require POSIX (Linux/macOS);
+unsupported systems fail closed. No files are automatically uploaded, sent, executed,
+synced back or removed. Manage the export's lifecycle locally.
+
+For a real boundary, use a dedicated VM or hardened rootless container, with only the
+reviewed export, no host Docker socket or cloud credentials, and network access disabled
+for local-only work. Do not start a hosted model for confidential/critical data. For cloud
+work, enforce egress outside the agent process, allow only approved destinations, and
+inspect actual request bodies using a trusted API gateway where supported. A firewall
+allowlist alone does not filter prompts sent via TLS. These enforcement layers, local
+model routing, gateway integration and adversarial network testing are future phases,
+not features claimed by this first increment.

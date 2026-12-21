@@ -7,3 +7,5 @@ The toolkit provides local structural validation, application review guidance an
 ## Headless provider calls
 
 From 5.2.2, Codex prompt execution is blocked pending verified isolation. Claude calls request no built-in tools and an empty strict MCP configuration, exclude ordinary settings sources and restrict inherited environment variables. Managed policies and local client authentication remain trusted; no OS-level isolation is claimed. Never submit diffs containing secrets. Report unexpected tool access privately.
+
+The [AI privacy preflight](docs/privacy-security.md) ([French](docs/privacy-security.fr.md)) adds default-deny project classification, local heuristic scanning of the exact headless prompt and detached file snapshots. It does not intercept direct agent sessions, replace OS-level isolation or guarantee that sensitive content is detected.

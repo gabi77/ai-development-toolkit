@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.7.0
+
+- Replace native headless subprocesses with a default-deny text-only Anthropic/OpenAI API broker, fixed models, host-only keys and exact request confirmation.
+
 ## 6.6.0
 
 - Add fixed-destination TLS transport with project privacy checks, public IP validation, no redirect or proxy and response bounds.

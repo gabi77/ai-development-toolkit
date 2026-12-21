@@ -41,8 +41,7 @@ précédente ; sans fournisseur, tous sont bloqués. L'aperçu ne modifie aucun 
 ne lance aucun appel externe. L'autorisation ne vaut pas accord pour partager n'importe
 quelle donnée. Vérifier toujours le contenu et le destinataire avant exécution,
 ainsi que les conditions de rétention, d'entraînement et de localisation des données.
-Codex demeure bloqué par son adaptateur existant tant que son isolation n'est pas
-vérifiée ; l'ajouter à la liste ne le débloque pas.
+Avant 6.7.0, Codex était bloqué par son adaptateur natif. La version 6.7.0 utilise l'API OpenAI contrôlée, pas le CLI Codex.
 
 ## Vérification des données avant envoi
 
@@ -113,3 +112,7 @@ tests réseau adversariaux relèvent des phases suivantes, pas de cette premièr
 ## Transport sortant (6.6.0)
 
 `privacy-network` affiche hors ligne la politique de destinations fixes. Le sandbox conserve son réseau désactivé. Le transport côté hôte refuse les URL arbitraires, les adresses DNS non publiques, redirections, proxys d'environnement et répétitions de POST ; il connecte une IP validée en vérifiant TLS pour le nom du fournisseur. Seuls Anthropic Messages et OpenAI Responses sont prévus. La politique de confidentialité filtre le corps. Limites de taille et délais socket ; la résolution DNS système n'est pas soumise à un délai global strict. Ce transport n'est pas un pare-feu machine et n'écoute aucun port. La phase suivante fournit la passerelle API explicite et restreinte ; le trafic des clients natifs n'est pas intercepté.
+
+## Passerelle API textuelle (6.7.0)
+
+Définir un identifiant de modèle vérifié avec `privacy-api-config --provider claude --model ID_CLAUDE --apply` ou `--provider codex --model ID_OPENAI --apply` (ici codex désigne l'API OpenAI Responses, non le CLI Codex). Fournir la clé API correspondante dans l'environnement de l'opérateur, jamais dans le projet ou le conteneur. `privacy-api brief.md --provider claude` prévisualise la requête ; ajouter `--confirm-sha EMPREINTE` après validation. Les adaptateurs automatisés empruntent exclusivement cette passerelle : aucun fallback CLI natif, authentification via dossier personnel, outil, MCP, pièce jointe, URL arbitraire ou streaming. Modèle et politique doivent être explicitement autorisés ; absence de configuration ou clé bloque l'appel. OpenAI envoie store=false, ce qui ne garantit pas contractuellement le Zero Data Retention. Facturation et rétention API distinctes des abonnements. Les réponses restent non fiables et ne sont jamais exécutées.

@@ -54,8 +54,10 @@ def strings(value):
             yield from strings(item)
 
 
-def send(root, provider, payload, key):
+def send(root, provider, payload, key, timeout=TIMEOUT):
     """Only invoked after human approval; no arbitrary endpoints or proxy environment."""
+    if type(timeout) is not int or not 1<=timeout<=120:
+        raise ValueError("Invalid outbound timeout")
     if provider not in ENDPOINTS or not isinstance(payload, dict):
         raise ValueError("Unsupported provider or request")
     # Refuse unknown objects, NaNs, and overlarge payloads before DNS or sockets.
@@ -76,7 +78,7 @@ def send(root, provider, payload, key):
     conn=None
     started=time.monotonic()
     try:
-        conn=PinnedHTTPS(host,443,timeout=TIMEOUT,context=ssl.create_default_context())
+        conn=PinnedHTTPS(host,443,timeout=timeout,context=ssl.create_default_context())
         conn.request("POST",path,body=raw,headers=headers)
         response=conn.getresponse()
         # Never follow redirects, parse error bodies or retry a POST.
@@ -89,7 +91,7 @@ def send(root, provider, payload, key):
             return {"status":"oversize-response"}
         data=bytearray()
         while True:
-            if time.monotonic()-started>TIMEOUT:
+            if time.monotonic()-started>timeout:
                 raise TimeoutError("Response deadline")
             chunk=response.read1(min(65536,MAX_RESPONSE+1-len(data)))
             if not chunk:

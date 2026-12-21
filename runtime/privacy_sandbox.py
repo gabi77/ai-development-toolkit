@@ -13,6 +13,7 @@ import time
 import uuid
 
 import privacy
+import privacy_audit
 
 IMAGE = re.compile(r"sha256:[a-f0-9]{64}\Z")
 OUTPUT_LIMIT = 256 * 1024
@@ -77,7 +78,9 @@ def control(base, env, args, timeout=15):
 
 def verify_engine(base, env, image):
     info = json.loads(control(base, env, ["info", "--format", "{{json .}}"]))
-    if ("name=rootless" not in (info.get("SecurityOptions") or []) or
+    security=info.get("SecurityOptions") or []
+    if ("name=rootless" not in security or
+            not any(x.startswith("name=seccomp,profile=") and "unconfined" not in x for x in security) or
             str(info.get("CgroupVersion")) != "2" or
             any(info.get(k) is not True for k in ("MemoryLimit", "CpuCfsQuota", "PidsLimit"))):
         raise ValueError("Rootless Docker with enforced cgroup v2 resource limits required")
@@ -99,7 +102,7 @@ def create_args(name, image, command, source, resource, extra=()):
             "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
             "--pids-limit", "128", "--memory", str(resource["memory_mib"])+"m",
             "--memory-swap", str(resource["memory_mib"])+"m", "--cpus", str(resource["cpus"]),
-            "--log-driver", "none", "--user", "0:0", "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=128m",
+            "--log-driver", "none", "--no-healthcheck", "--user", "0:0", "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=128m",
             "--env", "HOME=/tmp", "--workdir", "/workspace",
             "--mount", mount(source, "/workspace")]
     for path, target in extra:
@@ -115,7 +118,9 @@ def verify_created(base, env, name, source, resource, extra=()):
     actual = {m["Destination"]: m["Source"] for m in obj.get("Mounts", [])
               if m.get("Type") == "bind" and m.get("RW") is False}
     if (h.get("NetworkMode") != "none" or h.get("ReadonlyRootfs") is not True or
-            h.get("Privileged") is not False or "ALL" not in (h.get("CapDrop") or []) or
+            h.get("LogConfig",{}).get("Type")!="none" or h.get("Devices") or h.get("DeviceRequests") or
+            h.get("PortBindings") or h.get("PublishAllPorts") or h.get("PidMode") not in ("",None) or
+            h.get("IpcMode") not in ("private","",None) or h.get("Privileged") is not False or "ALL" not in (h.get("CapDrop") or []) or
             not any(x in ("no-new-privileges", "no-new-privileges:true") for x in (h.get("SecurityOpt") or [])) or
             h.get("Memory") != resource["memory_mib"] * 1024**2 or h.get("MemorySwap") != h.get("Memory") or
             h.get("NanoCpus") != resource["cpus"] * 10**9 or h.get("PidsLimit") != 128 or
@@ -174,10 +179,17 @@ def run(root, names, image, command, memory=1024, cpus=1, timeout=120, expected=
     if expected is None:
         return preview
     if not preview["passed"] or preview["sha256"] != expected:
+        privacy_audit.record(root,"sandbox","none","blocked")
         raise ValueError("Sandbox approval missing, blocked or stale")
-    with tempfile.TemporaryDirectory(prefix="toolkit-isolated-") as tmp:
-        private = Path(tmp)
-        snap = privacy.snapshot(root, names, private, preview["snapshot_sha256"])
-        result = execute_container(Path(snap["destination"]), private, image, command, preview["limits"])
+    privacy_audit.record(root,"sandbox","none","authorized")
+    try:
+        with tempfile.TemporaryDirectory(prefix="toolkit-isolated-") as tmp:
+            private = Path(tmp)
+            snap = privacy.snapshot(root, names, private, preview["snapshot_sha256"])
+            result = execute_container(Path(snap["destination"]), private, image, command, preview["limits"])
+    except (OSError,ValueError,subprocess.SubprocessError):
+        privacy_audit.record(root,"sandbox","none","failed")
+        raise
+    privacy_audit.record(root,"sandbox","none","completed" if result["status"]=="ok" else "failed")
     return {**result, "network": "none", "sha256": expected,
             "note": "Output is untrusted; no changes synced to source"}

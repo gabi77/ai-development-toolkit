@@ -54,12 +54,31 @@ def strings(value):
             yield from strings(item)
 
 
+def text_only(provider,payload):
+    # Defence in depth: the transport itself must not accept tools, attachments,
+    # streaming, remote files, previous response IDs or arbitrary endpoint options.
+    if provider=="claude":
+        if set(payload)!={"model","max_tokens","messages"}:
+            return False
+        msgs=payload["messages"]
+        tokens=payload["max_tokens"]
+        return (isinstance(payload["model"],str) and payload["model"].startswith("claude-") and
+                type(tokens) is int and 1<=tokens<=2048 and isinstance(msgs,list) and len(msgs)==1 and
+                isinstance(msgs[0],dict) and set(msgs[0])=={"role","content"} and
+                msgs[0]["role"]=="user" and isinstance(msgs[0]["content"],str))
+    tokens=payload.get("max_output_tokens")
+    return (set(payload)=={"model","max_output_tokens","input","store"} and
+            isinstance(payload["model"],str) and type(tokens) is int and 1<=tokens<=2048 and
+            isinstance(payload["input"],str) and payload["store"] is False)
+
 def send(root, provider, payload, key, timeout=TIMEOUT):
     """Only invoked after human approval; no arbitrary endpoints or proxy environment."""
     if type(timeout) is not int or not 1<=timeout<=120:
         raise ValueError("Invalid outbound timeout")
     if provider not in ENDPOINTS or not isinstance(payload, dict):
         raise ValueError("Unsupported provider or request")
+    if not text_only(provider,payload):
+        return {"status":"blocked-security","reason":"Only fixed text-only request schemas are accepted"}
     # Refuse unknown objects, NaNs, and overlarge payloads before DNS or sockets.
     raw = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",",":")).encode()
     if not raw or len(raw)>MAX_REQUEST:

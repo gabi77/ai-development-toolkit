@@ -118,3 +118,15 @@ Configure a reviewed exact model ID using `privacy-api-config --provider claude 
 ## Local models (6.8.0)
 
 `privacy-local brief.md --image sha256:IMAGE_ID --model /absolute/model.gguf --model-sha MODEL_SHA256` previews offline local inference. Add `--confirm-sha REQUEST_SHA256` after reviewing the model, prompt and resource limits. The operator must supply a trusted, already installed image containing a compatible llama.cpp `llama-cli` (default /app/llama-cli, override with --executable) and a user-owned GGUF model, no automatic downloads. The model's full SHA-256 is checked before execution. Use resource limits appropriate for the model. The isolated runner receives the selected prompt and model file read-only, with no network, no host credentials and no fallback. Confidential content may be explicitly analysed locally; protected file paths remain refused. The local image/model and runtime must be trusted, and real inference is not claimed until tested on the target machine. Output remains local and untrusted.
+
+## Monitoring and adversarial checks (6.9.0)
+
+`privacy-audit` summarizes the last 500 metadata-only events (action, provider, classification, decision, time). It never stores prompt text, model output, matched values, file names, URLs or API keys. Preview remains non-mutating; execution audit must succeed before a provider call or isolated execution. Missing completion evidence after a send is not evidence that no transmission occurred. This local record is not tamper-proof or comprehensive monitoring of the host.
+
+On an operator-controlled **Linux rootless Docker** host with a reviewed already-present Python image, opt in to a real synthetic probe:
+
+```bash
+TOOLKIT_REAL_PRIVACY_DOCKER=1 TOOLKIT_PRIVACY_IMAGE=sha256:IMAGE_ID python3 -m unittest discover -s tests -p test_privacy_docker_integration.py -v
+```
+
+The fixture verifies only selected files, read-only writes, absent host socket, loopback-only network and a denied test-network connection. This is not a container escape proof. Keep direct native sessions separately isolated by the OS or run them in a dedicated VM; no generic interactive cloud CLI relay is provided. No real cloud or model calls in standard CI.

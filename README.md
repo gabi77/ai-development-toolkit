@@ -2,9 +2,9 @@
 
 English | [Français](README.fr.md)
 
-[![Version 6.8.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 6.9.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
-[![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![65 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
+[![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![66 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
 [![Node.js: supported](docs/badges/node.svg)](standards/javascript.md) [![TypeScript: supported](docs/badges/typescript.svg)](profiles/typescript.md) [![Docker: supported](docs/badges/docker.svg)](profiles/docker.md) [![Terraform: supported](docs/badges/terraform.svg)](profiles/terraform.md)
 
@@ -44,7 +44,7 @@ The toolkit lives in the target repository. It does not replace your framework, 
 | Skill security | Pinned SkillSpector 2.13.9, static audit, mirror integrity, SHA-256 report binding and optional install/update gate |
 | Release automation | Required PHP matrix and skill audit on the same commit; exact-run release verification |
 | Integrations | 25-extension catalogue, local Understand Anything graph and Design Extract token bridges, optional MCP and host-plugin setup guides |
-| Portability | 65 CLI commands, GitHub Actions, Bitbucket example, local Git and other hosts with their own CI |
+| Portability | 66 CLI commands, GitHub Actions, Bitbucket example, local Git and other hosts with their own CI |
 
 ## Quick start
 
@@ -357,13 +357,13 @@ python3 scripts/migrate.py /path/to/project migration-apply --confirm-sha PLAN_S
 python3 scripts/migrate.py /path/to/project migration-verify --confirm-sha PLAN_SHA
 ```
 
-The migration preserves project-owned root instructions, copies identified unowned memory notes without deleting their originals, and blocks ambiguous managed customizations, missing managed files and destination conflicts. A nonempty selected skill payload must pass SkillSpector before project writes. Hooks and MCP settings are not automatically changed. Rollback is explicit and refuses to overwrite subsequent changes. See the [assisted migration guide](docs/migration.md) ([French version](docs/migration.fr.md)) for scope, prerequisites and recovery limits. The seven source-checkout migration commands are separate from the 65 installed runtime CLI commands.
+The migration preserves project-owned root instructions, copies identified unowned memory notes without deleting their originals, and blocks ambiguous managed customizations, missing managed files and destination conflicts. A nonempty selected skill payload must pass SkillSpector before project writes. Hooks and MCP settings are not automatically changed. Rollback is explicit and refuses to overwrite subsequent changes. See the [assisted migration guide](docs/migration.md) ([French version](docs/migration.fr.md)) for scope, prerequisites and recovery limits. The seven source-checkout migration commands are separate from the 66 installed runtime CLI commands.
 
 ## Documentation
 
 | Guide | Scope |
 | --- | --- |
-| [CLI reference](docs/cli-reference.md) | All 65 runtime commands |
+| [CLI reference](docs/cli-reference.md) | All 66 runtime commands |
 | [PHP guidance](docs/php-guidance.md) | Plain PHP, framework standards and version evidence |
 | [PHP runtimes](docs/php-runtime.md) | Explicit local, Docker and Compose execution |
 | [Adaptive quality](docs/adaptive-quality.md) | Version evidence, constraints and quality checks |
@@ -397,6 +397,8 @@ The repository CI checks configuration, installation, local runtime fixtures, th
 [MIT](LICENSE).
 
 ### Provider execution safety (5.2.2)
+
+**6.7.0 update:** automated calls now use the text-only API broker rather than native CLIs. The paragraph below describes the historical 5.2.2 behavior. See [AI privacy](docs/privacy-security.md).
 
 Codex headless execution (including live probes) is temporarily blocked with `blocked-security` when installed: read-only mode does not isolate confidential files. Review previews, Codex installation/version detection and usage parsing remain available. Claude requests no built-in tools, uses an empty strict MCP configuration, excludes ordinary settings sources and passes only basic runtime environment variables. Local authentication may still be discovered through the home directory; environment-only authentication may no longer work. Managed policies and the client itself remain trusted; this is not an OS sandbox. Unsupported CLI flags cause the invocation to fail; no permissive retry is performed. Review diffs may themselves contain secrets; inspect them before sending.
 

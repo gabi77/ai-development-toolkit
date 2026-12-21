@@ -1,6 +1,5 @@
 """Opt-in headless provider adapters and reported usage; no automatic credentials."""
 import json
-import os
 import shutil
 import subprocess
 import tempfile
@@ -79,7 +78,7 @@ def health(root,execute=False):
     for name in ("claude","codex","npx","php","composer"):
         binary=shutil.which(name)
         entry={"installed":bool(binary)}
-        if binary:
+        if binary and name not in ("claude","codex"):
             try:
                 with tempfile.TemporaryDirectory() as tmp:
                     p=subprocess.run([binary,"--version"],cwd=tmp,capture_output=True,text=True,timeout=10)

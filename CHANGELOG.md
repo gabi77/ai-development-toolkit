@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.9.0
+
+- Add bounded metadata-only pre-execution audit and failure handling, tighten container inspection and add optional real rootless Docker isolation probes.
+
 ## 6.8.0
 
 - Add explicitly approved GGUF inference via the offline runner, verified model SHA-256, read-only prompt/model mounts and no cloud fallback.

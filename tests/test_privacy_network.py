@@ -27,17 +27,17 @@ class NetworkTests(unittest.TestCase):
 
     def test_no_transport_on_policy_or_data_failure(self):
         with patch("privacy_network.PinnedHTTPS") as conn:
-            result=net.send(self.root,"claude",{"input":"DB_PASSWORD=synthetic-fixture"},"fixture-key")
+            result=net.send(self.root,"claude",{"model":"claude-fixture","max_tokens":20,"messages":[{"role":"user","content":"DB_PASSWORD=synthetic-fixture"}]},"fixture-key")
             self.assertEqual(result["status"],"blocked-security")
             privacy.configure(self.root,"critical",[],True)
-            self.assertEqual(net.send(self.root,"claude",{"input":"safe"},"fixture-key")["status"],"blocked-security")
+            self.assertEqual(net.send(self.root,"claude",{"model":"claude-fixture","max_tokens":20,"messages":[{"role":"user","content":"safe"}]},"fixture-key")["status"],"blocked-security")
             conn.assert_not_called()
 
     def test_fixed_post_redirect_refused_and_no_retry(self):
         with patch("privacy_network.PinnedHTTPS") as cls:
             conn=cls.return_value
             conn.getresponse.return_value.status=307
-            result=net.send(self.root,"codex",{"input":"safe"},"fixture-key")
+            result=net.send(self.root,"codex",{"model":"gpt-fixture","input":"safe","max_output_tokens":20,"store":False},"fixture-key")
             self.assertEqual(result["status"],"upstream-refused")
             self.assertEqual(cls.call_args.args[:2],("api.openai.com",443))
             self.assertEqual(conn.request.call_args.args,("POST","/v1/responses"))
@@ -50,9 +50,9 @@ class NetworkTests(unittest.TestCase):
             resp.status=200
             resp.getheader.side_effect=lambda name,default=None: default
             resp.read1.side_effect=[b'{"output":[]}',b'']
-            self.assertEqual(net.send(self.root,"codex",{"input":"safe"},"fixture-key")["status"],"ok")
+            self.assertEqual(net.send(self.root,"codex",{"model":"gpt-fixture","input":"safe","max_output_tokens":20,"store":False},"fixture-key")["status"],"ok")
             resp.getheader.side_effect=lambda name,default=None: "99999999" if name=="Content-Length" else default
-            self.assertEqual(net.send(self.root,"codex",{"input":"safe"},"fixture-key")["status"],"oversize-response")
+            self.assertEqual(net.send(self.root,"codex",{"model":"gpt-fixture","input":"safe","max_output_tokens":20,"store":False},"fixture-key")["status"],"oversize-response")
 
     def test_pins_resolution_and_retains_sni(self):
         client=net.PinnedHTTPS("api.anthropic.com",443)
@@ -62,3 +62,11 @@ class NetworkTests(unittest.TestCase):
             client.connect()
             self.assertEqual(connect.call_args.args[0],("8.8.8.8",443))
             self.assertEqual(tls.call_args.kwargs["server_hostname"],"api.anthropic.com")
+
+
+    def test_reject_direct_transport_tool_schema(self):
+        with patch("privacy_network.PinnedHTTPS") as conn:
+            body={"model":"gpt-fixture","input":"safe","max_output_tokens":20,"store":False,
+                  "tools":[{"type":"web_search"}]}
+            self.assertEqual(net.send(self.root,"codex",body,"fixture-key")["status"],"blocked-security")
+            conn.assert_not_called()

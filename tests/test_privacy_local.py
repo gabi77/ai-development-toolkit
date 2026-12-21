@@ -15,6 +15,7 @@ class LocalTests(unittest.TestCase):
         self.root=Path(tmp.name)
         self.model=self.root/"model.gguf"
         self.model.write_bytes(b"GGUFsynthetic")
+        self.model.chmod(0o600)
         self.sha=hashlib.sha256(self.model.read_bytes()).hexdigest()
         (self.root/"brief.md").write_text("DB_PASSWORD=synthetic-fixture")
         self.image="sha256:"+"a"*64
@@ -59,3 +60,9 @@ class LocalTests(unittest.TestCase):
         self.model.unlink()
         self.model.symlink_to(other)
         with self.assertRaises(ValueError): self.invoke()
+
+
+    def test_group_writable_model_refused(self):
+        self.model.chmod(0o664)
+        with self.assertRaises(ValueError):
+            self.invoke()

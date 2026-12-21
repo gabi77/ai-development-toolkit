@@ -2,9 +2,9 @@
 
 English | [Français](README.fr.md)
 
-[![Version 6.3.1](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 6.4.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
-[![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![57 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
+[![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![60 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
 [![Node.js: supported](docs/badges/node.svg)](standards/javascript.md) [![TypeScript: supported](docs/badges/typescript.svg)](profiles/typescript.md) [![Docker: supported](docs/badges/docker.svg)](profiles/docker.md) [![Terraform: supported](docs/badges/terraform.svg)](profiles/terraform.md)
 
@@ -44,7 +44,7 @@ The toolkit lives in the target repository. It does not replace your framework, 
 | Skill security | Pinned SkillSpector 2.13.9, static audit, mirror integrity, SHA-256 report binding and optional install/update gate |
 | Release automation | Required PHP matrix and skill audit on the same commit; exact-run release verification |
 | Integrations | 25-extension catalogue, local Understand Anything graph and Design Extract token bridges, optional MCP and host-plugin setup guides |
-| Portability | 57 CLI commands, GitHub Actions, Bitbucket example, local Git and other hosts with their own CI |
+| Portability | 60 CLI commands, GitHub Actions, Bitbucket example, local Git and other hosts with their own CI |
 
 ## Quick start
 
@@ -312,6 +312,11 @@ python3 .ai-toolkit/runtime/cli.py config-audit --fail-on-review
 
 By default, the audit is read-only. The optional saved report contains rule IDs, severity, ordinal source labels and a content fingerprint, not configuration values, command lines or server URLs. A high-risk finding or incomplete parse fails the gate; review findings remain visible and can also fail with `--fail-on-review`. The required GitHub validation now runs this audit on the source catalogue and the generated central installation. It complements SkillSpector, not replaces it. Effective permissions, personal/managed settings, plugins, external hook locations and runtime behavior are not resolved. See [configuration audit guide](docs/config-security.md) ([French version](docs/config-security.fr.md)).
 
+### AI privacy (6.4.0)
+
+External automated calls are denied by default. Declare explicit project classification with `privacy-policy`, check files with `privacy-check`, and create a detached selection using `privacy-snapshot`. Cross-review now requires SHA-256 confirmation. These controls cover the toolkit runtime and its SessionStart hook, not direct native sessions. See the [privacy guide](docs/privacy-security.md).
+
+
 Since V5.2.1, group-writable files (such as mode 0664 on Linux with umask 002) produce a review finding rather than blocking the default configuration gate. World-writable files still block. Strict review mode also fails on group write; group ownership and trust must be reviewed separately. Regenerate saved V5.2.0 configuration reports with the new policy.
 
 ## Git hosting and CI
@@ -352,13 +357,13 @@ python3 scripts/migrate.py /path/to/project migration-apply --confirm-sha PLAN_S
 python3 scripts/migrate.py /path/to/project migration-verify --confirm-sha PLAN_SHA
 ```
 
-The migration preserves project-owned root instructions, copies identified unowned memory notes without deleting their originals, and blocks ambiguous managed customizations, missing managed files and destination conflicts. A nonempty selected skill payload must pass SkillSpector before project writes. Hooks and MCP settings are not automatically changed. Rollback is explicit and refuses to overwrite subsequent changes. See the [assisted migration guide](docs/migration.md) ([French version](docs/migration.fr.md)) for scope, prerequisites and recovery limits. The seven source-checkout migration commands are separate from the 57 installed runtime CLI commands.
+The migration preserves project-owned root instructions, copies identified unowned memory notes without deleting their originals, and blocks ambiguous managed customizations, missing managed files and destination conflicts. A nonempty selected skill payload must pass SkillSpector before project writes. Hooks and MCP settings are not automatically changed. Rollback is explicit and refuses to overwrite subsequent changes. See the [assisted migration guide](docs/migration.md) ([French version](docs/migration.fr.md)) for scope, prerequisites and recovery limits. The seven source-checkout migration commands are separate from the 60 installed runtime CLI commands.
 
 ## Documentation
 
 | Guide | Scope |
 | --- | --- |
-| [CLI reference](docs/cli-reference.md) | All 57 runtime commands |
+| [CLI reference](docs/cli-reference.md) | All 60 runtime commands |
 | [PHP guidance](docs/php-guidance.md) | Plain PHP, framework standards and version evidence |
 | [PHP runtimes](docs/php-runtime.md) | Explicit local, Docker and Compose execution |
 | [Adaptive quality](docs/adaptive-quality.md) | Version evidence, constraints and quality checks |
@@ -366,6 +371,7 @@ The migration preserves project-owned root instructions, copies identified unown
 | [Modular layout](docs/modular-layout.md) | Central paths, selected agents/modules and migration limits |
 | [Skill selection](docs/skill-selection.md) | Local inventory, exclusions and collision rules |
 | [Configuration security](docs/config-security.md) | Static agent permissions, hooks and MCP audit |
+| [AI privacy](docs/privacy-security.md) | Classification, prompt preflight and detached snapshot |
 | [Skill security](docs/skill-security.md) | Scanner setup, audit, policy and CI |
 | [Security policy](SECURITY.md) | Vulnerability reporting |
 | [Multilanguage](docs/multilang.md) | Detection and automatic checks (FR) |

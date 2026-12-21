@@ -2,9 +2,9 @@
 
 [English](README.md) | Français
 
-[![Version 6.3.1](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 6.4.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
-[![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![57 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
+[![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![60 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
 [![Node.js: supported](docs/badges/node.svg)](standards/javascript.md) [![TypeScript: supported](docs/badges/typescript.svg)](profiles/typescript.md) [![Docker: supported](docs/badges/docker.svg)](profiles/docker.md) [![Terraform: supported](docs/badges/terraform.svg)](profiles/terraform.md)
 
@@ -44,7 +44,7 @@ Le toolkit s’installe dans le dépôt cible. Il ne remplace ni le framework, n
 | Sécurité des skills | SkillSpector 2.13.9 épinglé, audit statique, intégrité des copies, rapport lié au SHA-256 et contrôle facultatif à l’installation |
 | Publication | Matrice PHP et audit obligatoires sur le même commit ; vérification exacte de l’exécution CI |
 | Intégrations | Catalogue de 25 extensions, ponts locaux Understand Anything et Design Extract, guides MCP et plugins facultatifs |
-| Portabilité | 57 commandes CLI, GitHub Actions, exemple Bitbucket, Git local et CI des autres hébergeurs |
+| Portabilité | 60 commandes CLI, GitHub Actions, exemple Bitbucket, Git local et CI des autres hébergeurs |
 
 ## Installation
 
@@ -312,6 +312,11 @@ python3 .ai-toolkit/runtime/cli.py config-audit --fail-on-review
 
 L'audit est en lecture seule par défaut. Le rapport facultatif contient les identifiants de règles, gravités, sources ordinales et une empreinte de contenu, sans valeurs de configuration, commandes ni URL de serveurs. Un constat élevé ou une analyse incomplète bloque le contrôle ; les points à revoir restent visibles et peuvent également bloquer avec `--fail-on-review`. La CI GitHub obligatoire audite désormais le catalogue source et l'installation centralisée générée. Cet audit complète SkillSpector sans le remplacer. Les permissions effectives, réglages personnels ou administrés, plugins, hooks externes et comportements d'exécution ne sont pas résolus. Voir le [guide d'audit des configurations](docs/config-security.fr.md) ([version anglaise](docs/config-security.md)).
 
+### Confidentialité IA (6.4.0)
+
+Les appels automatisés externes sont bloqués par défaut. Définir une classification explicite par projet avec `privacy-policy`, contrôler les fichiers avec `privacy-check`, puis créer une copie détachée de fichiers sélectionnés via `privacy-snapshot`. La revue croisée exige désormais la confirmation de son SHA-256. Ces contrôles s'appliquent au runtime et à son hook SessionStart, pas aux sessions natives hors toolkit. Voir le [guide de confidentialité](docs/privacy-security.fr.md).
+
+
 Depuis la V5.2.1, les fichiers modifiables par le groupe (par exemple 0664 sous Linux avec umask 002) donnent lieu à un constat de revue, sans bloquer le contrôle par défaut. Les fichiers modifiables par tous restent bloquants. Le mode strict bloque également l’écriture par le groupe ; vérifier séparément la composition et la confiance accordée au groupe. Régénérer les rapports de configuration V5.2.0 avec la nouvelle politique.
 
 ## Hébergement Git et CI
@@ -352,13 +357,13 @@ python3 scripts/migrate.py /path/to/project migration-apply --confirm-sha PLAN_S
 python3 scripts/migrate.py /path/to/project migration-verify --confirm-sha PLAN_SHA
 ```
 
-La migration préserve les consignes appartenant au projet, copie les notes de mémoire identifiées mais non gérées sans supprimer les originaux, et bloque les personnalisations gérées ambiguës, fichiers gérés manquants et conflits de destination. Les skills sélectionnés, si présents, doivent réussir l'audit SkillSpector avant les écritures applicatives. Les hooks et réglages MCP ne sont pas modifiés automatiquement. La restauration explicite refuse d'écraser les changements ultérieurs. Voir le [guide de migration assistée](docs/migration.fr.md) ([version anglaise](docs/migration.md)) pour le périmètre, les prérequis et les limites de récupération. Les sept sous-commandes de migration, exécutées depuis la copie source, s'ajoutent aux 57 commandes du runtime installé.
+La migration préserve les consignes appartenant au projet, copie les notes de mémoire identifiées mais non gérées sans supprimer les originaux, et bloque les personnalisations gérées ambiguës, fichiers gérés manquants et conflits de destination. Les skills sélectionnés, si présents, doivent réussir l'audit SkillSpector avant les écritures applicatives. Les hooks et réglages MCP ne sont pas modifiés automatiquement. La restauration explicite refuse d'écraser les changements ultérieurs. Voir le [guide de migration assistée](docs/migration.fr.md) ([version anglaise](docs/migration.md)) pour le périmètre, les prérequis et les limites de récupération. Les sept sous-commandes de migration, exécutées depuis la copie source, s'ajoutent aux 60 commandes du runtime installé.
 
 ## Documentation
 
 | Guide | Contenu |
 | --- | --- |
-| [Référence CLI](docs/cli-reference.fr.md) | Les 57 commandes du runtime |
+| [Référence CLI](docs/cli-reference.fr.md) | Les 60 commandes du runtime |
 | [Standards PHP adaptatifs](docs/php-guidance.md) | PHP natif, standards des frameworks et diagnostic de versions |
 | [Runtimes PHP](docs/php-runtime.md) | Exécution locale, Docker et Compose |
 | [Qualité adaptative](docs/adaptive-quality.md) | Détection des versions, contraintes et contrôles |
@@ -366,6 +371,7 @@ La migration préserve les consignes appartenant au projet, copie les notes de m
 | [Architecture modulaire](docs/modular-layout.md) | Chemins centralisés, agents/modules et limites de migration |
 | [Sélection des skills](docs/skill-selection.md) | Inventaire local, exclusions et règles de collision |
 | [Sécurité des configurations](docs/config-security.fr.md) | Audit statique des agents, hooks et MCP |
+| [Confidentialité IA](docs/privacy-security.fr.md) | Classification, contrôle des prompts et copie détachée |
 | [Sécurité des skills](docs/skill-security.md) | Installation du scanner, audit, politique et CI |
 | [Politique de sécurité](SECURITY.md) | Signalement des vulnérabilités |
 | [Multilangage](docs/multilang.md) | Détection et contrôles automatiques |

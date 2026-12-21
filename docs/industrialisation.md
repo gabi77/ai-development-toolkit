@@ -5,7 +5,7 @@ Toutes les commandes sont exécutées depuis un projet équipé du toolkit : pr�
 | Commande | Fonction |
 |---|---|
 | health | Versions locales des outils, sans appel de modèle |
-| health --execute | Test synthétique Claude/Codex, appels facturables éventuels |
+| health --execute | Test synthétique soumis à la politique de confidentialité (Codex bloqué), appels facturables éventuels |
 | automate brief.md --provider claude | Prévisualise les sept rôles et calcule SHA-256 |
 | automate brief.md --provider claude --execute --confirm-sha SHA | Exécute la chaîne de conseil après validation du contenu |
 | automation-status | Dernière exécution, états et rapports |

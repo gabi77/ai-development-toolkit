@@ -37,6 +37,9 @@ Depuis le projet cible équipé du toolkit, préfixer les commandes par `python3
 | `skill-inventory` | Inventaire en lecture seule et collisions ; options --skills, --exclude-skills et --known-skill-names |
 | `config-audit` | Audit statique des configurations locales ; options --save ou --fail-on-review |
 | `config-audit-status` | Recalculer les constats et comparer le rapport enregistré |
+| `privacy-policy` | Consulter ou prévisualiser/appliquer une classification et les fournisseurs autorisés |
+| `privacy-check FILE --provider PROVIDER` | Contrôle local de confidentialité avant envoi |
+| `privacy-snapshot --include FILE` | Prévisualiser une copie détachée privée, confirmer son SHA avant création |
 | `security-doctor` | Vérifier la disponibilité et la version attendue du scanner |
 | `security-scan --execute` | Analyser les skills sélectionnés du toolkit et vérifier les copies natives |
 | `skill-audit --path DIRECTORY --execute` | Auditer un skill local sans l'installer |
@@ -88,3 +91,5 @@ Voir [le guide de migration](migration.fr.md). Préfixer chaque sous-commande pa
 Installation/mise à jour : `--memory-mode none|native|shared|hybrid`, `--enable-components`, `--disable-components`, `--prune-unused-memory`. `installation-status` affiche la politique déclarée et la recommandation indicative. Voir la [politique mémoire](memory-policy.md).
 
 | `memory-audit [--staged] [--save] [--fail-on-review]` | Audit local shared notes / Audit local des notes partagées |
+
+Voir [confidentialité IA](privacy-security.fr.md) : les appels externes exigent une politique explicite ; `review --execute` exige aussi `--confirm-sha`.

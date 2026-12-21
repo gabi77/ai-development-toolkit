@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.4.0
+
+- Add default-deny project privacy policy and local preflight of the exact assembled provider prompt, with no matched values in reports.
+- Gate the toolkit Claude SessionStart context and require explicit SHA-256 confirmation before cross-review. Codex remains blocked pending verified isolation.
+- Add explicit file-only, bounded private snapshot previews with digest confirmation, strict path and link handling, and offline regression tests.
+- Document the intentional external-call opt-in change, remaining sandbox/egress limitations, and bilingual CLI guidance.
+
 ## 6.3.1
 
 - Separate planned pruning from completed deletions and avoid contradictory retained-file messages.

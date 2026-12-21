@@ -7,7 +7,7 @@ import subprocess
 import sys
 sys.dont_write_bytecode = True
 import common, memory, pipeline, inventory, quality, review, configure, memory_import, memory_audit
-import privacy, privacy_sandbox, providers, automation, session_capture, reports, dashboard, observability
+import privacy, privacy_sandbox, privacy_network, providers, automation, session_capture, reports, dashboard, observability
 import workspace, quality_runner, patch_agent, catalog, mcp_probe, languages, quality_selection, environments, skill_security, extensions, extension_artifacts, php_runtime, skill_inventory, layout, config_security
 
 def main(argv=None):
@@ -48,6 +48,7 @@ def main(argv=None):
     q=s.add_parser("privacy-check"); q.add_argument("file"); q.add_argument("--provider",choices=privacy.PROVIDERS,required=True)
     q=s.add_parser("privacy-snapshot"); q.add_argument("--include",action="append",required=True); q.add_argument("--destination-parent",type=Path); q.add_argument("--confirm-sha")
     q=s.add_parser("privacy-sandbox"); q.add_argument("--include",action="append",required=True); q.add_argument("--image",required=True); q.add_argument("--memory",type=int,default=1024); q.add_argument("--cpus",type=int,default=1); q.add_argument("--timeout",type=int,default=120); q.add_argument("--confirm-sha"); q.add_argument("--command",nargs=argparse.REMAINDER,required=True)
+    s.add_parser("privacy-network")
     s.add_parser("security-doctor")
     q=s.add_parser("security-scan"); q.add_argument("--execute",action="store_true"); q.add_argument("--osv-db"); q.add_argument("--allow-network",action="store_true")
     q=s.add_parser("skill-audit"); q.add_argument("--path",required=True); q.add_argument("--execute",action="store_true"); q.add_argument("--osv-db"); q.add_argument("--allow-network",action="store_true")
@@ -131,6 +132,7 @@ def main(argv=None):
         elif c=="privacy-check": out=privacy.inspect_file(root,a.file,a.provider)
         elif c=="privacy-snapshot": out=privacy.snapshot(root,a.include,a.destination_parent,a.confirm_sha)
         elif c=="privacy-sandbox": out=privacy_sandbox.run(root,a.include,a.image,a.command,a.memory,a.cpus,a.timeout,a.confirm_sha)
+        elif c=="privacy-network": out=privacy_network.describe()
         elif c=="security-doctor": out=skill_security.doctor()
         elif c=="security-scan": out=skill_security.scan(root,a.execute,a.osv_db,a.allow_network)
         elif c=="skill-audit": out=skill_security.candidate(root,a.path,a.execute,a.osv_db,a.allow_network)

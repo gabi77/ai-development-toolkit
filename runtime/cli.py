@@ -7,7 +7,7 @@ import subprocess
 import sys
 sys.dont_write_bytecode = True
 import common, memory, pipeline, inventory, quality, review, configure, memory_import, memory_audit
-import privacy, privacy_sandbox, privacy_network, privacy_gateway, privacy_local, providers, automation, session_capture, reports, dashboard, observability
+import privacy, privacy_sandbox, privacy_network, privacy_gateway, privacy_local, privacy_audit, providers, automation, session_capture, reports, dashboard, observability
 import workspace, quality_runner, patch_agent, catalog, mcp_probe, languages, quality_selection, environments, skill_security, extensions, extension_artifacts, php_runtime, skill_inventory, layout, config_security
 
 def main(argv=None):
@@ -52,6 +52,7 @@ def main(argv=None):
     q=s.add_parser("privacy-api-config"); q.add_argument("--provider",choices=privacy.PROVIDERS); q.add_argument("--model"); q.add_argument("--apply",action="store_true")
     q=s.add_parser("privacy-api"); q.add_argument("file"); q.add_argument("--provider",choices=privacy.PROVIDERS,required=True); q.add_argument("--confirm-sha")
     q=s.add_parser("privacy-local"); q.add_argument("file"); q.add_argument("--image",required=True); q.add_argument("--model",type=Path,required=True); q.add_argument("--model-sha",required=True); q.add_argument("--executable",default="/app/llama-cli"); q.add_argument("--tokens",type=int,default=512); q.add_argument("--memory",type=int,default=8192); q.add_argument("--cpus",type=int,default=4); q.add_argument("--timeout",type=int,default=300); q.add_argument("--confirm-sha")
+    s.add_parser("privacy-audit")
     s.add_parser("security-doctor")
     q=s.add_parser("security-scan"); q.add_argument("--execute",action="store_true"); q.add_argument("--osv-db"); q.add_argument("--allow-network",action="store_true")
     q=s.add_parser("skill-audit"); q.add_argument("--path",required=True); q.add_argument("--execute",action="store_true"); q.add_argument("--osv-db"); q.add_argument("--allow-network",action="store_true")
@@ -139,6 +140,7 @@ def main(argv=None):
         elif c=="privacy-api-config": out=privacy_gateway.configure(root,a.provider,a.model,a.apply)
         elif c=="privacy-api": out=privacy_gateway.file_request(root,a.file,a.provider,a.confirm_sha)
         elif c=="privacy-local": out=privacy_local.run(root,a.file,a.image,a.model,a.model_sha,a.executable,a.tokens,a.memory,a.cpus,a.timeout,a.confirm_sha)
+        elif c=="privacy-audit": out=privacy_audit.summary(root)
         elif c=="security-doctor": out=skill_security.doctor()
         elif c=="security-scan": out=skill_security.scan(root,a.execute,a.osv_db,a.allow_network)
         elif c=="skill-audit": out=skill_security.candidate(root,a.path,a.execute,a.osv_db,a.allow_network)
@@ -191,7 +193,7 @@ def main(argv=None):
         if c=="privacy-local" and out.get("status") not in ("preview","ok"): return 1
         if c=="privacy-sandbox" and (out.get("passed") is False or out.get("status")=="failed"): return 1
         if c in ("privacy-check","privacy-snapshot") and not out["passed"]: return 1
-        if c=="patch-propose" and a.execute and out.get("status") in ("blocked-security","error","unavailable","oversize","failed-or-invalid-output","missing-auth","invalid-response","transport-failed","upstream-refused","oversize-response"): return 1
+        if c=="patch-propose" and a.execute and out.get("status") in ("blocked-security","error","unavailable","oversize","failed-or-invalid-output","missing-auth","invalid-response","transport-failed","upstream-refused","oversize-response","audit-incomplete"): return 1
         if c=="config-audit-status" and (out["status"]!="current" or not out["current"]["gate_passed"]): return 1
         if c=="security-status" and not out["passed"]: return 1
         if c=="mcp-probe" and a.execute and out["status"]!="initialized":

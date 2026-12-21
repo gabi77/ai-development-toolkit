@@ -102,3 +102,5 @@ Voir [confidentialité IA](privacy-security.fr.md) : les appels externes exigent
 | `privacy-api FILE --provider PROVIDER` | Preview reviewed API request / Prévisualiser une requête API |
 
 | `privacy-local FILE --image ID --model PATH --model-sha SHA` | Preview offline GGUF inference / Prévisualiser une inférence locale GGUF |
+
+| `privacy-audit` | Read bounded security metadata / Lire le journal de sécurité borné |

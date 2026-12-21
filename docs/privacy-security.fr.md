@@ -120,3 +120,15 @@ Définir un identifiant de modèle vérifié avec `privacy-api-config --provider
 ## Modèles locaux (6.8.0)
 
 `privacy-local brief.md --image sha256:IMAGE_ID --model /chemin/model.gguf --model-sha SHA_MODELE` prévisualise une inférence locale hors ligne. Ajouter `--confirm-sha SHA_REQUETE` après revue du modèle, du prompt et des ressources. L'opérateur fournit une image déjà installée et approuvée avec llama.cpp et son exécutable `llama-cli` (par défaut /app/llama-cli, modifier avec --executable), ainsi qu'un modèle GGUF lui appartenant. Aucun téléchargement automatique. SHA-256 complet du modèle vérifié avant exécution. Adapter limites CPU/RAM au modèle. Seuls le prompt sélectionné et le fichier modèle sont montés en lecture seule. Pas de réseau ni d'identifiants hôtes, aucun fallback cloud. Les contenus confidentiels peuvent être analysés localement sur choix explicite ; les chemins protégés restent refusés. L'image, le modèle et le runtime doivent être approuvés ; valider une inférence réelle sur le poste cible. La sortie reste locale et non fiable.
+
+## Surveillance et tests adversariaux (6.9.0)
+
+`privacy-audit` synthétise les 500 derniers événements contenant exclusivement action, fournisseur, classification, décision et heure. Aucun prompt, réponse, valeur détectée, nom de fichier, URL ou clé API n'est conservé. L'aperçu reste en lecture seule ; l'audit doit réussir avant un appel fournisseur ou une exécution isolée. L'absence de preuve de fin après un envoi ne signifie pas absence de transmission. Ce journal local n'est ni inviolable ni une surveillance exhaustive du poste.
+
+Sur un hôte Linux **Docker rootless** maîtrisé par l'opérateur, avec une image Python approuvée déjà présente, activer explicitement le test réel :
+
+```bash
+TOOLKIT_REAL_PRIVACY_DOCKER=1 TOOLKIT_PRIVACY_IMAGE=sha256:IMAGE_ID python3 -m unittest discover -s tests -p test_privacy_docker_integration.py -v
+```
+
+Le test synthétique contrôle la sélection des fichiers, le refus d'écriture, l'absence du socket hôte, le réseau limité à loopback et le refus d'une connexion sur un réseau de test. Il ne prouve pas l'absence de faille d'évasion de conteneur. Cloisonner séparément les sessions natives via l'OS ou une VM dédiée : aucun relais générique des CLI cloud interactifs n'est fourni. Aucun appel réel aux modèles cloud ou locaux dans la CI standard.

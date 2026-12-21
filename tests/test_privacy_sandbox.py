@@ -50,7 +50,7 @@ class SandboxTests(unittest.TestCase):
             sb.plan(self.root,["test.txt"],"latest",self.command)
 
     def test_engine_must_be_rootless_and_limits_enforced(self):
-        good={"SecurityOptions":["name=rootless"],"CgroupVersion":"2","MemoryLimit":True,
+        good={"SecurityOptions":["name=rootless","name=seccomp,profile=builtin"],"CgroupVersion":"2","MemoryLimit":True,
               "CpuCfsQuota":True,"PidsLimit":True}
         image=[{"Id":self.image,"Config":{"Volumes":None}}]
         with patch("privacy_sandbox.control",side_effect=[json.dumps(good),json.dumps(image)]):

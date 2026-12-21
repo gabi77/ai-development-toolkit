@@ -5,6 +5,8 @@ from pathlib import Path
 import re
 import stat
 import tempfile
+import subprocess
+import privacy_audit
 
 import privacy
 import privacy_sandbox as sandbox
@@ -71,18 +73,26 @@ def run(root,name,image,model,model_sha,executable="/app/llama-cli",tokens=512,m
     if expected is None:
         return preview
     if expected!=preview["sha256"]:
+        privacy_audit.record(root,"local","local","blocked")
         raise ValueError("Local inference approval is stale")
     if model_info(path,True)["sha256"]!=model_sha:
+        privacy_audit.record(root,"local","local","blocked")
         raise ValueError("Local model checksum mismatch")
-    with tempfile.TemporaryDirectory(prefix="toolkit-local-") as tmp:
-        private=Path(tmp)
-        source=private/"input"
-        source.mkdir(mode=0o700)
-        with os.fdopen(os.open(source/"prompt.txt",os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),"wb") as handle:
-            handle.write(prompt)
-        command=[executable,"-m","/models/model.gguf","-f","/workspace/prompt.txt",
-                 "-n",str(tokens),"--single-turn","--no-display-prompt","--color","off"]
-        result=sandbox.execute_container(source,private,image,command,preview["limits"],
-                                         extra=((path,"/models/model.gguf"),))
+    privacy_audit.record(root,"local","local","authorized")
+    try:
+        with tempfile.TemporaryDirectory(prefix="toolkit-local-") as tmp:
+            private=Path(tmp)
+            source=private/"input"
+            source.mkdir(mode=0o700)
+            with os.fdopen(os.open(source/"prompt.txt",os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),"wb") as handle:
+                handle.write(prompt)
+            command=[executable,"-m","/models/model.gguf","-f","/workspace/prompt.txt",
+                     "-n",str(tokens),"--single-turn","--no-display-prompt","--color","off"]
+            result=sandbox.execute_container(source,private,image,command,preview["limits"],
+                                             extra=((path,"/models/model.gguf"),))
+    except (OSError,ValueError,subprocess.SubprocessError):
+        privacy_audit.record(root,"local","local","failed")
+        raise
+    privacy_audit.record(root,"local","local","completed" if result["status"]=="ok" else "failed")
     return {**result,"network":"none","sha256":expected,"provider":"local",
             "note":"Local untrusted model output; never forwarded or executed automatically"}

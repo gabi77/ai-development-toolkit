@@ -102,3 +102,5 @@ See [AI privacy](privacy-security.md): external calls require explicit policy; `
 | `privacy-api FILE --provider PROVIDER` | Preview reviewed API request / Prévisualiser une requête API |
 
 | `privacy-local FILE --image ID --model PATH --model-sha SHA` | Preview offline GGUF inference / Prévisualiser une inférence locale GGUF |
+
+| `privacy-audit` | Read bounded security metadata / Lire le journal de sécurité borné |

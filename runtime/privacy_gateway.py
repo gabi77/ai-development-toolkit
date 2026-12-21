@@ -7,6 +7,7 @@ import re
 from common import save
 import privacy
 import privacy_network
+import privacy_audit
 
 CONFIG=".ai-toolkit/state/privacy-models.json"
 KEY_ENV={"claude":"ANTHROPIC_API_KEY","codex":"OPENAI_API_KEY"}
@@ -110,24 +111,36 @@ def parse(provider,obj):
 
 def invoke(root,provider,prompt,timeout=120,expected=None):
     preview=prepare(root,provider,prompt)
-    if preview["status"]!="preview":
-        return preview
-    if expected is not None and preview["sha256"]!=expected:
-        return {"status":"blocked-security","reason":"Request differs from approved preview","provider":provider}
+    if preview["status"]!="preview" or (expected is not None and preview["sha256"]!=expected):
+        privacy_audit.record(root,"api",provider,"blocked")
+        return preview if preview["status"]!="preview" else {
+            "status":"blocked-security","reason":"Request differs from approved preview","provider":provider}
     # Use the model bound to this preview, never reread a potentially changed one.
     body=payload(provider,preview["model"],prompt)
     key=os.environ.get(KEY_ENV[provider])
     if not key:
+        privacy_audit.record(root,"api",provider,"blocked")
         return {"status":"missing-auth","provider":provider}
-    result=privacy_network.send(root,provider,body,key,timeout=min(120,max(10,timeout)))
-    if result["status"]!="ok":
-        return {**result,"provider":provider}
+    # If audit is unavailable, the request must not be sent.
+    privacy_audit.record(root,"api",provider,"authorized")
     try:
-        text,usage=parse(provider,result["data"])
-    except (ValueError,TypeError):
-        return {"status":"invalid-response","provider":provider}
-    return {"status":"ok","provider":provider,"report":text,"usage":usage}
-
+        result=privacy_network.send(root,provider,body,key,timeout=min(120,max(10,timeout)))
+        if result["status"]!="ok":
+            out={**result,"provider":provider}
+        else:
+            try:
+                text,usage=parse(provider,result["data"])
+                out={"status":"ok","provider":provider,"report":text,"usage":usage}
+            except (ValueError,TypeError):
+                out={"status":"invalid-response","provider":provider}
+    except (ValueError,OSError):
+        out={"status":"transport-failed","provider":provider}
+    try:
+        privacy_audit.record(root,"api",provider,"completed" if out["status"]=="ok" else "failed")
+    except (ValueError,OSError):
+        return {"status":"audit-incomplete","provider":provider,
+                "note":"Request may have been transmitted; audit completion could not be recorded."}
+    return out
 
 def file_request(root,name,provider,expected=None):
     if not privacy.allowed_path(name):

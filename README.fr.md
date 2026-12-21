@@ -2,9 +2,9 @@
 
 [English](README.md) | Français
 
-[![Version 6.4.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
+[![Version 6.5.0](docs/badges/version.svg)](VERSION) [![PHP 8.4+](docs/badges/php.svg)](profiles/php-core.md) [![Python 3.11+](docs/badges/python.svg)](scripts/install.py) [![MIT](docs/badges/license.svg)](LICENSE)
 
-[![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![60 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
+[![Claude Code](docs/badges/claude.svg)](docs/industrialisation.md) [![Codex](docs/badges/codex.svg)](docs/industrialisation.md) [![10 agents](docs/badges/agents.svg)](agents/) [![18 skills](docs/badges/skills.svg)](skills/) [![18 profiles](docs/badges/profiles.svg)](profiles/) [![61 CLI commands](docs/badges/cli.svg)](runtime/cli.py)
 
 [![Node.js: supported](docs/badges/node.svg)](standards/javascript.md) [![TypeScript: supported](docs/badges/typescript.svg)](profiles/typescript.md) [![Docker: supported](docs/badges/docker.svg)](profiles/docker.md) [![Terraform: supported](docs/badges/terraform.svg)](profiles/terraform.md)
 
@@ -44,7 +44,7 @@ Le toolkit s’installe dans le dépôt cible. Il ne remplace ni le framework, n
 | Sécurité des skills | SkillSpector 2.13.9 épinglé, audit statique, intégrité des copies, rapport lié au SHA-256 et contrôle facultatif à l’installation |
 | Publication | Matrice PHP et audit obligatoires sur le même commit ; vérification exacte de l’exécution CI |
 | Intégrations | Catalogue de 25 extensions, ponts locaux Understand Anything et Design Extract, guides MCP et plugins facultatifs |
-| Portabilité | 60 commandes CLI, GitHub Actions, exemple Bitbucket, Git local et CI des autres hébergeurs |
+| Portabilité | 61 commandes CLI, GitHub Actions, exemple Bitbucket, Git local et CI des autres hébergeurs |
 
 ## Installation
 
@@ -357,13 +357,13 @@ python3 scripts/migrate.py /path/to/project migration-apply --confirm-sha PLAN_S
 python3 scripts/migrate.py /path/to/project migration-verify --confirm-sha PLAN_SHA
 ```
 
-La migration préserve les consignes appartenant au projet, copie les notes de mémoire identifiées mais non gérées sans supprimer les originaux, et bloque les personnalisations gérées ambiguës, fichiers gérés manquants et conflits de destination. Les skills sélectionnés, si présents, doivent réussir l'audit SkillSpector avant les écritures applicatives. Les hooks et réglages MCP ne sont pas modifiés automatiquement. La restauration explicite refuse d'écraser les changements ultérieurs. Voir le [guide de migration assistée](docs/migration.fr.md) ([version anglaise](docs/migration.md)) pour le périmètre, les prérequis et les limites de récupération. Les sept sous-commandes de migration, exécutées depuis la copie source, s'ajoutent aux 60 commandes du runtime installé.
+La migration préserve les consignes appartenant au projet, copie les notes de mémoire identifiées mais non gérées sans supprimer les originaux, et bloque les personnalisations gérées ambiguës, fichiers gérés manquants et conflits de destination. Les skills sélectionnés, si présents, doivent réussir l'audit SkillSpector avant les écritures applicatives. Les hooks et réglages MCP ne sont pas modifiés automatiquement. La restauration explicite refuse d'écraser les changements ultérieurs. Voir le [guide de migration assistée](docs/migration.fr.md) ([version anglaise](docs/migration.md)) pour le périmètre, les prérequis et les limites de récupération. Les sept sous-commandes de migration, exécutées depuis la copie source, s'ajoutent aux 61 commandes du runtime installé.
 
 ## Documentation
 
 | Guide | Contenu |
 | --- | --- |
-| [Référence CLI](docs/cli-reference.fr.md) | Les 60 commandes du runtime |
+| [Référence CLI](docs/cli-reference.fr.md) | Les 61 commandes du runtime |
 | [Standards PHP adaptatifs](docs/php-guidance.md) | PHP natif, standards des frameworks et diagnostic de versions |
 | [Runtimes PHP](docs/php-runtime.md) | Exécution locale, Docker et Compose |
 | [Qualité adaptative](docs/adaptive-quality.md) | Détection des versions, contraintes et contrôles |

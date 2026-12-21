@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.5.0
+
+- Add an explicitly approved detached offline rootless Docker runner with verified mounts, network and resource constraints; no automatic image pulls or synchronization.
+
 ## 6.4.0
 
 - Add default-deny project privacy policy and local preflight of the exact assembled provider prompt, with no matched values in reports.

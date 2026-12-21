@@ -93,3 +93,5 @@ Installer/updater: `--memory-mode none|native|shared|hybrid`, `--enable-componen
 | `memory-audit [--staged] [--save] [--fail-on-review]` | Audit local shared notes / Audit local des notes partagées |
 
 See [AI privacy](privacy-security.md): external calls require explicit policy; `review --execute` also requires `--confirm-sha`.
+
+| `privacy-sandbox --include FILE --image ID --command COMMAND` | Preview an offline, detached rootless container / Prévisualiser un conteneur rootless isolé hors ligne |

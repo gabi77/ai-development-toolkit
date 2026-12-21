@@ -105,3 +105,7 @@ hors du processus agent et contrôler le corps des requêtes dans une passerelle
 de confiance, si le client le permet. Une liste d'hôtes autorisés ne filtre pas le
 contenu des prompts sous TLS. Ce cloisonnement, le routage local, la passerelle et les
 tests réseau adversariaux relèvent des phases suivantes, pas de cette première brique.
+
+## Exécution isolée hors ligne (6.5.0)
+
+`privacy-sandbox --include src/Example.php --image sha256:IMAGE_ID --command /bin/cat /workspace/src/Example.php` prévisualise la sélection détachée. Ajouter `--confirm-sha EMPREINTE` **avant** `--command` pour exécuter. L'image locale doit être approuvée et installée séparément ; aucun téléchargement ni installation automatique. Linux uniquement, opérateur non root, socket Docker rootless privé et limites cgroup v2. Le conteneur est inspecté avant démarrage : racine et copie en lecture seule, réseau désactivé, capacités retirées, limites de ressources et montages exacts. L'UID 0 du conteneur rootless correspond à l'opérateur non privilégié ; ne jamais utiliser Docker rootful. Seul /tmp est temporairement accessible en écriture. Sortie bornée et non fiable ; aucun patch réappliqué automatiquement. Les clients cloud ne fonctionnent pas dans ce runner hors ligne. Une VM renforce le cloisonnement. Validation réelle Docker nécessaire sur le poste cible.

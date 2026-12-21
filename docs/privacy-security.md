@@ -102,3 +102,7 @@ inspect actual request bodies using a trusted API gateway where supported. A fir
 allowlist alone does not filter prompts sent via TLS. These enforcement layers, local
 model routing, gateway integration and adversarial network testing are future phases,
 not features claimed by this first increment.
+
+## Rootless offline runner (6.5.0)
+
+`privacy-sandbox --include src/Example.php --image sha256:IMAGE_ID --command /bin/cat /workspace/src/Example.php` previews a detached selection. Supply `--confirm-sha DIGEST` **before** `--command` to execute. The trusted local image must be installed and reviewed independently; no image pull or installation occurs. Linux only, non-root operator, private rootless Docker socket, cgroup v2 limits. Container inspection verifies read-only root/workspace, no network, reduced capabilities, resource limits and exactly the intended bind mounts before starting. The rootless container's UID 0 maps to the unprivileged operator; never use rootful Docker. Only /tmp is temporary writable storage. Output is bounded; generated patches are untrusted and never synchronized. Cloud clients cannot operate in this offline runner; it is a foundation for isolated analysis, not a way to bypass network policy. A VM offers a stronger boundary. Real Docker configuration requires separate validation.

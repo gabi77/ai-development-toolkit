@@ -97,3 +97,6 @@ See [AI privacy](privacy-security.md): external calls require explicit policy; `
 | `privacy-sandbox --include FILE --image ID --command COMMAND` | Preview an offline, detached rootless container / Prévisualiser un conteneur rootless isolé hors ligne |
 
 | `privacy-network` | Describe the fixed outbound transport policy / Afficher la politique réseau sortante |
+
+| `privacy-api-config` | Preview/apply exact API model selection / Configurer le modèle API |
+| `privacy-api FILE --provider PROVIDER` | Preview reviewed API request / Prévisualiser une requête API |

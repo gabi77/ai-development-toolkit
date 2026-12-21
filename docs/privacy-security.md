@@ -39,8 +39,8 @@ Applying a new policy **replaces** the prior provider list; omitting providers d
 No external calls or configuration writes are performed during preview. A policy is not
 consent to any particular disclosure. The operator must still review every input and
 recipient and confirm existing execution flags. Provider terms, training opt-out,
-retention and processing region must be verified separately. Codex remains blocked by its
-existing adapter until verified isolation is available; listing it is not an unblock.
+retention and processing region must be verified separately. Prior to 6.7.0, Codex remained blocked by its
+native adapter; 6.7.0 uses the restricted OpenAI API instead (not Codex CLI).
 
 ## Exact payload checks
 
@@ -110,3 +110,7 @@ not features claimed by this first increment.
 ## Outbound transport (6.6.0)
 
 `privacy-network` lists the fixed destination policy offline. The sandbox still has no network. The new host-side transport refuses arbitrary URLs, non-public DNS answers, redirects, proxy environment and repeated POSTs; it connects to a validated IP and verifies TLS for the fixed provider hostname. Only Anthropic Messages and OpenAI Responses endpoints are supported. Body data is checked through the project privacy policy. Size and socket-time limits apply; operating-system DNS resolution is not an absolute deadline. This transport is not a machine-wide firewall and is not exposed as a listening proxy or remote shell. The next phase adds the explicit, restricted API broker; native client traffic is not intercepted.
+
+## Text-only API broker (6.7.0)
+
+Configure a reviewed exact model ID using `privacy-api-config --provider claude --model CLAUDE_ID --apply` or `--provider codex --model OPENAI_ID --apply` (the provider label now denotes the OpenAI Responses API, not the Codex CLI). Set the corresponding API key securely in the operator environment. `privacy-api brief.md --provider claude` previews the exact request; add `--confirm-sha DIGEST` after review. Automated provider adapters now use this broker exclusively: no native CLI fallback, home-directory authentication, tools, MCP, attachments, arbitrary URLs or streaming. Model IDs are separate from privacy authorization; missing configuration/credentials blocks. OpenAI requests set store=false, which is not a contractual Zero Data Retention guarantee. API billing and retention are separate from subscriptions. Transport and model outputs are untrusted; no commands are executed.

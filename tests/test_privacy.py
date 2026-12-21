@@ -15,6 +15,7 @@ import privacy
 import providers
 import session_start
 import review
+import privacy_gateway
 
 
 class PrivacyTests(unittest.TestCase):
@@ -59,6 +60,7 @@ class PrivacyTests(unittest.TestCase):
                 patch("providers.subprocess.run") as run:
             self.assertEqual(providers.invoke(self.root, "claude", "hello")["status"], "blocked-security")
             privacy.configure(self.root, "public", ["claude"], True)
+            privacy_gateway.configure(self.root,"claude","claude-fixture",True)
             result = providers.invoke(self.root, "claude", payload, label="cross-review")
             self.assertEqual(result["status"], "blocked-security")
             self.assertNotIn("synthetic-only-fixture", json.dumps(result))

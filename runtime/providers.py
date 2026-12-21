@@ -8,7 +8,7 @@ import time
 from datetime import datetime, timezone
 from uuid import uuid4
 from common import load, save
-import privacy
+import privacy_gateway
 
 PATH=".ai-toolkit/state/usage.json"
 KEYS=("input_tokens","output_tokens","cached_input_tokens","cache_creation_input_tokens","cache_read_input_tokens","reasoning_output_tokens")
@@ -66,43 +66,13 @@ def totals(root):
 def invoke(root,provider,prompt,label="probe",timeout=120):
     if provider not in ("claude","codex"): raise ValueError("Unknown provider")
     if len(prompt.encode())>MAX_PROMPT: raise ValueError("Prompt exceeds 120 KB")
-    binary=shutil.which(provider)
-    if not binary: return {"status":"unavailable","provider":provider}
-    # A read-only Codex sandbox is not a confidentiality boundary.
-    # Do not submit any prompt until a tool-free or isolated adapter exists.
-    if provider=="codex":
-        return {"status":"blocked-security","provider":provider,
-                "reason":"Codex execution requires verified tool isolation"}
-    # Inspect the exact prompt (including diff, role contracts and prior advice)
-    # before starting any client. Never echo the prompt or matched values.
-    preflight=privacy.check(root,provider,prompt)
-    if not preflight["passed"]:
-        return {"status":"blocked-security","provider":provider,
-                "reason":"Privacy policy or local data preflight refused transmission",
-                "preflight":preflight}
-    args=[binary,"-p","--output-format","json","--tools","",
-          "--permission-mode","plan","--max-turns","1",
-          "--strict-mcp-config","--mcp-config",'{"mcpServers":{}}',
-          "--setting-sources","","--disable-slash-commands"]
-    # Preserve basic runtime and local authentication discovery, not arbitrary
-    # project credentials or client configuration overrides.
-    env={key:os.environ[key] for key in
-         ("PATH","HOME","USERPROFILE","SYSTEMROOT","WINDIR","LANG","LC_ALL",
-          "TMPDIR","TMP","TEMP") if key in os.environ}
+    # All headless requests now use the reviewed API broker. No native CLI
+    # fallback, user HOME discovery, plug-ins or attached tools.
     start=time.monotonic()
-    try:
-        # Temporary working directory; managed client policies may still apply.
-        with tempfile.TemporaryDirectory() as tmp:
-            proc=subprocess.run(args,input=prompt,text=True,cwd=tmp,env=env,capture_output=True,timeout=min(max(timeout,10),300))
-        if proc.returncode:
-            return {"status":"error","provider":provider,"exit":proc.returncode}
-        if len(proc.stdout.encode())>4*1024*1024:
-            return {"status":"oversize","provider":provider}
-        text,usage=parse(provider,proc.stdout)
-        record(root,provider,usage,label,time.monotonic()-start)
-        return {"status":"ok","provider":provider,"report":text[:24000],"usage":usage}
-    except (OSError,ValueError,subprocess.TimeoutExpired):
-        return {"status":"failed-or-invalid-output","provider":provider}
+    result=privacy_gateway.invoke(root,provider,prompt,timeout)
+    if result["status"]=="ok":
+        record(root,provider,result["usage"],label,time.monotonic()-start)
+    return result
 
 def health(root,execute=False):
     results={}
